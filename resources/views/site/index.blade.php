@@ -1,4 +1,4 @@
-<x-layouts.app page="site" title="LensLumino | We Build Brands That Stand Out" :scripts="['js/site.js']">
+<x-layouts.app page="site" :state="$state" title="LensLumino | We Build Brands That Stand Out" :scripts="['js/site.js']">
 <main id="site">
   @include('site.header')
   @include('site.hero')

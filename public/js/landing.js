@@ -46,13 +46,12 @@ function stepHTML(){
 }
 function renderForm(err=''){
  const c=$('#fcard');
- if(done){c.innerHTML=`<div class="thanks"><div class="ok">✓</div><h2 style="font-size:26px">ধন্যবাদ! আমাদের টিম ২৪ ঘণ্টার মধ্যে আপনার সাথে যোগাযোগ করবে।</h2><p class="small">আপনার বেছে নেওয়া সময়ে কল আসবে।</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px"><button class="btn" id="seelead">ডেমো: ড্যাশবোর্ডে এই লিড দেখুন</button><button class="btn ghost" id="again">আরেকটা লিড দিন</button></div></div>`;
-  $('#seelead').onclick=()=>{ss.set('ll-lead',S.leads[0].id);go('dash')};
-  $('#again').onclick=()=>{done=false;F=blank();step=0;renderForm()};return}
+ if(done){c.innerHTML=`<div class="thanks"><div class="ok">✓</div><h2 style="font-size:26px">ধন্যবাদ! আমাদের টিম ২৪ ঘণ্টার মধ্যে আপনার সাথে যোগাযোগ করবে।</h2><p class="small">আপনার বেছে নেওয়া সময়ে কল আসবে।</p></div>`;return}
  c.innerHTML=`<div class="prog">${[0,1,2].map(i=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div>
   <div class="steplbl"><span>ধাপ ${bn(step+1)} / ৩ · ${STEPN[step]}</span><span>${bn([0,40,75][step])}% সম্পন্ন</span></div>
   <div class="why-ask"><b>কেন জিজ্ঞেস করছি:</b> ${WHY[step]}</div>
   ${stepHTML()}
+  <input id="f-web" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
   <div class="err" role="alert">${esc(err)}</div>
   <div class="fnav">${step>0?'<button type="button" class="btn ghost" id="back">আগের ধাপ</button>':'<span></span>'}<button type="button" class="btn" id="next">${step<2?'পরের ধাপ':'জমা দিন'}</button></div>`;
  const b=$('#back');if(b)b.onclick=()=>{step--;renderForm();$('#form').scrollIntoView()};
@@ -68,14 +67,11 @@ function check(){
  if(step===2){if(F.goal==null)return'৩ মাসের লক্ষ্য বাছুন';if(!F.sv.length)return'অন্তত একটা সার্ভিস বাছুন';if(F.sv.includes(0)&&F.cq==null)return'মাসে কতগুলো কনটেন্ট দরকার বাছুন';if(F.sv.includes(1)&&F.kt==null)return'কনসালটেশনের ধরন বাছুন';if(F.sv.includes(2)&&!F.ap.length)return'অ্যাডের প্ল্যাটফর্ম বাছুন';if(F.sp==null)return'কত দ্রুত শুরু করতে চান বাছুন';if(F.tm==null)return'কল করার সময় বাছুন'}
  return'';
 }
-function next(){
+async function next(){
  const e=check();if(e){renderForm(e);$('.err').scrollIntoView({block:'center'});return}
  if(step<2){step++;renderForm();$('#form').scrollIntoView();return}
- const src=$('#srcsel').value,now=Date.now();
- const L={...F,id:S.nextId++,ts:now,src,st:0,notes:[],tl:[{t:now,x:'ফর্ম জমা দিয়েছে ('+SRC[src]+')'}]};
- if(!L.sv.includes(0)){L.cq=null;L.ct=[]}if(!L.sv.includes(1)){L.kt=null;L.kd=null}if(!L.sv.includes(2)){L.ap=[];L.ab=null;L.ag=null}
- L.owner=null;
- if(S.tg)L.tl.push({t:now,x:'Telegram নোটিফিকেশন (ডেমো, আসলে পাঠানো হয়নি)'});
- S.leads.unshift(L);save();done=true;renderForm();$('#form').scrollIntoView();
+ const b=$('#next'),back=$('#back');b.disabled=back.disabled=true;b.textContent='জমা হচ্ছে...';
+ try{await post(URLS.lead,{...F,src:ss.get('ll-src')||'',website:$('#f-web').value});done=true;renderForm()}catch(er){renderForm(er.message)}
+ $('#form').scrollIntoView();
 }
 renderForm();

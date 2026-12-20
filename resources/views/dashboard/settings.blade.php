@@ -5,10 +5,12 @@
       <p class="small">যেটা বেছে নেবেন, ল্যান্ডিং পেজের হেডলাইন, বাটন আর ফর্মের টাইটেল সেটা অনুযায়ী বদলে যাবে।</p>
       <div id="offers"></div></div>
     <div class="panel"><h3>ট্যাগ করা লিংক</h3>
-      <p class="small">যে লিংক থেকে লিড আসবে, ড্যাশবোর্ডে সেই সোর্স দেখাবে। ডোমেন ঠিক হলে ঠিকানাটা বদলাবে।</p>
+      <p class="small">যে লিংক থেকে লিড আসবে, ড্যাশবোর্ডে সেই সোর্স দেখাবে।</p>
       <div id="links"></div>
       <h3 style="margin-top:22px">নোটিফিকেশন</h3>
-      <div class="tog"><div><b>নতুন লিডে Telegram মেসেজ</b><div class="small">ডেমো সেটিং, এখনো কোনো মেসেজ যাবে না</div></div><label class="sw"><input type="checkbox" id="s-tg" aria-label="Telegram নোটিফিকেশন"><i></i></label></div>
+      <p class="small">নতুন লিড এলে ড্যাশবোর্ড খোলা থাকলে এখানেই জানানো হয়। Telegram বট যুক্ত হলে ফোনেও মেসেজ যাবে।</p>
     </div>
+    <div class="panel" id="set-srv" hidden></div>
+    <div class="panel" id="set-co" hidden></div>
   </div>
 </div>

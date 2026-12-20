@@ -1,7 +1,6 @@
-<x-layouts.app page="portal" title="ক্লায়েন্ট পোর্টাল | LensLumino" noindex :scripts="config('lenslumino.app_scripts')">
+<x-layouts.app page="portal" title="ক্লায়েন্ট পোর্টাল | LensLumino" noindex :state="['portal' => $state, 'first' => $firstLogin, 'staff' => $staff]" :scripts="['js/app/shared.js', 'js/app/portal.js']">
 <section id="portal">
-  @include('portal.login')
-  @include('portal.app')
+  @include($state ? 'portal.app' : 'portal.login')
 </section>
 @include('partials.modal')
 </x-layouts.app>

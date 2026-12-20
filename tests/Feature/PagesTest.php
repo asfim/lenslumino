@@ -2,11 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class PagesTest extends TestCase
 {
+    use RefreshDatabase;
+
     #[DataProvider('pages')]
     public function test_page_renders(string $url, string $marker): void
     {
@@ -23,8 +27,10 @@ class PagesTest extends TestCase
         ];
     }
 
-    public function test_guide_is_served_as_html(): void
+    public function test_guide_is_for_staff_only(): void
     {
-        $this->get('/dashboard/guide')->assertOk()->assertHeader('Content-Type', 'text/html; charset=UTF-8');
+        $this->get('/dashboard/guide')->assertRedirect();
+        $this->actingAs(User::factory()->create(['menus' => ['sales'], 'active' => true]))
+            ->get('/dashboard/guide')->assertOk()->assertHeader('Content-Type', 'text/html; charset=UTF-8');
     }
 }

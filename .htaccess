@@ -1,5 +1,11 @@
 # XAMPP serves htdocs directly: send everything to public/ so .env and source files stay private.
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    RewriteRule ^(?!public(/|$)) public/ [R=302,L]
+    # Work out the folder this project sits in, so the redirect needs no hard-coded path.
+    RewriteCond %{REQUEST_URI}::$1 ^(.*?/)(.*)::\2$
+    RewriteRule ^(.*)$ - [E=BASE:%1]
+    RewriteRule ^(?!public(/|$)) %{ENV:BASE}public/ [R=302,L]
+</IfModule>
+<IfModule !mod_rewrite.c>
+    Require all denied
 </IfModule>

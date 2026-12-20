@@ -1,13 +1,17 @@
-@props(['page', 'title', 'scripts' => [], 'noindex' => false])
+@props(['page', 'title', 'scripts' => [], 'noindex' => false, 'state' => null])
 @php
     $asset = fn (string $file) => asset($file).'?v='.filemtime(public_path($file));
-    $urls = ['landing' => route('landing'), 'site' => route('site'), 'portal' => route('portal'), 'dash' => route('dashboard'), 'guide' => route('guide')];
+    $urls = [
+        'landing' => route('landing'), 'site' => route('site'), 'portal' => route('portal'), 'dash' => route('dashboard'),
+        'guide' => route('guide'), 'lead' => route('leads.submit'), 'logo' => asset('img/logo.png'),
+    ];
 @endphp
 <!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf-token" content="{{ csrf_token() }}">
 <title>{{ $title }}</title>
 @if ($noindex)
 <meta name="robots" content="noindex">
@@ -19,12 +23,11 @@
 </head>
 <body data-page="{{ $page }}" data-urls="{{ json_encode($urls) }}">
 
-<x-demo-bar :page="$page" />
-
 {{ $slot }}
 
-<div id="toast"></div>
+<div id="toast" role="status"></div>
 
+<script>window.STATE = {{ Illuminate\Support\Js::from($state) }};</script>
 @foreach (['js/core.js', ...$scripts] as $script)
 <script src="{{ $asset($script) }}"></script>
 @endforeach

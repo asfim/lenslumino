@@ -1,4 +1,6 @@
-/* Shared by every page: options, lead scoring, demo state (localStorage) and helpers. */
+/* Shared by every page: options, lead scoring, server calls and helpers. */
+/* Column labels for .stack tables on phones (read by the td::before rule in the CSS). */
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
@@ -31,8 +33,7 @@ const O={
 const ST=['নতুন','কল করা হয়েছে','আগ্রহী','প্রপোজাল পাঠানো','সেল হয়েছে','হারানো'];
 const SRC={'fb-ad':'মেটা অ্যাডস',youtube:'YouTube / পার্টনার লিংক',direct:'ল্যান্ডিং পেজ (সরাসরি)',manual:'হাতে যোগ করা (WhatsApp, কল, রেফারেল)'};
 const MSRC=['WhatsApp / ইনবক্স','ফোন কল','রেফারেল (পরিচিত কেউ)','ইভেন্ট / মিটআপ','অফিসে এসেছেন','অন্য'];
-const srcOf=l=>l.src==='manual'?'হাতে যোগ · '+(l.msrc||'অন্য'):SRC[l.src];
-const MEM=['তানিয়া','ফাহিম'];
+const srcOf=l=>l.src==='manual'?'হাতে যোগ · '+(l.msrc||'অন্য'):SRC[l.src]||l.src;
 const LOSTR=['দাম বেশি মনে হয়েছে','অন্য এজেন্সি নিয়েছে','এখন বাজেট নেই','যোগাযোগ করা যায়নি','শুধু তথ্য জানতে চেয়েছিলেন','অন্যান্য'];
 const OFFERS=[
  {k:'default',n:'ডিফল্ট: গ্রোথ ও কনটেন্টের জন্য তথ্য',tag:'যেকোনো বিজনেসের গ্রোথের জন্য',t:'আপনার বিজনেসের গ্রোথ ও কনটেন্টের জন্য বেসিক তথ্য দিন, যাতে আমরা সঠিক সাপোর্ট দিতে পারি',s:'২-৩ মিনিটের একটা ছোট ফর্ম। আপনার বিজনেস, সমস্যা আর লক্ষ্য জেনে আমাদের টিম আপনার জন্য সঠিক পরামর্শ নিয়ে কল করবে।',b:'এখনই তথ্য দিন',f:'আপনার বিজনেস সম্পর্কে বলুন'},
@@ -47,38 +48,22 @@ function score(l){
  return {b,a,s,t,lv:t>=6?'Hot':t>=3?'Warm':'Cold'};
 }
 
-/* ---------- state ---------- */
-const KEY='ll-demo-v4';
-let S;
-function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function seed(){
- const r=rng(7),pick=a=>a[Math.floor(r()*a.length)],idx=n=>Math.floor(r()*n);
- const names=['আরিফ হোসেন','সুমাইয়া আক্তার','তানভীর রহমান','নাদিয়া ইসলাম','মেহেদী হাসান','ফারহানা ইয়াসমিন','রাশেদ খান','জান্নাতুল ফেরদৌস','ইমরান কবির','মিথিলা সরকার','শারমিন সুলতানা','সাব্বির আহমেদ','রুবিনা খাতুন','নাঈম চৌধুরী','তাসনিম জাহান','শাহরিয়ার আলম','লামিয়া হক','জুবায়ের হোসেন','সাদিয়া রহমান','মাহফুজ করিম'];
- const biz=[['রঙধনু ফ্যাশন','শাড়িঘর বিডি','ঢাকা থ্রেডস','কুর্তি কর্নার'],['স্কিন কেয়ার হাউস','নূর কসমেটিকস','হারবাল কেয়ার'],['গ্যাজেট হাট','টেক কর্নার বিডি','স্মার্ট এক্সেসরিজ'],['ঘরের রান্না','পিঠাঘর','অর্গানিক মধু হাউস'],['সাজঘর হোম ডেকর','লাইফস্টাইল বাজার','কিচেন কুইন'],['এডুপাথ কনসালট্যান্ট','গ্লোবাল স্টাডি বিডি'],['স্কাই ট্রাভেলস','হলিডে ট্রিপ বিডি'],['ভিসা পয়েন্ট','ইজি ভিসা সার্ভিস'],['গ্রিন হোমস প্রপার্টিজ','ড্রিম ল্যান্ড রিয়েল এস্টেট'],['বইপোকা শপ','খেলনা বাড়ি']];
- const prod=[['শাড়ি ও থ্রিপিস','ছেলেদের পাঞ্জাবি','কুর্তি'],['স্কিনকেয়ার সেট','হারবাল ফেসপ্যাক','লিপস্টিক'],['ইয়ারবাড','স্মার্টওয়াচ','ফোন কভার'],['হোমমেড আচার','খাঁটি মধু','ফ্রোজেন স্ন্যাকস'],['ওয়াল ডেকর','কিচেন আইটেম','বেডশিট'],['বিদেশে উচ্চশিক্ষা','স্টুডেন্ট ভিসা'],['ট্যুর প্যাকেজ','এয়ার টিকেট'],['ভিজিট ভিসা','ওয়ার্ক পারমিট'],['ফ্ল্যাট','প্লট'],['বই','বাচ্চাদের খেলনা']];
- const leads=[],now=new Date();
- const per=[2,3,1,4,2,3,5,2,4,3,6,4,5,3];
- let id=1,turn=0;
- per.forEach((n,i)=>{const dayAgo=13-i;for(let k=0;k<n;k++){
-  const d=new Date(now);d.setDate(d.getDate()-dayAgo);d.setHours(9+idx(12),idx(60),0,0);
-  if(d>now)d.setTime(now.getTime()-(k+1)*25*60000);
-  const c=r()<.25?0:r()<.35?1:idx(10);const sv=[];[0,1,2].forEach(x=>{if(r()<.45)sv.push(x)});if(!sv.length)sv.push(idx(3));
-  const pr=[];[0,1,2,3,4].forEach(x=>{if(r()<.3)pr.push(x)});if(!pr.length)pr.push(idx(5));
-  const L={id:id++,ts:d.getTime(),name:pick(names),phone:'017'+String(10000000+idx(89999999)).slice(0,8),biz:pick(biz[c]),link:'facebook.com/demo-page-'+id,cat:c,prod:pick(prod[c]),age:1+idx(4),ageO:'',ch:[0,...(r()<.3?[1]:[]),...(r()<.25?[2]:[])],adb:idx(5),mk:idx(5),pr,prO:'',goal:idx(4),sv,
-   cq:sv.includes(0)?idx(4):null,ct:sv.includes(0)?[idx(4)]:[],kt:sv.includes(1)?idx(3):null,kd:sv.includes(1)?idx(3):null,
-   ap:sv.includes(2)?[0,...(r()<.5?[1]:[])]:[],ab:sv.includes(2)?idx(4):null,ag:sv.includes(2)?idx(4):null,
-   sp:idx(3),tm:idx(4),src:r()<.5?'youtube':r()<.75?'fb-ad':'direct',owner:turn++%2,notes:[],tl:[]};
-  L.tl.push({t:L.ts,x:'ফর্ম জমা দিয়েছে ('+SRC[L.src]+')'});
-  L.tl.push({t:L.ts+60000,x:MEM[L.owner]+'-কে অটো অ্যাসাইন করা হয়েছে'});
-  const maxSt=dayAgo===0?1:dayAgo<3?3:6; L.st=idx(maxSt);
-  (L.st===5?[1,5]:Array.from({length:L.st},(_,j)=>j+1)).forEach((s,j)=>L.tl.push({t:L.ts+(j+1)*7*3600000,x:'স্ট্যাটাস: '+ST[s]}));
-  if(L.st>=1)L.notes.push({t:L.ts+7*3600000,by:MEM[L.owner],x:pick(['কলে কথা হয়েছে, পেজের লিংক দেখে প্রপোজাল চাইছে','বাজেট নিয়ে ভাবছে, ২ দিন পর আবার কল','রিলস নিয়ে খুব আগ্রহী','অফিসে এসে মিটিং করতে চায়','ফোন ধরেনি, হোয়াটসঅ্যাপে মেসেজ দিয়েছি'])});
-  leads.push(L)}});
- return {leads,offer:'default',split:true,tg:false,turn,nextId:id};
+/* ---------- state from the server ---------- */
+let S=window.STATE||{};
+const PAGE=document.body.dataset.page,URLS=JSON.parse(document.body.dataset.urls),CSRF=document.querySelector('meta[name=csrf-token]').content;
+/* POST to the server. data is a plain object or a FormData. Throws an Error whose message can be shown as it is. */
+async function post(url,data){
+ const form=data instanceof FormData;let r;
+ try{r=await fetch(url,{method:'POST',credentials:'same-origin',headers:{Accept:'application/json','X-CSRF-TOKEN':CSRF,...(form?{}:{'Content-Type':'application/json'})},body:form?data:JSON.stringify(data||{})})}
+ catch(e){throw Error('সার্ভারের সাথে যোগাযোগ হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন')}
+ const j=await r.json().catch(()=>({}));
+ if(r.ok)return j;
+ if(r.status===401||r.status===419){ss.set('ll-toast','লগইনের সময় শেষ হয়েছে, আবার চেষ্টা করুন');location.reload()}
+ const m=j.errors?Object.values(j.errors)[0][0]:j.message||'';
+ throw Error(/[\u0980-\u09ff]/.test(m)?m:{404:'তথ্যটা পাওয়া যায়নি, পেজ রিফ্রেশ করে দেখুন',413:'ফাইলটা অনেক বড়',429:'অনেকবার চেষ্টা হয়েছে। একটু পর আবার চেষ্টা করুন'}[r.status]||'কাজটা হয়নি, আবার চেষ্টা করুন');
 }
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.leads)return s}catch(e){}return seed()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-S=load();
+/* An object with files goes up as a form; arrays and empty values are written the way Laravel reads them. */
+function formOf(o){const f=new FormData();Object.entries(o).forEach(([k,v])=>{if(v instanceof Blob)f.append(k,v,v.name||k+'.jpg');else if(v!=null&&v!=='')f.append(k,v)});return f}
 
 /* ---------- helpers ---------- */
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)}
@@ -87,18 +72,11 @@ const MON=['জানু','ফেব্রু','মার্চ','এপ্র�
 function fdate(t,withTime=true){const d=new Date(t);let s=bn(d.getDate())+' '+MON[d.getMonth()];if(withTime){let h=d.getHours(),m=d.getMinutes();const ap=h<12?'AM':'PM';h=h%12||12;s+=', '+bn(h)+':'+bn(String(m).padStart(2,'0'))+' '+ap}return s}
 function ago(t){const m=Math.round((Date.now()-t)/60000);if(m<60)return bn(Math.max(m,1))+' মিনিট আগে';const h=Math.round(m/60);if(h<24)return bn(h)+' ঘণ্টা আগে';return fdate(t,false)}
 
-
 /* ---------- page navigation ---------- */
-const PAGE=document.body.dataset.page,URLS=JSON.parse(document.body.dataset.urls);
 /* one-tab memory that has to survive a page load */
 const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}},del(k){try{sessionStorage.removeItem(k)}catch(e){}},take(k){const v=this.get(k);this.del(k);return v}};
-function go(p){if(p!==PAGE)location.href=URLS[p]}
-$('#v-landing').onclick=()=>go('landing');
-$('#v-dash').onclick=()=>go('dash');
-$('#v-site').onclick=()=>go('site');
-$('#v-portal').onclick=()=>{const was=ss.take('ll-staff');if(PAGE==='portal'&&was)location.reload();else go('portal')};
-{const q=new URLSearchParams(location.search).get('src'),v=q&&SRC[q]?q:ss.get('ll-src');if(v&&[...$('#srcsel').options].some(o=>o.value===v)){$('#srcsel').value=v;ss.set('ll-src',v)}}
-$('#srcsel').onchange=e=>ss.set('ll-src',e.target.value);
-$('#reset').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}ss.set('ll-toast','ডেমো ডেটা আগের অবস্থায় ফিরেছে');location.reload()};
+function go(p){location.href=URLS[p]}
 {const m=ss.take('ll-toast');if(m)toast(m)}
-document.addEventListener('click',e=>{if(e.target.closest('[data-wa]'))toast('ডেমো: আসল সাইটে আপনাদের WhatsApp নম্বরে চ্যাট খুলবে')});
+/* Remember which link brought the visitor, also when they look at the main site before the form. */
+{const v=new URLSearchParams(location.search).get('src');if(v)ss.set('ll-src',v)}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-wa]'))return;const n=(S.company||{}).whatsapp;if(n)window.open('https://wa.me/88'+n,'_blank','noopener');else toast('WhatsApp নম্বর শিগগিরই যোগ হবে')});

@@ -1,8 +1,9 @@
-<x-layouts.app page="dash" title="টিম ড্যাশবোর্ড | LensLumino" noindex :scripts="config('lenslumino.app_scripts')">
+<x-layouts.app page="dash" title="টিম ড্যাশবোর্ড | LensLumino" noindex :state="$state" :scripts="$user ? config('lenslumino.app_scripts') : []">
 <section id="dash">
+@if (! $user)
   @include('dashboard.login')
-
-  <div id="app" class="hidden">
+@else
+  <div id="app">
     @include('dashboard.topbar')
     <div class="dlay">
       <aside class="dside" id="dside" aria-label="ডিপার্টমেন্ট মেনু"></aside><div class="dscrim" id="dscrim"></div>
@@ -17,7 +18,10 @@
       </div>
     </div>
   </div>
+@endif
 </section>
+@if ($user)
 @include('partials.modal')
 <div id="drawer" role="dialog" aria-modal="true" aria-label="লিড প্রোফাইল"><div class="dp" id="dp"></div></div>
+@endif
 </x-layouts.app>

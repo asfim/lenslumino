@@ -91,18 +91,46 @@ return [
 
     // Portal and dashboard scripts share one scope, so this order matters.
     'app_scripts' => [
+        'js/app/shared.js',
         'js/app/dashboard.js',
         'js/app/sales.js',
-        'js/app/payment.js',
-        'js/app/portal-data.js',
         'js/app/admin.js',
         'js/app/design.js',
         'js/app/content.js',
-        'js/app/portal.js',
         'js/app/boot.js',
     ],
 
     // Latin to Bengali numerals.
     'digits' => ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'],
+
+    // Starting values for everything the team can change from the dashboard.
+    // Items the guide still marks as open (KPI numbers, stage times, prices) live here on purpose.
+    'defaults' => [
+        'offer' => 'default',
+        'telegram' => false,
+        'target' => ['amt' => 100000, 'rw' => '৳৫,০০০ বোনাস ও সেরা সেলসের সার্টিফিকেট'],
+        // Per day: designer, editor, editor minimum, cinematographer, script writer. camd is shoot days a month.
+        'kpi' => ['d' => 8, 'c' => 2, 'cm' => 1, 'cam' => 1, 'camd' => 20, 'sw' => 3],
+        'stage_days' => [1, 1, 2, 1],
+        'design_capacity' => 15,
+        'design_plan' => null,
+        'discipline' => ['per' => 3, 'max' => 3, 'pun' => ['সতর্কবার্তা', 'সতর্কবার্তা', 'লাল সতর্কতা: CEO রিভিউ করবেন']],
+        'projects' => ['LensLumino', 'Grow Wave', 'HH', 'BuzzBlu'],
+        'wallets' => ['LensLumino বিকাশ (মার্চেন্ট)', 'Grow Wave Agency', 'BuzzBlu বিকাশ', 'হাতে ক্যাশ', 'ফাবিয়ান (পার্সোনাল)'],
+        'card_fee' => 0,
+        'sub_warning' => 0,
+        'renewals' => [],
+        'company' => ['phone' => '', 'whatsapp' => '', 'bkash' => '', 'nagad' => '', 'email' => 'hello@lenslumino.com', 'address' => 'শনির আখড়া, ঢাকা'],
+        // name, price, kind. The kind decides which production work a paid package creates.
+        'services' => [
+            ['রেগুলার পোস্ট ডিজাইন', 500, 'post'],
+            ['অ্যাড কপি ডিজাইন', 800, 'ad'],
+            ['মোশন গ্রাফিক্স', 2500, 'motion'],
+            ['প্রমোশনাল কনটেন্ট / রিল', 3000, 'video'],
+            ['সোশ্যাল মিডিয়া ম্যানেজমেন্ট (মাসিক)', 8000, 'other'],
+            ['মেটা অ্যাড ম্যানেজমেন্ট (মাসিক)', 5000, 'other'],
+            ['বিজনেস অডিট ও কনসালটেশন', 3000, 'other'],
+        ],
+    ],
 
 ];
