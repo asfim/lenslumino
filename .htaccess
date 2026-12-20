@@ -1,0 +1,5 @@
+# XAMPP serves htdocs directly: send everything to public/ so .env and source files stay private.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(?!public(/|$)) public/ [R=302,L]
+</IfModule>

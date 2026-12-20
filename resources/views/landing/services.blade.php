@@ -1,0 +1,4 @@
+<section class="band svc"><div class="in">
+  <h2>আমাদের সার্ভিস এক নজরে</h2>
+  <x-service-grid />
+</div></section>
