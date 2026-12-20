@@ -75,3 +75,12 @@ async function next(){
  $('#form').scrollIntoView();
 }
 renderForm();
+
+/* ---------- section menu ---------- */
+const lnav=$('#lnav'),lmb=$('#lmb'),menuOpen=on=>{lnav.classList.toggle('open',on);lmb.setAttribute('aria-expanded',on)};
+lmb.onclick=()=>menuOpen(!lnav.classList.contains('open'));
+document.addEventListener('click',e=>{if(!e.target.closest('.lhd')||e.target.closest('#lnav a,.lact .btn'))menuOpen(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&lnav.classList.contains('open')){menuOpen(false);lmb.focus()}});
+/* Highlight the section now crossing the upper part of the screen. */
+const spy=new IntersectionObserver(es=>es.forEach(e=>lnav.querySelector(`a[href="#${e.target.id}"]`).classList.toggle('on',e.isIntersecting)),{rootMargin:'-30% 0px -69% 0px'});
+lnav.querySelectorAll('a[href^="#"]').forEach(a=>spy.observe(document.querySelector(a.getAttribute('href'))));

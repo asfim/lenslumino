@@ -1,4 +1,4 @@
-<section class="band" style="background:var(--soft)"><div class="in">
+<section class="band" id="process" style="background:var(--soft)"><div class="in">
   <h2>কীভাবে কাজ হয়</h2>
   <div class="steps" style="margin-top:20px">
     <div class="card"><h3>ফর্ম পূরণ</h3><p>২-৩ মিনিটে আপনার বিজনেসের বেসিক তথ্য দিন।</p></div>

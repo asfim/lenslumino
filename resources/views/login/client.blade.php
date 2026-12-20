@@ -1,7 +1,8 @@
 <div id="plogin" class="loginbg">
   <form class="card" id="ploginform">
     <div class="logo"><x-logo /></div>
-    <h2 style="font-size:24px">ক্লায়েন্ট পোর্টাল</h2>
+    @includeWhen(isset($as), 'login.tabs')
+    <h2 style="font-size:24px">ক্লায়েন্ট লগইন</h2>
     <p class="small">প্যাকেজ নেওয়ার পর যে ক্লায়েন্ট কোড আর পাসওয়ার্ড পেয়েছেন, সেটা দিয়ে লগইন করুন।</p>
     <div class="q"><label for="pl-code">ক্লায়েন্ট কোড</label><input class="inp" id="pl-code" placeholder="LL-0000" autocomplete="username" autocapitalize="characters"></div>
     <div class="q"><label for="pl-phone">ফোন নম্বর</label><input class="inp" id="pl-phone" placeholder="01XXXXXXXXX" inputmode="tel" autocomplete="tel"></div>

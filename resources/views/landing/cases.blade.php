@@ -1,4 +1,4 @@
-<section class="band case"><div class="in">
+<section class="band case" id="cases"><div class="in">
   <h2>কেস স্টাডি: আগে ও পরে</h2>
   <span class="demo-note">ডেমো: এখানে আসল ক্লায়েন্টের কাজ, ছবি আর সংখ্যা বসবে</span>
   <div class="grid" id="casegrid">

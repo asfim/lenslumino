@@ -17,10 +17,10 @@ class ActiveStaff
             Auth::guard('web')->logout();
             $user = null;
         }
-        if (! $user && ! $request->routeIs('dashboard')) {
+        if (! $user) {
             return $request->expectsJson()
                 ? response()->json(['message' => 'আবার লগইন করুন'], 401)
-                : redirect()->guest(route('dashboard'));
+                : redirect()->guest(route('login', ['as' => 'employee']));
         }
 
         return $next($request);

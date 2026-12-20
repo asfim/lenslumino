@@ -14,9 +14,9 @@ class HomeController extends DashboardController
 {
     public function show(StateBuilder $builder)
     {
-        $user = Auth::user();
+        $user = $this->user();
 
-        return view('dashboard.index', ['user' => $user, 'state' => $user ? $builder->build($user) : null]);
+        return view('dashboard.index', ['user' => $user, 'state' => $builder->build($user)]);
     }
 
     public function login(Request $request)
@@ -46,7 +46,7 @@ class HomeController extends DashboardController
         $request->session()->regenerate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('dashboard');
+        return redirect()->route('login', ['as' => 'employee']);
     }
 
     /** Polled while the dashboard is open so new leads and payments show up. */
@@ -64,6 +64,21 @@ class HomeController extends DashboardController
         $this->log('নিজের পাসওয়ার্ড বদলেছেন');
 
         return response()->json(['ok' => true]);
+    }
+
+    public function email(Request $request): JsonResponse
+    {
+        $user = $this->user();
+        $data = $request->validate([
+            'current' => 'required|string',
+            'email' => 'required|email|max:255|unique:users,email,'.$user->id,
+        ]);
+        abort_unless(Hash::check($data['current'], $user->password), 422, 'এখনকার পাসওয়ার্ড মেলেনি');
+
+        $user->update(['email' => $data['email']]);
+        $this->log('নিজের ইমেইল বদলেছেন');
+
+        return response()->json(['ok' => true, 'email' => $data['email']]);
     }
 
     /** Exports are built in the browser; this keeps the record the guide asks for. */

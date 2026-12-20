@@ -1,4 +1,4 @@
-<section class="band prob"><div class="in">
+<section class="band prob" id="problems"><div class="in">
   <h2>এই সমস্যাগুলো কি আপনার পরিচিত?</h2>
   <p class="small" style="margin-bottom:22px">বেশিরভাগ বিজনেস, অনলাইন শপ হোক বা কনসালটেন্সি, ট্রাভেল কিংবা রিয়েল এস্টেট, এই জায়গাগুলোতেই আটকে যায়। ভালো কনটেন্ট আর সঠিক প্ল্যান থাকলে এর অনেকটাই ঠিক করা যায়।</p>
   <div class="grid" id="probgrid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))">

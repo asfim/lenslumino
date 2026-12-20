@@ -8,6 +8,7 @@ use App\Http\Controllers\Dashboard\HomeController;
 use App\Http\Controllers\Dashboard\LeadController;
 use App\Http\Controllers\Dashboard\SalesController;
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\LoginController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\PortalController;
 use App\Http\Controllers\QuoteController;
@@ -20,6 +21,9 @@ Route::get('/', [LandingController::class, 'show'])->name('landing');
 // Mobile visitors often share an address, which is why the form allows more than one person needs.
 Route::post('/leads', [LandingController::class, 'submit'])->middleware('throttle:30,1,lead-form')->name('leads.submit');
 Route::get('/site', [LandingController::class, 'site'])->name('site');
+
+// The one sign-in page. Each form posts to its own side: /portal/login or /dashboard/login.
+Route::get('/login', [LoginController::class, 'show'])->name('login');
 
 Route::controller(QuoteController::class)->prefix('/q/{token}')->middleware('throttle:60,1,quote')->group(function () {
     Route::get('/', 'show')->name('quote');
@@ -74,6 +78,7 @@ Route::middleware('staff')->prefix('/dashboard')->group(function () {
     Route::post('/logout', [HomeController::class, 'logout'])->name('dashboard.logout');
     Route::get('/state', [HomeController::class, 'refresh']);
     Route::post('/password', [HomeController::class, 'password']);
+    Route::post('/email', [HomeController::class, 'email']);
     Route::post('/exported', [HomeController::class, 'exported']);
 
     // Shown in an iframe on the dashboard's guide tab.

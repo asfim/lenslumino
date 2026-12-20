@@ -1,4 +1,4 @@
-<section class="band" style="background:var(--soft)"><div class="in">
+<section class="band" id="reviews" style="background:var(--soft)"><div class="in">
   <h2>ক্লায়েন্টরা যা বলেন</h2>
   <span class="demo-note">ডেমো: আসল রিভিউ বা স্ক্রিনশট এখানে বসবে</span>
   <div class="grid">

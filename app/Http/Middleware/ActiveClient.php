@@ -19,10 +19,10 @@ class ActiveClient
             Auth::guard('client')->logout();
             $client = null;
         }
-        if (! $client && ! $request->routeIs('portal')) {
+        if (! $client) {
             return $request->expectsJson()
                 ? response()->json(['message' => 'আবার লগইন করুন'], 401)
-                : redirect()->route('portal');
+                : redirect()->route('login', ['as' => 'client']);
         }
 
         return $next($request);

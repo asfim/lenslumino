@@ -1,4 +1,4 @@
-<section class="band why"><div class="in">
+<section class="band why" id="why"><div class="in">
   <h2>কেন LensLumino</h2>
   <span class="demo-note">খসড়া লেখা, আপনার লেখা পেলে বদলাবে</span>
   <div class="grid" style="margin-top:20px">

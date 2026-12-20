@@ -58,6 +58,7 @@ if($('#dmenu'))$('#dmenu').onclick=()=>{$('#dside').classList.add('open');$('#ds
 if($('#dscrim'))$('#dscrim').onclick=closeSide;
 $('#ovexp').onclick=()=>{FD.rep={...FD.rep,p:{d:'d',w:'tw',m:'m'}[per],f:'',t:''};repExport(role==='admin'?'all':'sales').then(r=>{if(!r){toast('ডাউনলোড হয়নি, আবার চেষ্টা করুন');return}act('/exported',{what:'overview'});toast('Excel ফাইল ডাউনলোড হয়েছে')})};
 $('#mypass').onclick=()=>fm('পাসওয়ার্ড বদলান',[{id:'a',l:'এখনকার পাসওয়ার্ড',pw:'current-password'},{id:'b',l:'নতুন পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)',pw:'new-password'},{id:'c',l:'নতুন পাসওয়ার্ড আবার',pw:'new-password'}],(v,er)=>{if(v.b!==v.c){er.textContent='নতুন পাসওয়ার্ড দুটো মেলেনি';return null}return act('/password',{current:v.a,password:v.b},er)},'পাসওয়ার্ড বদলেছে');
+if($('#myemail'))$('#myemail').onclick=()=>fm('ইমেইল বদলান',[{id:'e',l:'নতুন ইমেইল',v:$('#myemail-lbl')?.textContent||''},{id:'a',l:'এখনকার পাসওয়ার্ড',pw:'current-password'}],async(v,er)=>{const r=await act('/email',{email:v.e,current:v.a},er);if(r&&$('#myemail-lbl'))$('#myemail-lbl').textContent=v.e;return r},'ইমেইল বদলেছে');
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rnok]');if(b)act('/renewals',{key:b.dataset.rnok}).then(j=>j&&toast('রিনিউ ফলো-আপ রেকর্ড হলো'))});
 $('#perseg')?.addEventListener('click',e=>{const b=e.target.closest('[data-per]');if(!b)return;per=b.dataset.per;$$('#perseg button').forEach(x=>x.classList.toggle('on',x===b));renderOv()});
 function renderPh(){

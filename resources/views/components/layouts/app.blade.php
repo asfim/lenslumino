@@ -2,7 +2,7 @@
 @php
     $asset = fn (string $file) => asset($file).'?v='.filemtime(public_path($file));
     $urls = [
-        'landing' => route('landing'), 'site' => route('site'), 'portal' => route('portal'), 'dash' => route('dashboard'),
+        'landing' => route('landing'), 'site' => route('site'), 'login' => route('login'), 'portal' => route('portal'), 'dash' => route('dashboard'),
         'guide' => route('guide'), 'lead' => route('leads.submit'), 'logo' => asset('img/logo.png'),
     ];
 @endphp
@@ -18,7 +18,7 @@
 @endif
 <link rel="icon" href="{{ asset('img/favicon.png') }}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Inter+Tight:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ $asset('css/lenslumino.css') }}">
 </head>
 <body data-page="{{ $page }}" data-urls="{{ json_encode($urls) }}">

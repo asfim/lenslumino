@@ -32,7 +32,7 @@ class CreateAdmin extends Command
             $user->department = 'acc'; // keeps admins out of the sales, design and content boards
         }
         $user->fill($data + ['role' => 'admin', 'active' => true, 'menus' => []])->save();
-        $this->info($user->email.' can now sign in at '.route('dashboard'));
+        $this->info($user->email.' can now sign in at '.route('login', ['as' => 'admin']));
 
         return self::SUCCESS;
     }

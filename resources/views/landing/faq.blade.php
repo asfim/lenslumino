@@ -1,4 +1,4 @@
-<section class="band"><div class="in" style="max-width:820px">
+<section class="band" id="faq"><div class="in" style="max-width:820px">
   <h2>সাধারণ প্রশ্ন</h2>
   <details class="faq"><summary>ফর্ম পূরণ করতে কি টাকা লাগবে?</summary><p>না। ফর্ম আর প্রথম কল দুটোই সম্পূর্ণ ফ্রি।</p></details>
   <details class="faq"><summary>ফর্ম পূরণে কতক্ষণ লাগে?</summary><p>২-৩ মিনিট। বেশিরভাগ প্রশ্নে শুধু একটা অপশন ক্লিক করতে হয়।</p></details>

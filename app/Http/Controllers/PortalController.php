@@ -29,8 +29,8 @@ class PortalController extends Controller
         $client = $this->client();
 
         return view('portal.index', [
-            'state' => $client && $client->temp_password === null ? $this->portal->build($client) : null,
-            'firstLogin' => $client !== null && $client->temp_password !== null ? $client->lead->business : null,
+            'state' => $client->temp_password === null ? $this->portal->build($client) : null,
+            'firstLogin' => $client->temp_password !== null ? $client->lead->business : null,
             'staff' => null,
         ]);
     }
@@ -87,7 +87,7 @@ class PortalController extends Controller
         Auth::guard('client')->logout();
         $request->session()->regenerate();
 
-        return redirect()->route('portal');
+        return redirect()->route('login', ['as' => 'client']);
     }
 
     private function matching(string $code, string $phone): ?Client

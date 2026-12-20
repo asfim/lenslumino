@@ -205,6 +205,7 @@ class SystemTest extends TestCase
         $this->get('/portal')->assertOk()->assertDontSee('INV-');
         $this->postJson('/portal/password', ['password' => 'amar-pass'])->assertOk();
         $this->get('/portal')->assertOk()->assertSee('INV-');
+        $this->get('/login')->assertRedirect('/portal');
         $this->assertNull($client->fresh()->temp_password);
 
         $other = Invoice::create(['quotation_id' => $this->otherQuotation()->id, 'client_id' => $this->otherClient->id, 'installment' => 1, 'amount' => 5, 'status' => 0]);
