@@ -19,7 +19,7 @@ function renderQuo(){
  const A=myQ().slice().sort((a,b)=>b.ts-a.ts),cnt=k=>A.filter(q=>q.st===k).length,sq=QF.s.trim().toLowerCase();
  const Q=A.filter(q=>(QF.st==='all'||q.st===+QF.st)&&inR(q.ts,QF)&&(!sq||(qNo(q)+' '+leadOf(q.lid).biz+' '+leadOf(q.lid).name).toLowerCase().includes(sq)));
  const paid1=q=>S.sales.inv.some(v=>v.q===q.id&&v.k===1&&v.st===3);
- $('#t-quo').innerHTML=`<div class="dh"><div><div class="small">সেলস ও কাস্টমার রিলেশনশিপ</div><h1>কোটেশন</h1><div class="small">ক্লায়েন্ট কনফার্ম করলে ক্লায়েন্ট কোড আর ইনভয়েস নিজে থেকে তৈরি হয়</div></div><button class="btn sm" id="qnew">+ নতুন কোটেশন</button></div>
+ $('#t-quo').innerHTML=`<div class="dh"><div><div class="small">Sales &amp; CRM</div><h1>Quotations</h1><div class="small">When a client confirms, the client code and invoices are created automatically</div></div><button class="btn sm" id="qnew">+ New Quotation</button></div>
  ${kpiRow([[cnt(0),'ড্রাফট','#8a8f98','edit'],[cnt(1),'পাঠানো, উত্তরের অপেক্ষায়','#e8590c','clock'],[cnt(2),'কনফার্ম হয়েছে','#0f9f8f','check'],[tk(A.filter(q=>q.st===1).reduce((a,q)=>a+qTot(q),0)),'অপেক্ষায় থাকা মোট টাকা','#7b5cff','money']])}
  <div class="tbar"><div class="trow"><div class="dseg">${[['all','সব'],['0','ড্রাফট'],['1','পাঠানো'],['2','কনফার্ম']].map(x=>`<button data-qst="${x[0]}" class="${QF.st===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>
   <label class="srch">${ic('search')}<input id="qs-s" value="${esc(QF.s)}" placeholder="ক্লায়েন্ট বা কোটেশন নম্বর খুঁজুন" aria-label="খুঁজুন"></label></div>${dateBar('q',QF)}
@@ -44,7 +44,7 @@ function renderInv(){
  const ms=new Date();ms.setDate(1);ms.setHours(0,0,0,0);
  const F={all:V,ver:V.filter(v=>v.st===2),due:V.filter(od),paid:V.filter(v=>v.st===3),wait:V.filter(v=>v.st===-1)}[ivf];
  const lab=v=>v.st===-2?['বাতিল','s0']:v.st===-3?['রাইট-অফ','s0']:v.st===-1?['পাঠানো হয়নি','s0']:v.st===3?['পরিশোধিত','s2']:v.st===2?['যাচাই বাকি','s1']:od(v)?['বকেয়া','s3']:v.st===1?['দেখেছেন','s4']:['পাঠানো হয়েছে','s4'];
- $('#t-inv').innerHTML=`<div class="dh"><div><div class="small">সেলস ও কাস্টমার রিলেশনশিপ</div><h1>ইনভয়েস ও পেমেন্ট</h1><div class="small">কোটেশন কনফার্ম হলে প্রতিটা কিস্তির ইনভয়েস নিজে থেকে তৈরি হয়</div></div></div>
+ $('#t-inv').innerHTML=`<div class="dh"><div><div class="small">Sales &amp; CRM</div><h1>Invoices &amp; Payments</h1><div class="small">Installment invoices are generated automatically when a quotation is confirmed</div></div></div>
  ${kpiRow([[V0.filter(v=>v.st===2).length,'যাচাই বাকি (TrxID এসেছে)','#e8590c','check'],[tk(V0.filter(od).reduce((a,v)=>a+v.amt,0)),'বকেয়া','#d6336c','alert'],[tk(V0.filter(v=>v.st===3&&v.paid>=ms.getTime()).reduce((a,v)=>a+v.amt,0)),'এই মাসে পরিশোধিত','#0f9f8f','money'],[V0.filter(v=>v.st===-1).length,'২য় কিস্তি, কাজ ৫০% হলে যাবে','#8a8f98','clock']])}
  <div class="tbar"><div class="trow"><div class="dseg" id="ivseg">${[['all','সব'],['ver','যাচাই বাকি'],['due','বকেয়া'],['paid','পরিশোধিত'],['wait','পাঠানো হয়নি']].map(x=>`<button data-ivf="${x[0]}" class="${x[0]===ivf?'on':''}">${x[1]}</button>`).join('')}</div></div>${dateBar('i',IF)}<div class="tcount">${bn(F.length)}টা ইনভয়েস দেখাচ্ছে · মোট ${tk(F.reduce((a,v)=>a+v.amt,0))}</div></div>
  <div class="rl"><div class="rlh"><span>ইনভয়েস</span><span>ক্লায়েন্ট</span><span>কিস্তি</span><span>টাকা</span><span>অবস্থা</span><span></span></div>
@@ -62,7 +62,7 @@ function renderInv(){
 }
 function renderCli(){
  const rows=S.sales.cl.slice().reverse().map(c=>{const q=qOf(c.q),l=leadOf(c.lid),vs=S.sales.inv.filter(v=>v.q===c.q),t=qTot(q),pd=vs.filter(v=>v.st===3).reduce((a,v)=>a+v.amt,0),left=vs.filter(v=>v.st>=-1&&v.st<3).reduce((a,v)=>a+v.amt,0),on=!!saleTs(q);return {id:c.id,name:l.biz,code:c.code,by:mm(c.by),t,pd,left,on,ask:c.ask,fb:c.fb,mine:!ownSales()||c.by===ME.sales||c.by==null,pct:on||q.cx?cliPct(c.code):0,q}});
- $('#t-cli').innerHTML=`<div class="dh"><div><div class="small">সেলস ও কাস্টমার রিলেশনশিপ</div><h1>ক্লায়েন্ট ও পোর্টাল</h1><div class="small">অ্যাডভান্স পেমেন্ট কনফার্ম হলেই ক্লায়েন্ট কোড দিয়ে পোর্টাল চালু হয়${role==='sales'&&ME.portals?' · সব ক্লায়েন্টের পোর্টাল দেখতে পারেন, শুধু দেখার জন্য':''}</div></div></div>
+ $('#t-cli').innerHTML=`<div class="dh"><div><div class="small">Sales &amp; CRM</div><h1>Clients &amp; Portal</h1><div class="small">Client portal activates once advance payment is confirmed${role==='sales'&&ME.portals?' · You have read-only access to all portals':''}</div></div></div>
  <div class="kpis kpis2">${[[bn(rows.length),'মোট ক্লায়েন্ট','#2955d7'],[bn(rows.filter(r=>r.on).length),'পোর্টাল চালু','#0f9f8f'],[bn(rows.filter(r=>!r.on&&!r.q.cx).length),'অ্যাডভান্সের অপেক্ষায়','#e8590c'],[tk(rows.reduce((a,r)=>a+r.left,0)),'মোট বাকি','#d6336c']].map(k=>`<div class="kpi" style="--kc:${k[2]}"><div class="v">${k[0]}</div><div class="l">${k[1]}</div></div>`).join('')}</div>
  <div class="clg">${rows.map(r=>`<div class="panel clc"><div class="clh"><div class="cav">${esc(r.name).slice(0,1)}</div><div style="min-width:0"><b>${esc(r.name)}</b><div class="small">${r.code} · সেলস: ${r.by}</div></div>${(()=>{const q=r.q,s=q&&q.cx?['late','বাতিল']:q&&q.lock?['late','কাজ লক']:q&&q.pl&&r.pd<r.t?['ok','পে-লেটার · কাজ চলছে']:r.on?['ok','পোর্টাল চালু']:['need','বুকিং · অ্যাডভান্সের অপেক্ষায়'];return `<span class="pill ${s[0]}">${s[1]}</span>`})()}</div>
   <div class="clm"><div><span class="small">প্যাকেজ</span><b>${tk(r.t)}</b></div><div><span class="small">পরিশোধ</span><b>${tk(r.pd)}</b></div><div><span class="small">বাকি</span><b>${tk(r.left)}</b></div></div>
@@ -195,7 +195,7 @@ function renderLeads(){
  LROWS=rows;const PH={};S.leads.forEach(l=>PH[l.phone]=(PH[l.phone]||0)+1);
  const cnt=k=>A.filter(l=>l.st===k).length;
  const sel=(id,opts,val)=>`<select class="sl" id="${id}" aria-label="${opts[0][1]}">${opts.map(o=>`<option value="${o[0]}"${String(o[0])===String(val)?' selected':''}>${o[1]}</option>`).join('')}</select>`;
- $('#t-leads').innerHTML=`<div class="dh"><div><div class="small">সেলস ও কাস্টমার রিলেশনশিপ</div><h1>লিড লিস্ট</h1><div class="small">ফর্ম, অ্যাড আর হাতে যোগ করা সব লিড এক জায়গায়</div></div>
+ $('#t-leads').innerHTML=`<div class="dh"><div><div class="small">Sales &amp; CRM</div><h1>Lead List</h1><div class="small">All leads from forms, ads, and manual entries in one place</div></div>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm ghost" id="lexp">এক্সপোর্ট (CSV)</button><button class="btn sm ghost" id="limp">ফাইল থেকে আমদানি</button><button class="btn sm" id="lnew">+ নতুন লিড যোগ করুন</button></div></div>
  ${kpiRow([[A.length,'মোট লিড','#2955d7','search'],[A.filter(l=>l.ts>=today).length,'আজকের লিড','#7b5cff','cal'],[cnt(0),'কল বাকি','#e8590c','clock'],[A.filter(l=>score(l).lv==='Hot').length,'Hot লিড','#d6336c','alert'],[cnt(4),'সেল হয়েছে','#0f9f8f','check']])}
  <div class="tbar"><div class="trow"><div class="dseg lseg">${[['all','সব',A.length],...ST.map((x,i)=>[String(i),x,cnt(i)])].map(x=>`<button data-lst="${x[0]}" class="${LF.st===x[0]?'on':''}">${x[1]}<i>${bn(x[2])}</i></button>`).join('')}</div></div>

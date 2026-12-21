@@ -12,11 +12,15 @@ use Illuminate\Validation\Rules\Password;
 
 class HomeController extends DashboardController
 {
-    public function show(StateBuilder $builder)
+    public function show(StateBuilder $builder, ?string $initialTab = null)
     {
         $user = $this->user();
+        $state = $builder->build($user);
+        if ($initialTab !== null) {
+            $state['initial_tab'] = $initialTab;
+        }
 
-        return view('dashboard.index', ['user' => $user, 'state' => $builder->build($user)]);
+        return view('dashboard.index', ['user' => $user, 'state' => $state]);
     }
 
     public function login(Request $request)

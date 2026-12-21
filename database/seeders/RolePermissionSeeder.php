@@ -8,93 +8,141 @@ use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 
-/** Seeds Spatie roles & menu-grouped permissions and syncs existing users. */
+/** Seeds Spatie roles & granular (view/create/edit/delete) menu-grouped permissions. */
 class RolePermissionSeeder extends Seeder
 {
     public const GROUPS = [
         [
             'key' => 'admin',
-            'label' => 'অ্যাডমিন',
+            'label' => 'Admin',
             'color' => '#15179e',
             'items' => [
-                'menu.admin' => 'অ্যাডমিন মেনু অ্যাক্সেস',
-                'admin.overview' => 'বিজনেস ওভারভিউ দেখা',
-                'admin.performance' => 'টিম পারফরম্যান্স দেখা',
-                'admin.members' => 'মেম্বার যোগ, এডিট ও ডিলিট',
-                'admin.roles' => 'রোল ও পারমিশন ম্যানেজ',
-                'admin.kpi' => 'KPI ও টার্গেট বদলানো',
-                'admin.discipline' => 'রেস্ট্রিকশন ও স্ট্রাইক ম্যানেজ',
-                'admin.settings' => 'ব্যবসার সেটিংস ও সার্ভিস তালিকা',
+                'menu.admin' => 'Admin menu access',
+                'admin.overview' => 'View business overview',
+                'admin.performance' => 'View team performance',
+                'admin.members.view' => 'View members',
+                'admin.members.create' => 'Create members',
+                'admin.members.edit' => 'Edit members',
+                'admin.members.delete' => 'Delete members',
+                'admin.roles.view' => 'View roles',
+                'admin.roles.create' => 'Create roles',
+                'admin.roles.edit' => 'Edit roles & assign permissions',
+                'admin.roles.delete' => 'Delete custom roles',
+                'admin.permissions.view' => 'View permissions',
+                'admin.permissions.create' => 'Create permissions',
+                'admin.permissions.edit' => 'Edit permissions',
+                'admin.permissions.delete' => 'Delete custom permissions',
+                'admin.kpi.view' => 'View KPI & targets',
+                'admin.kpi.edit' => 'Edit KPI & targets',
+                'admin.discipline.view' => 'View restrictions & strikes',
+                'admin.discipline.create' => 'Add restriction',
+                'admin.discipline.edit' => 'Edit restriction rules',
+                'admin.discipline.delete' => 'Delete restriction',
+                'admin.settings.view' => 'View business settings & integrations',
+                'admin.settings.edit' => 'Edit business settings & services',
             ],
         ],
         [
             'key' => 'acc',
-            'label' => 'অ্যাকাউন্টস',
+            'label' => 'Accounts',
             'color' => '#2447d6',
             'items' => [
-                'menu.acc' => 'অ্যাকাউন্টস মেনু অ্যাক্সেস',
-                'acc.master' => 'মাস্টার অ্যাকাউন্ট দেখা ও ট্রানজাকশন',
-                'acc.sub' => 'সাব অ্যাকাউন্ট দেখা',
-                'acc.expenses' => 'খরচ যোগ ও রশিদ',
-                'acc.payroll' => 'মাসের বেতন খরচে তোলা',
-                'acc.dues' => 'বকেয়া ও কিস্তি দেখা',
-                'acc.write_off' => 'বকেয়া রাইট-অফ করা',
+                'menu.acc' => 'Accounts menu access',
+                'acc.master.view' => 'View master account',
+                'acc.master.create' => 'Add loan, investment, repay & transfer',
+                'acc.sub.view' => 'View sub account',
+                'acc.expenses.view' => 'View expenses',
+                'acc.expenses.create' => 'Add expense & receipt',
+                'acc.payroll.create' => 'Post monthly salaries',
+                'acc.dues.view' => 'View dues & installments',
+                'acc.dues.write_off' => 'Write off due invoices',
             ],
         ],
         [
             'key' => 'sales',
-            'label' => 'সেলস ও কাস্টমার রিলেশনশিপ',
+            'label' => 'Sales & CRM',
             'color' => '#2955d7',
             'items' => [
-                'menu.sales' => 'সেলস মেনু অ্যাক্সেস',
-                'sales.leads.view' => 'লিড লিস্ট দেখা',
-                'sales.leads.manage' => 'লিড যোগ, অ্যাসাইন ও স্ট্যাটাস',
-                'sales.leads.import' => 'লিড ফাইল আমদানি (CSV/Excel)',
-                'sales.quotations' => 'কোটেশন তৈরি, এডিট ও পাঠানো',
-                'sales.invoices' => 'ইনভয়েস ও পেমেন্ট কনফার্ম',
-                'sales.clients' => 'ক্লায়েন্ট ও পোর্টাল পরিচালনা',
-                'sales.marketing' => 'মার্কেটিং খরচ ও ডলার রেট',
-                'sales.offer' => 'ল্যান্ডিং পেজের অফার বদলানো',
+                'menu.sales' => 'Sales menu access',
+                'sales.leads.view' => 'View lead list',
+                'sales.leads.create' => 'Add lead',
+                'sales.leads.edit' => 'Edit lead status, follow-up & notes',
+                'sales.leads.assign' => 'Assign lead to member',
+                'sales.leads.import' => 'Import leads (CSV/Excel)',
+                'sales.quotations.view' => 'View quotations',
+                'sales.quotations.create' => 'Create quotation',
+                'sales.quotations.edit' => 'Edit quotation',
+                'sales.quotations.send' => 'Send quotation',
+                'sales.quotations.confirm' => 'Confirm quotation (booking)',
+                'sales.quotations.cancel' => 'Cancel quotation & refund',
+                'sales.invoices.view' => 'View invoices',
+                'sales.invoices.edit' => 'Edit invoice',
+                'sales.invoices.send' => 'Send invoice & reminder',
+                'sales.invoices.confirm' => 'Confirm payment received',
+                'sales.clients.view' => 'View clients & portal status',
+                'sales.clients.reset_password' => 'Reset client portal password',
+                'sales.clients.pay_later' => 'Enable pay-later (trusted client)',
+                'sales.clients.lock' => 'Lock / unlock pay-later work',
+                'sales.marketing.view' => 'View marketing spend',
+                'sales.marketing.create' => 'Add ad spend & dollar rate',
+                'sales.marketing.edit' => 'Edit ad spend',
+                'sales.cms.view' => 'View landing & CMS settings',
+                'sales.cms.edit' => 'Edit landing & website content',
+                'sales.cms.upload' => 'Upload hero & card images',
+                'sales.cms.delete' => 'Delete hero & card images',
             ],
         ],
         [
             'key' => 'content',
-            'label' => 'কনটেন্ট',
+            'label' => 'Content',
             'color' => '#1a33b0',
             'items' => [
-                'menu.content' => 'কনটেন্ট মেনু অ্যাক্সেস',
-                'content.overview' => 'ওভারভিউ ও লিডার বোর্ড',
-                'content.tracking' => 'ভিডিও ট্র্যাকিং ও কারেকশন',
-                'content.upload' => 'কাজ আপলোড / জমা',
-                'content.roadmap' => '৩ দিনের রোডম্যাপ',
-                'content.calendar' => 'ডেলিভারি ক্যালেন্ডার',
-                'content.kpi' => 'KPI ও সময় দেখা',
+                'menu.content' => 'Content menu access',
+                'content.overview' => 'View overview & leaderboard',
+                'content.tracking.view' => 'View video tracking',
+                'content.tracking.hold' => 'Pause / resume client wait',
+                'content.tracking.urgent' => 'Mark video urgent',
+                'content.tracking.correction' => 'Add correction request',
+                'content.upload.create' => 'Submit / upload work',
+                'content.roadmap.view' => 'View 3-day roadmap',
+                'content.calendar.view' => 'View delivery calendar',
+                'content.kpi.view' => 'View KPI & time',
             ],
         ],
         [
             'key' => 'design',
-            'label' => 'গ্রাফিক ডিজাইন',
+            'label' => 'Graphic Design',
             'color' => '#2f6fde',
             'items' => [
-                'menu.design' => 'গ্রাফিক ডিজাইন মেনু অ্যাক্সেস',
-                'design.overview' => 'ওভারভিউ ও লিডার বোর্ড',
-                'design.upload' => 'ডিজাইন কাজ আপলোড',
-                'design.roadmap' => '৩ দিনের রোডম্যাপ ও ক্ষমতা',
-                'design.kpi' => 'সাপ্তাহিক KPI দেখা',
+                'menu.design' => 'Design menu access',
+                'design.overview' => 'View overview & leaderboard',
+                'design.upload.create' => 'Upload approved design',
+                'design.roadmap.view' => 'View 3-day roadmap',
+                'design.roadmap.edit' => 'Edit roadmap & capacity',
+                'design.kpi.view' => 'View weekly KPI',
             ],
         ],
         [
             'key' => 'extra',
-            'label' => 'রিপোর্ট ও বিশেষ অনুমতি',
+            'label' => 'Reports & Special',
             'color' => '#15179e',
             'items' => [
-                'reports.view' => 'রিপোর্ট পেজ দেখা',
-                'reports.export' => 'Excel / CSV এক্সপোর্ট করা',
-                'portals.view' => 'সব ক্লায়েন্টের পোর্টাল দেখা',
-                'work.own_only' => 'শুধু নিজের লিড ও কাজ দেখা',
-                'money.view' => 'টাকার হিসাব দেখা',
+                'reports.view' => 'View reports page',
+                'reports.export' => 'Export Excel / CSV',
+                'portals.view' => 'View all client portals',
+                'work.own_only' => 'Own leads & work only',
+                'money.view' => 'View financial figures',
             ],
         ],
+    ];
+
+    /** Old combined permissions replaced by separate view/create/edit/delete permissions. */
+    private const LEGACY_PERMISSIONS = [
+        'admin.members', 'admin.roles', 'admin.kpi', 'admin.discipline', 'admin.settings',
+        'acc.master', 'acc.sub', 'acc.expenses', 'acc.payroll', 'acc.dues', 'acc.write_off',
+        'sales.leads.manage', 'sales.quotations', 'sales.invoices', 'sales.clients', 'sales.marketing', 'sales.offer',
+        'content.tracking', 'content.upload', 'content.roadmap', 'content.calendar', 'content.kpi',
+        'design.upload', 'design.roadmap', 'design.kpi',
     ];
 
     public const ROLES = ['admin', 'head', 'member'];
@@ -127,6 +175,8 @@ class RolePermissionSeeder extends Seeder
     {
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
+        Permission::where('guard_name', 'web')->whereIn('name', self::LEGACY_PERMISSIONS)->delete();
+
         $all = self::allPermissionNames();
         foreach ($all as $name) {
             Permission::firstOrCreate(['name' => $name, 'guard_name' => 'web']);
@@ -139,7 +189,6 @@ class RolePermissionSeeder extends Seeder
         $adminRole = Role::findByName('admin', 'web');
         $adminRole->syncPermissions(array_values(array_diff($all, ['work.own_only'])));
 
-        // Sync every existing user into Spatie roles & direct permissions.
         User::orderBy('id')->each(function (User $user) {
             $user->syncAccessFromLegacyColumns();
         });

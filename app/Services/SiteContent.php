@@ -62,6 +62,7 @@ class SiteContent
                 'hero_sub2' => 'কনটেন্ট, ডিজাইন, সোশ্যাল মিডিয়া আর মেটা অ্যাডস, সব এক টিমে।',
                 'hero_btn1' => 'আমাদের কাজ দেখুন',
                 'hero_btn2' => 'ফ্রি অডিটের জন্য তথ্য দিন',
+                'hero_cards' => ['রিলস', 'প্রোডাক্ট ফটো', 'ডিজাইন', 'অ্যাড'],
                 'process_title' => 'আমরা কীভাবে কাজ করি',
                 'process_sub' => 'প্রতিটা বিজনেসের প্রয়োজন আলাদা, তাই আমরা রেডিমেড প্যাকেজ চাপিয়ে দিই না। আপনার বিজনেস বুঝে আপনার জন্য আলাদা প্ল্যান আর কোটেশন তৈরি করি।',
                 'process' => [
@@ -93,7 +94,11 @@ class SiteContent
 
     public static function heroImage(string $target = 'landing'): ?string
     {
-        $prefix = $target === 'site' ? 'site-hero' : 'hero';
+        $prefix = match ($target) {
+            'site' => 'site-hero',
+            'site1', 'site2', 'site3', 'site4' => 'site-card-'.substr($target, 4),
+            default => 'hero',
+        };
         foreach (['webp', 'png', 'jpg', 'jpeg'] as $ext) {
             $rel = "images/$prefix.$ext";
             if (file_exists(public_path($rel))) {
@@ -116,7 +121,12 @@ class SiteContent
         return self::all() + [
             'images' => [
                 'landing' => self::heroImageUrl('landing'),
-                'site' => self::heroImageUrl('site'),
+                'site_cards' => [
+                    self::heroImageUrl('site1'),
+                    self::heroImageUrl('site2'),
+                    self::heroImageUrl('site3'),
+                    self::heroImageUrl('site4'),
+                ],
             ],
         ];
     }

@@ -35,6 +35,9 @@ class CmsController extends DashboardController
                 'hero_sub2' => $this->str($p, 'hero_sub2', 400),
                 'hero_btn1' => $this->str($p, 'hero_btn1', 80),
                 'hero_btn2' => $this->str($p, 'hero_btn2', 80),
+                'hero_cards' => is_array($p['hero_cards'] ?? null)
+                    ? array_map(fn ($v) => mb_substr(trim((string) $v), 0, 40), array_slice(array_values($p['hero_cards']), 0, 4))
+                    : ($content['site']['hero_cards'] ?? ['রিলস', 'প্রোডাক্ট ফটো', 'ডিজাইন', 'অ্যাড']),
             ]),
             'problems' => $content['landing'] = array_replace($content['landing'], [
                 'problems_title' => $this->str($p, 'title', 160),
@@ -83,7 +86,7 @@ class CmsController extends DashboardController
     public function uploadHeroImage(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'target' => 'required|in:landing,site',
+            'target' => 'required|in:landing,site,site1,site2,site3,site4',
             'image' => 'required|image|mimes:jpg,jpeg,png,webp|max:6144',
         ]);
 
@@ -96,7 +99,7 @@ class CmsController extends DashboardController
         if ($ext === 'jpeg') {
             $ext = 'jpg';
         }
-        $prefix = $data['target'] === 'site' ? 'site-hero' : 'hero';
+        $prefix = $this->prefixFor($data['target']);
         $request->file('image')->move($dir, "$prefix.$ext");
         $this->log('হিরো ইমেজ আপলোড: '.$data['target']);
 
@@ -105,16 +108,25 @@ class CmsController extends DashboardController
 
     public function removeHeroImage(Request $request): JsonResponse
     {
-        $target = $request->validate(['target' => 'required|in:landing,site'])['target'];
+        $target = $request->validate(['target' => 'required|in:landing,site,site1,site2,site3,site4'])['target'];
         $this->removeFiles($target);
         $this->log('হিরো ইমেজ মুছে ফেলা হয়েছে: '.$target);
 
         return $this->state(['settings']);
     }
 
+    private function prefixFor(string $target): string
+    {
+        return match ($target) {
+            'site' => 'site-hero',
+            'site1', 'site2', 'site3', 'site4' => 'site-card-'.substr($target, 4),
+            default => 'hero',
+        };
+    }
+
     private function removeFiles(string $target): void
     {
-        $prefix = $target === 'site' ? 'site-hero' : 'hero';
+        $prefix = $this->prefixFor($target);
         foreach (['webp', 'png', 'jpg', 'jpeg'] as $ext) {
             $path = public_path("images/$prefix.$ext");
             if (file_exists($path)) {

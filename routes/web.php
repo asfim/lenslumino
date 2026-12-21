@@ -77,6 +77,40 @@ Route::post('/dashboard/login', [HomeController::class, 'login'])->middleware('t
 
 Route::middleware('staff')->prefix('/dashboard')->group(function () {
     Route::get('/', [HomeController::class, 'show'])->name('dashboard');
+    // Dedicated GET page route for every dashboard menu & submenu item.
+    foreach ([
+        'admin/overview' => 'adm',
+        'admin/performance' => 'perf',
+        'admin/members' => 'mem',
+        'admin/kpi' => 'h-kpi',
+        'admin/restrictions' => 'h-str',
+        'admin/integrations' => 'intg',
+        'accounts/master' => 'master',
+        'accounts/sub' => 'sub',
+        'accounts/dues' => 'due',
+        'sales/overview' => 'ov',
+        'sales/leads' => 'leads',
+        'sales/quotations' => 'quo',
+        'sales/invoices' => 'inv',
+        'sales/clients' => 'cli',
+        'sales/marketing' => 'mkt',
+        'sales/settings' => 'set',
+        'content/overview' => 'c-ov',
+        'content/tracking' => 'c-trk',
+        'content/upload' => 'c-up',
+        'content/roadmap' => 'c-plan',
+        'content/calendar' => 'c-cal',
+        'content/kpi' => 'c-kpi',
+        'design/overview' => 'g-ov',
+        'design/upload' => 'g-up',
+        'design/roadmap' => 'g-plan',
+        'design/kpi' => 'g-kpi',
+        'reports' => 'rep',
+        'system-guide' => 'guide',
+    ] as $pagePath => $pageTab) {
+        Route::get($pagePath, fn (\App\Services\StateBuilder $builder) => app(HomeController::class)->show($builder, $pageTab))
+            ->name('dashboard.page.'.$pageTab);
+    }
     Route::post('/logout', [HomeController::class, 'logout'])->name('dashboard.logout');
     Route::get('/state', [HomeController::class, 'refresh']);
     Route::post('/password', [HomeController::class, 'password']);

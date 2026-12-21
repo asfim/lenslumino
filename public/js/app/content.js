@@ -52,7 +52,7 @@ function openJob(id){const C=S.content,J=C.jobs.find(x=>x.id===id);if(!J)return;
 }
 function renderContent(){
  const C=S.content,el=$('#t-cd'),K=S.fin.kpi,me=ME.self?ME.n:null,now=Date.now(),D=864e5,M=CMEM();
- const head=(t,sub,btn)=>`<div class="dh"><div><div class="small">কনটেন্ট</div><h1>${t}</h1>${sub?`<div class="small">${sub}</div>`:''}</div>${btn||''}</div>`;
+ const head=(t,sub,btn)=>`<div class="dh"><div><div class="small">Content</div><h1>${t}</h1>${sub?`<div class="small">${sub}</div>`:''}</div>${btn||''}</div>`;
  const tbl=(h,rows,empty)=>`<div class="panel" style="overflow:auto"><table class="stack"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${h.length}" class="small">${empty||'কিছু নেই'}</td></tr>`}</tbody></table></div>`;
  const tg={ed:K.c,cam:K.cam,sw:K.sw},W=cWorks();
  if(tab==='c-ov'){
@@ -60,7 +60,7 @@ function renderContent(){
   const lateN=C.jobs.reduce((a,J)=>a+J.stg.filter(g=>g.by!=='অ্যাডমিন'&&cLate(J,g)&&inR(Math.min(now,cEff(J,g)))).length,0);
   const ord=C.cls.reduce((a,c)=>a+c.t,0),dl=C.cls.reduce((a,c)=>a+c.d,0),pc=Math.round(dl/(ord||1)*100),[w0]=fdRange({p:'tw'}),wk=W.filter(x=>x.ty==='ed'&&x.ts>=w0).length,ms=mStart(),mo=W.filter(x=>x.ty==='ed'&&x.ts>=ms).length;
   const days=[];for(let t=dayStart(f1-1);t>=f0&&days.length<31;t-=D)days.push(dayStart(t+36e5));
-  el.innerHTML=head('ওভারভিউ ও লিডার বোর্ড','ভিডিও কার্ড থেকে নিজে থেকে হিসাব · '+fdLabel(FD.cov))+fdBar('cov')
+  el.innerHTML=head('Overview & Leaderboard','Calculated automatically from video cards · '+fdLabel(FD.cov))+fdBar('cov')
   +kpiRow([[cnt('ed'),'এডিট হয়ে ডেলিভারি','#e8590c','check'],[cnt('cam'),'শুট হয়েছে','#7b5cff','doc'],[cnt('sw'),'স্ক্রিপ্ট হয়েছে','#2955d7','doc'],[cors,'কারেকশন','#d6336c','alert'],[lateN,'ডেডলাইন মিস','#b42318','clock']])
   +`<div class="dgrid" style="margin-bottom:14px"><div class="panel"><h3>অর্ডার বনাম ডেলিভারি</h3><div class="dnum"><b>${bn(dl)} / ${bn(ord)}</b><span>ভিডিও ডেলিভারি হয়েছে</span></div><div class="mbar"><i style="width:${pc}%"></i></div><div class="kbr" style="margin-top:10px"><div><span>এখনো বাকি</span><b>${bn(ord-dl)}টি</b></div><div><span>সম্পন্ন</span><b>${bn(pc)}%</b></div><div><span>এই সপ্তাহে ডেলিভারি</span><b>${bn(wk)}টি</b></div><div><span>এই মাসে ডেলিভারি</span><b>${bn(mo)}টি</b></div></div></div>
    <div class="panel"><h3>এখন কোন ধাপে কয়টা</h3><div class="kbr">${STG.map((n,s)=>`<div><span>${n}</span><b>${bn(C.jobs.filter(J=>J.st===s).length)}টি</b></div>`).join('')}<div><span>কারেকশন চলছে</span><b>${bn(C.jobs.filter(cCorOpen).length)}টি</b></div><div><span>জরুরি</span><b style="color:#b42318">${bn(C.jobs.filter(J=>J.urg&&J.st<4).length)}টি</b></div></div></div></div>`
@@ -78,7 +78,7 @@ function renderContent(){
   const f=CV.sf,lateOf=J=>{const g=J.stg[J.st];return g&&!g.dn&&cLate(J,g)};
   L=L.filter(J=>f==='all'||(f==='urg'?J.urg&&J.st<4:f==='late'?lateOf(J):f==='cor'?!!cCorOpen(J):f==='4'?J.st===4&&!cCorOpen(J):String(J.st)===f&&J.st<4));
   L.sort((a,b)=>(b.urg&&b.st<4)-(a.urg&&a.st<4)||lateOf(b)-lateOf(a)||(a.st===4)-(b.st===4)||ccl(a.c).obts-ccl(b.c).obts||a.id-b.id);
-  el.innerHTML=head('ভিডিও ট্র্যাকিং','প্রতিটা ভিডিও একটা কার্ড: কে কখন কাজ পেয়েছেন, কখন জমা দিয়েছেন, কয়বার কারেকশন'+(me?' · আপনার কাজগুলো':''))
+  el.innerHTML=head('Video Tracking','Every video is a card tracking assignments, submissions, and corrections'+(me?' · Your assigned work':''))
   +`<div class="panel fdbar"><div class="tabs" style="margin:0">${SF.map(x=>`<button class="${f===x[0]?'on':''}" data-csf="${x[0]}">${x[1]}</button>`).join('')}</div><select class="inp" id="cu-tc" style="width:auto" aria-label="ক্লায়েন্ট"><option value="all">সব ক্লায়েন্ট</option>${C.cls.map((c,i)=>`<option value="${i}"${CV.cl===String(i)?' selected':''}>${esc(c.n)}</option>`).join('')}</select></div>`
   +`<div class="jlist">${L.slice(0,40).map(cJobRow).join('')||'<div class="panel small">এই ফিল্টারে কোনো ভিডিও নেই</div>'}</div>${L.length>40?`<p class="small">আরও ${bn(L.length-40)}টি ভিডিও আছে, ফিল্টার দিয়ে খুঁজুন।</p>`:''}`}
  if(tab==='c-up'){
@@ -86,7 +86,7 @@ function renderContent(){
   const cand=C.jobs.filter(J=>J.c===u.cl&&(J.st===s||(r==='ed'&&cCorOpen(J))||(u.rd>0&&J.st>s))).sort((a,b)=>(b.urg-a.urg)||a.id-b.id);if(!cand.some(J=>String(J.id)===String(u.j)))u.j=cand[0]?String(cand[0].id):'';
   const LB={ed:['কে এডিট করেছেন','এডিট করা কাজের লিংক'],cam:['কে শুট করেছেন','র ফুটেজের লিংক'],sw:['কে লিখেছেন','স্ক্রিপ্টের লিংক']}[r];
   const recent=[...W.map(x=>({ts:x.ts,r:x.ty,c:x.c,t:x.J.t,by:x.by,link:x.g.link,k:''})),...C.jobs.flatMap(J=>J.cor.filter(c=>c.fx).map(c=>({ts:c.fx,r:'ed',c:J.c,t:J.t,by:c.by,link:c.link,k:' (কারেকশন)'})))].filter(x=>!me||x.by===me).sort((a,b)=>b.ts-a.ts).slice(0,15);
-  el.innerHTML=head('কাজ আপলোড','ফাইল Google Drive-এ রেখে লিংক দিন। জমা দিলে ভিডিও কার্ড পরের ধাপে চলে যায়')+`<div class="upg"><div class="panel"><h3>নতুন কাজ জমা</h3>
+  el.innerHTML=head('Upload Work','Upload files to Google Drive and submit the link to advance the video card')+`<div class="upg"><div class="panel"><h3>Submit New Work</h3>
   ${PO.length<2?`<div class="small" style="margin-bottom:8px">আপনার পদ: <b>${CROLE[r]}</b></div>`:`<div class="q"><label>পদ</label><div class="tabs" style="margin:0">${PO.map(([k,v])=>`<button class="${r===k?'on':''}" data-cur="${k}">${v}</button>`).join('')}</div></div>`}
   <div class="mm2"><div class="q"><label for="cu-d">তারিখ</label><input class="inp" type="date" id="cu-d" max="${ymd(new Date())}" value="${u.d||ymd(new Date())}"></div><div class="q"><label for="cu-c">ক্লায়েন্ট</label><select class="inp" id="cu-c">${C.cls.map((c,i)=>`<option value="${i}"${u.cl===i?' selected':''}>${esc(c.n)}</option>`).join('')}</select></div></div>
   <div class="q"><label for="cu-j">কোন ভিডিও</label><select class="inp" id="cu-j">${cand.map(J=>`<option value="${J.id}"${String(J.id)===u.j?' selected':''}>${esc(J.t)}${cCorOpen(J)?' · কারেকশন':''}${J.urg?' · জরুরি':''}</option>`).join('')||'<option value="">এই ক্লায়েন্টের কোনো ভিডিও এই ধাপে নেই</option>'}</select></div>
@@ -103,7 +103,7 @@ function renderContent(){
   const pri=J=>[J.urg?0:1,J.urg?(J.udl||0):0,cCorOpen(J)?0:1,ccl(J.c).obts,J.id];const cmp=(a,b)=>{const x=pri(a),y=pri(b);for(let i=0;i<x.length;i++)if(x[i]!==y[i])return x[i]-y[i];return 0};
   const plan=[[],[],[]].map(()=>[[],[],[],[]]);let over=0;
   [0,1,2,3].forEach(s=>{const q=C.jobs.filter(J=>(J.st===s)||(s===3&&cCorOpen(J))).sort(cmp),cp=Math.max(1,cap[s]);q.forEach((J,k)=>{const d=Math.floor(k/cp);if(d<3)plan[d][s].push(J);else over++})});
-  el.innerHTML=head('৩ দিনের রোডম্যাপ','আগামী ৩ দিন কোন ভিডিওর কোন ধাপ কে করবেন')+`<div class="panel" style="margin-bottom:14px"><b>কীভাবে সাজানো হয়</b><div class="small">প্রতিটা পদের দিনের ক্ষমতা ধরে সিস্টেম কাজ ভাগ করে: এডিটর ${bn(cOf('ed').length)} জন × ${bn(K.c)}টি = দিনে ${bn(cap[3])}টি, সিনেমাটোগ্রাফার দিনে ${bn(cap[2])}টি শুট, স্ক্রিপ্ট দিনে ${bn(cap[1])}টি। আগে জরুরি কাজ, তারপর কারেকশন, তারপর যে ক্লায়েন্ট আগে অনবোর্ড হয়েছে। জরুরি মার্ক করলে কাজটা সবার আগে চলে আসে।</div></div>
+  el.innerHTML=head('3-Day Roadmap','Who works on which video stage over the next 3 days')+`<div class="panel" style="margin-bottom:14px"><b>How it is scheduled</b><div class="small">Capacity per day: Editors ${cOf('ed').length} × ${K.c} = ${cap[3]}/day, Cinematographer ${cap[2]} shoots/day, Script ${cap[1]}/day. Priority: Urgent → Corrections → Oldest onboarded client.</div></div>
   ${over?`<div class="lockbar" style="margin-bottom:14px"><div><b>৩ দিনে ${bn(over)}টি কাজ কুলাবে না</b><div>ডেডলাইন ধরতে আরও মেম্বার বা ওভারটাইমের কথা ভাবুন।</div></div></div>`:''}
   <div class="rm3">${plan.map((day,di)=>`<div class="panel rmc"><div class="rmh"><b>${DN[di]}</b><span class="small">${fdate(now+di*D,false)}</span><span class="pill">${bn(day.flat().length)}টি কাজ</span></div>
    ${day.map((L,s)=>L.length?`<div class="rms"><div class="small"><b>${RN[s]}</b> · ${bn(L.length)}/${bn(cap[s])}</div>${L.map(J=>`<button class="rmi rmj" data-cjob="${J.id}"><div><b>${esc(J.t)}</b><div class="small">${cCorOpen(J)&&s===3?'কারেকশন · ':''}${J.stg[J.st]?esc(J.stg[J.st].by):'এখনো কেউ নেননি'}</div></div>${J.urg?'<span class="pill late">জরুরি</span>':''}</button>`).join('')}</div>`:'').join('')||'<p class="small">কোনো কাজ নেই</p>'}</div>`).join('')}</div>`}
@@ -113,7 +113,7 @@ function renderContent(){
   C.cls.forEach(c=>add(cDl(c),{t:'ক্লায়েন্টের শেষ তারিখ: '+c.n,w:bn(c.t-c.d)+'টি বাকি',c:c.d>=c.t?'d':'u'}));
   const WD=['শনি','রবি','সোম','মঙ্গল','বুধ','বৃহঃ','শুক্র'],cells=[];for(let i=0;i<lead;i++)cells.push('<div class="cd emp"></div>');
   for(let d=1;d<=nd;d++){const t=new Date(y,mo,d).getTime(),k=rkey(t),E=(ev[k]||[]).sort((a,b)=>'ulod'.indexOf(a.c)-'ulod'.indexOf(b.c));cells.push(`<div class="cd${dDay(t)===0?' td':''}"><b>${bn(d)}</b>${E.slice(0,3).map(e=>e.j?`<button class="ce ${e.c}" data-cjob="${e.j}" title="${esc(e.t)}">${esc(e.t)}</button>`:`<div class="ce ${e.c}" title="${esc(e.t)}">${esc(e.t)}</div>`).join('')}${E.length>3?`<span class="small">আরও ${bn(E.length-3)}টি</span>`:''}</div>`)}
-  el.innerHTML=head('ডেলিভারি ক্যালেন্ডার','কোন দিন কোন ভিডিওর কোন ধাপের ডেডলাইন, আর ক্লায়েন্টের শেষ তারিখ',`<div style="display:flex;gap:8px;align-items:center"><button class="btn ghost sm" data-cmo="-1">← আগের মাস</button><b>${b.toLocaleDateString('bn-BD',{month:'long',year:'numeric'})}</b><button class="btn ghost sm" data-cmo="1">পরের মাস →</button></div>`)
+  el.innerHTML=head('Delivery Calendar','Stage deadlines and client delivery dates',`<div style="display:flex;gap:8px;align-items:center"><button class="btn ghost sm" data-cmo="-1">← Prev Month</button><b>${b.toLocaleDateString('en-US',{month:'long',year:'numeric'})}</b><button class="btn ghost sm" data-cmo="1">Next Month →</button></div>`)
   +`<div class="calk small"><span><i class="u"></i>জরুরি / ক্লায়েন্টের শেষ তারিখ</span><span><i class="l"></i>ডেডলাইন পার</span><span><i class="o"></i>চলমান ধাপ</span><span><i class="d"></i>ডেলিভারি হয়েছে</span></div>
   <div class="panel cal"><div class="cw">${WD.map(w=>`<div>${w}</div>`).join('')}</div><div class="cg">${cells.join('')}</div></div><p class="small">শুটের তারিখ মানে শুটিং ধাপের ডেডলাইন। কোনো ঘরে চাপলে ঐ ভিডিওর কার্ড খুলবে।</p>`}
  if(tab==='c-kpi'){
@@ -123,7 +123,7 @@ function renderContent(){
   const camRows=cOf('cam').filter(vis).map(n=>{const w=W.filter(x=>x.by===n&&x.ty==='cam'&&x.ts>=ms),dd=new Set(w.map(x=>dayStart(x.ts))).size,p=Math.round(dd/(K.camd||1)*100);return [`<b>${n}</b>`,bn(w.length)+'টি শুট',bn(dd)+' দিন',bn(K.camd)+' দিন',`<span class="pill ${p>=100?'ok':p>=60?'need':'late'}">${bn(p)}%</span>`]});
   const since=now-30*D,tm=M.filter(m=>vis(m.n)).map(m=>{const G=[];C.jobs.forEach(J=>J.stg.forEach((g,s)=>{if(s>0&&g.by===m.n&&g.dn&&g.dn>=since)G.push([J,g])}));const avg=G.length?G.reduce((a,[J,g])=>a+(g.dn-g.as),0)/G.length:0,ok=G.filter(([J,g])=>!cLate(J,g)).length,vids=m.r==='ed'?C.jobs.filter(J=>J.stg[3]&&J.stg[3].by===m.n&&J.stg[3].dn):[],cr=vids.reduce((a,J)=>a+J.cor.length,0);
    return [`<b>${m.n}</b><div class="small">${CROLE[m.r]}</div>`,bn(G.length),G.length?cDur(avg):'—',G.length?bn(Math.round(ok/G.length*100))+'%':'—',m.r==='ed'?bn(cr):'—',m.r==='ed'&&vids.length?(cr/vids.length).toLocaleString('bn-BD',{maximumFractionDigits:1}):'—']});
-  el.innerHTML=head('KPI ও সময়','ভিডিও কার্ডে জমার সময় থেকে নিজে থেকে হিসাব')
+  el.innerHTML=head('KPI & Time','Calculated automatically from video card submission timestamps')
   +sec('ed','ভিডিও এডিটর · দিনে টার্গেট '+bn(K.c)+'টি, মিনিমাম '+bn(K.cm)+'টি',x=>x>=K.c?'g':x>=K.cm?'y':'r','সবুজ = টার্গেট পূর্ণ, হলুদ = মিনিমাম হয়েছে, লাল = মিনিমামের নিচে।')
   +(camRows.length?`<h3 style="margin:16px 0 8px">সিনেমাটোগ্রাফার · এই মাসে শুটের দিন</h3><div class="panel" style="overflow:auto"><table class="stack"><thead><tr><th>সিনেমাটোগ্রাফার</th><th>এই মাসে শুট</th><th>শুটের দিন</th><th>টার্গেট</th><th>অর্জন</th></tr></thead><tbody>${camRows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'')
   +sec('cam','সিনেমাটোগ্রাফার · দিনে টার্গেট '+bn(K.cam)+'টি শুট',x=>x>=K.cam?'g':x>0?'y':'r')
