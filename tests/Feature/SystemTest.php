@@ -384,4 +384,37 @@ class SystemTest extends TestCase
         $adminRoleId = collect($response->json('state.rbac.roles'))->firstWhere('name', 'admin')['id'];
         $this->actingAs($this->admin)->postJson("/dashboard/roles/$adminRoleId/remove")->assertStatus(422);
     }
+
+    public function test_dynamic_cms_updates_landing_and_site(): void
+    {
+        $this->actingAs($this->admin)->postJson('/dashboard/cms', [
+            'section' => 'landing_hero',
+            'payload' => [
+                'hero_tag' => 'ডাইনামিক ট্যাগ',
+                'hero_title' => 'ডাইনামিক ল্যান্ডিং শিরোনাম',
+                'hero_sub' => 'ডাইনামিক সাবটাইটেল',
+                'hero_btn' => 'শুরু করুন',
+                'hero_caption' => 'ডাইনামিক ক্যাপশন',
+            ],
+        ])->assertOk();
+
+        $this->get('/')->assertOk()
+            ->assertSee('ডাইনামিক ট্যাগ')
+            ->assertSee('ডাইনামিক ল্যান্ডিং শিরোনাম');
+
+        $this->actingAs($this->admin)->postJson('/dashboard/cms', [
+            'section' => 'site_hero',
+            'payload' => [
+                'hero_tag' => 'সাইট ট্যাগ',
+                'hero_title' => 'ডাইনামিক মেইন সাইট',
+                'hero_sub1' => 'সাব ১',
+                'hero_sub2' => 'সাব ২',
+                'hero_btn1' => 'কাজ দেখুন',
+                'hero_btn2' => 'যোগাযোগ',
+            ],
+        ])->assertOk();
+
+        $this->get('/site')->assertOk()
+            ->assertSee('ডাইনামিক মেইন সাইট');
+    }
 }

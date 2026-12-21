@@ -35,7 +35,7 @@ function renderDash(){
  renderSide();ss.set('ll-ui',tab);
  const gset=['g-ov','g-up','g-plan','g-kpi'],cset=['c-ov','c-trk','c-up','c-plan','c-cal','c-kpi'],fset=['rep','adm','perf','mem','intg','master','sub','mkt','due','h-kpi','h-str'],real=['ov','leads','set','quo','inv','cli'],v=gset.includes(tab)?'gd':cset.includes(tab)?'cd':fset.includes(tab)?'fd':real.includes(tab)?tab:'ph';
  ['ov','leads','set','quo','inv','cli','gd','cd','fd','ph'].forEach(t=>$('#t-'+t).classList.toggle('hidden',t!==v));
- if(v==='ov')renderOv();if(v==='leads')renderLeads();if(v==='set')renderSet();if(v==='quo')renderQuo();if(v==='inv')renderInv();if(v==='cli')renderCli();if(v==='ph')renderPh();if(v==='gd')renderDesign();if(v==='cd')renderContent();if(v==='fd')renderFin();
+ if(v==='ov')renderOv();if(v==='leads')renderLeads();if(v==='set'){renderSet();if(typeof renderCms==='function')renderCms()}if(v==='quo')renderQuo();if(v==='inv')renderInv();if(v==='cli')renderCli();if(v==='ph')renderPh();if(v==='gd')renderDesign();if(v==='cd')renderContent();if(v==='fd')renderFin();
 }
 const NAV=[
  {k:'admin',n:'অ্যাডমিন',c:'#15179e',ic:'<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/>',items:[['adm','বিজনেস ওভারভিউ'],['perf','টিম পারফরম্যান্স'],['mem','মেম্বার ও পারমিশন'],['h-kpi','KPI ও টার্গেট'],['h-str','রেস্ট্রিকশন ও স্ট্রাইক'],['intg','ইন্টিগ্রেশন (API)']]},

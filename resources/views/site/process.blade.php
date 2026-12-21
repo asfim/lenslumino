@@ -1,14 +1,13 @@
+@php $sh = $cms['site'] ?? \App\Services\SiteContent::defaults()['site']; @endphp
 <section class="band pk2" id="s-pk"><div class="in">
-  <h2 style="color:#fff">আমরা কীভাবে কাজ করি</h2>
-  <p style="color:#c9d5ff;max-width:62ch">প্রতিটা বিজনেসের প্রয়োজন আলাদা, তাই আমরা রেডিমেড প্যাকেজ চাপিয়ে দিই না। আপনার বিজনেস বুঝে আপনার জন্য আলাদা প্ল্যান আর কোটেশন তৈরি করি।</p>
+  <h2 style="color:#fff">{{ $sh['process_title'] }}</h2>
+  <p style="color:#c9d5ff;max-width:62ch">{{ $sh['process_sub'] }}</p>
   <div class="pkwrap">
     <div class="pkside" style="grid-column:1/-1">
       <ol class="flow flow5">
-        <li><b>ডেমো দেখুন, যোগাযোগ করুন</b><span>আমাদের কাজের ডেমো দেখে ভালো লাগলে যে সার্ভিসটি নিতে চান, WhatsApp বাটনে ক্লিক করে সরাসরি যোগাযোগ করুন।</span></li>
-        <li><b>বিজনেস অ্যানালাইসিস</b><span>প্রথমে আপনার বিজনেস, প্রোডাক্ট আর কাস্টমার নিয়ে কথা বলে আমরা বিজনেস অনুযায়ী অ্যানালাইসিস করি।</span></li>
-        <li><b>কনটেন্ট প্ল্যান ও কোটেশন</b><span>আপনার যেভাবে প্রয়োজন, সেভাবে কনটেন্ট প্ল্যান সাজিয়ে একটা কোটেশন দিই।</span></li>
-        <li><b>অ্যাডভান্স পেমেন্ট</b><span>কোটেশন পছন্দ হলে, সেই অনুযায়ী অ্যাডভান্স পেমেন্ট করে কাজ শুরু।</span></li>
-        <li><b>ক্লায়েন্ট পোর্টাল আনলক</b><span>পেমেন্টের পর আপনার জন্য ক্লায়েন্ট পোর্টাল খুলে দিই। কোড দিয়ে লগইন করে কোন কাজ কোথায় আছে, সব দেখতে পারবেন।</span></li>
+        @foreach ($sh['process'] as $step)
+          <li><b>{{ $step['title'] }}</b><span>{{ $step['text'] }}</span></li>
+        @endforeach
       </ol>
       <x-whatsapp-button>WhatsApp-এ যোগাযোগ করুন</x-whatsapp-button>
     </div>

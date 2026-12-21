@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Dashboard\AdminController;
+use App\Http\Controllers\Dashboard\CmsController;
 use App\Http\Controllers\Dashboard\ContentController;
 use App\Http\Controllers\Dashboard\DesignController;
 use App\Http\Controllers\Dashboard\FinanceController;
@@ -116,6 +117,11 @@ Route::middleware('staff')->prefix('/dashboard')->group(function () {
             Route::post('/renewals', 'renewed');
         });
         Route::post('/offer', [AdminController::class, 'offer']);
+        Route::controller(CmsController::class)->prefix('/cms')->group(function () {
+            Route::post('/', 'save');
+            Route::post('/hero-image', 'uploadHeroImage');
+            Route::post('/hero-image/remove', 'removeHeroImage');
+        });
     });
 
     Route::controller(FinanceController::class)->group(function () {

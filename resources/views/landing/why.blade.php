@@ -1,10 +1,9 @@
+@php $ld = $cms['landing'] ?? \App\Services\SiteContent::defaults()['landing']; @endphp
 <section class="band why" id="why"><div class="in">
-  <h2>কেন LensLumino</h2>
-  <span class="demo-note">খসড়া লেখা, আপনার লেখা পেলে বদলাবে</span>
+  <h2>{{ $ld['why_title'] }}</h2>
   <div class="grid" style="margin-top:20px">
-    <div class="card"><h3><span class="num">১</span>কনটেন্টের আগে কাস্টমারকে বোঝা</h3><p>স্ক্রিপ্ট লেখার আগে আপনার পেজের কমেন্ট, ইনবক্স আর রিভিউ দেখে বের করি কাস্টমার কোন কথায় কেনে আর কোন ভয়ে থেমে যায়।</p></div>
-    <div class="card"><h3><span class="num">২</span>সাইকোলজি দিয়ে বানানো কনটেন্ট</h3><p>প্রতিটা কনটেন্টে থাকে মনোযোগ ধরার শুরু, কাস্টমারের সমস্যা, প্রমাণ আর কেনার কারণ। Sales, Review, Story-based আর OVC, কাজ বুঝে ধরন বাছাই।</p></div>
-    <div class="card"><h3><span class="num">৩</span>স্ক্রিপ্ট থেকে অ্যাড পর্যন্ত এক টিম</h3><p>স্ক্রিপ্ট, শুটিং, এডিটিং, ডিজাইন আর মিডিয়া বায়িং এক জায়গায়, তাই কনটেন্ট আর অ্যাডের মেসেজ এক থাকে।</p></div>
-    <div class="card"><h3><span class="num">৪</span>আপনার বিজনেস বুঝে কাজ</h3><p>অনলাইন শপ, স্টুডেন্ট কনসালটেশন, ভিসা ও ট্রাভেল এজেন্সি বা রিয়েল এস্টেট: আপনার কাস্টমার কীভাবে সিদ্ধান্ত নেয়, সেটা বুঝেই কনটেন্ট।</p></div>
+    @foreach ($ld['why'] as $i => $item)
+      <div class="card"><h3><span class="num">{{ \App\Support\Bangla::digits($i + 1) }}</span>{{ $item['title'] }}</h3><p>{{ $item['text'] }}</p></div>
+    @endforeach
   </div>
 </div></section>

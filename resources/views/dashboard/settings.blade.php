@@ -12,6 +12,7 @@
     </div>
     <div class="panel" id="set-srv" hidden></div>
     <div class="panel" id="set-co" hidden></div>
+    <div class="panel cms-panel" id="cms-panel" style="grid-column:1/-1"></div>
     <div class="panel"><h3>অ্যাকাউন্ট সেটিংস</h3>
       <p class="small">আপনার বর্তমান ইমেইল: <b id="myemail-lbl">{{ auth()->user()->email ?? '' }}</b></p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">

@@ -1,21 +1,22 @@
+@php
+  $lh = $cms['landing'] ?? \App\Services\SiteContent::defaults()['landing'];
+  $heroImageUrl = \App\Services\SiteContent::heroImageUrl('landing');
+@endphp
 <section class="hero band">
   <div class="in">
     <div>
-      <span class="tag" id="h-tag">যেকোনো বিজনেসের গ্রোথের জন্য</span>
-      <h1 id="h-title">আপনার বিজনেসের গ্রোথ ও কনটেন্টের জন্য বেসিক তথ্য দিন, যাতে আমরা সঠিক সাপোর্ট দিতে পারি</h1>
-      <p class="lead" id="h-sub">২-৩ মিনিটের একটা ছোট ফর্ম। আপনার বিজনেস, সমস্যা আর লক্ষ্য জেনে আমাদের টিম আপনার জন্য সঠিক পরামর্শ নিয়ে কল করবে।</p>
-      <button class="btn" data-go="form" id="h-btn">এখনই তথ্য দিন</button>
+      <span class="tag" id="h-tag">{{ $lh['hero_tag'] }}</span>
+      <h1 id="h-title">{{ $lh['hero_title'] }}</h1>
+      <p class="lead" id="h-sub">{{ $lh['hero_sub'] }}</p>
+      <button class="btn" data-go="form" id="h-btn">{{ $lh['hero_btn'] }}</button>
       <div class="meta"><span>✓ দ্রুত রেসপন্স কল ও সঠিক গাইডলাইন</span><span>✓ বেশিরভাগ উত্তর ১ ক্লিকে</span><span>✓ কম সময়ে আপনার বিজনেস অডিট</span></div>
     </div>
-    @php
-      $heroImage = collect(['hero.webp', 'hero.png', 'hero.jpg', 'hero.jpeg'])
-        ->map(fn ($file) => 'images/'.$file)
-        ->first(fn ($path) => file_exists(public_path($path)));
-    @endphp
-    @if ($heroImage)
+    @if ($heroImageUrl)
       <figure class="hero-media">
-        <img src="{{ asset($heroImage) }}?v={{ filemtime(public_path($heroImage)) }}" alt="LensLumino ক্রিয়েটিভ প্রোডাকশন ও কনটেন্ট মার্কেটিং" loading="eager">
-        <figcaption>স্ক্রিপ্ট · শুটিং · এডিটিং · ডিজাইন · অ্যাড</figcaption>
+        <img src="{{ $heroImageUrl }}" alt="LensLumino ক্রিয়েটিভ প্রোডাকশন ও কনটেন্ট মার্কেটিং" loading="eager">
+        @if (!empty($lh['hero_caption']))
+          <figcaption>{{ $lh['hero_caption'] }}</figcaption>
+        @endif
       </figure>
     @else
       <svg class="art" viewBox="0 0 400 360" role="img" aria-label="ক্যামেরা লেন্স ও আলোর ইলাস্ট্রেশন">

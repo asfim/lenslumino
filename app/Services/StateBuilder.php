@@ -116,6 +116,7 @@ class StateBuilder
             'tg' => (bool) Setting::read('telegram'),
             'company' => Setting::read('company'),
             'services' => Setting::read('services'),
+            'cms' => $user->hasMenu('sales', 'admin') ? SiteContent::forDashboard() : null,
             'sources' => $user->hasMenu('sales', 'acc')
                 ? Lead::whereNotIn('source', ['fb-ad', 'youtube', 'direct', 'manual'])->distinct()->pluck('source')
                 : [],

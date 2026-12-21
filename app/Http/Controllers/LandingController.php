@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Lead;
 use App\Models\Setting;
+use App\Services\SiteContent;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,12 +16,18 @@ class LandingController extends Controller
 
     public function show()
     {
-        return view('landing.index', ['state' => ['offer' => Setting::read('offer'), 'company' => Setting::read('company')]]);
+        return view('landing.index', [
+            'state' => ['offer' => Setting::read('offer'), 'company' => Setting::read('company')],
+            'cms' => SiteContent::all(),
+        ]);
     }
 
     public function site()
     {
-        return view('site.index', ['state' => ['company' => Setting::read('company')]]);
+        return view('site.index', [
+            'state' => ['company' => Setting::read('company')],
+            'cms' => SiteContent::all(),
+        ]);
     }
 
     public function submit(Request $request): JsonResponse

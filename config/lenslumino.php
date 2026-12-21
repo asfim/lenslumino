@@ -94,6 +94,7 @@ return [
         'js/app/shared.js',
         'js/app/dashboard.js',
         'js/app/sales.js',
+        'js/app/cms.js',
         'js/app/admin.js',
         'js/app/design.js',
         'js/app/content.js',
