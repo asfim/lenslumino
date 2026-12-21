@@ -34,7 +34,10 @@ class SystemTest extends TestCase
 
     private function member(string $name, string $department, array $fields = []): User
     {
-        return User::factory()->create($fields + ['name' => $name, 'department' => $department, 'menus' => [$department]])->fresh();
+        $user = User::factory()->create($fields + ['name' => $name, 'department' => $department, 'menus' => [$department]])->fresh();
+        $user->syncAccessFromLegacyColumns();
+
+        return $user->fresh(['roles', 'permissions']);
     }
 
     private function lead(array $fields = []): Lead
@@ -341,5 +344,44 @@ class SystemTest extends TestCase
         $this->assertSame(0, Lead::count() + Client::count());
         $this->assertSame([$mine->id], User::pluck('id')->all());
         $this->artisan('lenslumino:clear-demo', ['--force' => true])->assertFailed();
+    }
+
+    public function test_spatie_role_and_permission_management(): void
+    {
+        $this->seed(\Database\Seeders\RolePermissionSeeder::class);
+
+        $this->actingAs($this->sales)->postJson('/dashboard/roles', ['name' => 'manager', 'permissions' => []])
+            ->assertForbidden();
+
+        $this->actingAs($this->admin)->postJson('/dashboard/permissions', ['name' => 'reports.print'])
+            ->assertOk()
+            ->assertJsonFragment(['name' => 'reports.print']);
+
+        $response = $this->actingAs($this->admin)->postJson('/dashboard/roles', [
+            'name' => 'manager',
+            'permissions' => ['menu.sales', 'reports.print'],
+        ])->assertOk();
+
+        $this->assertNotEmpty($response->json('state.rbac.groups'));
+        $roleId = collect($response->json('state.rbac.roles'))->firstWhere('name', 'manager')['id'];
+        $this->assertNotNull($roleId);
+
+        $this->actingAs($this->admin)->postJson("/dashboard/roles/$roleId", [
+            'name' => 'sales_manager',
+            'permissions' => ['menu.design'],
+        ])->assertOk();
+        $this->assertDatabaseHas('roles', ['name' => 'sales_manager', 'guard_name' => 'web']);
+
+        $permId = collect($response->json('state.rbac.permissions'))->firstWhere('name', 'reports.print')['id'];
+        $this->actingAs($this->admin)->postJson("/dashboard/permissions/$permId", ['name' => 'reports.download'])->assertOk();
+        $this->assertDatabaseHas('permissions', ['name' => 'reports.download', 'guard_name' => 'web']);
+        $this->actingAs($this->admin)->postJson("/dashboard/permissions/$permId/remove")->assertOk();
+        $this->assertDatabaseMissing('permissions', ['name' => 'reports.download']);
+
+        $this->actingAs($this->admin)->postJson("/dashboard/roles/$roleId/remove")->assertOk();
+        $this->assertDatabaseMissing('roles', ['name' => 'sales_manager']);
+
+        $adminRoleId = collect($response->json('state.rbac.roles'))->firstWhere('name', 'admin')['id'];
+        $this->actingAs($this->admin)->postJson("/dashboard/roles/$adminRoleId/remove")->assertStatus(422);
     }
 }

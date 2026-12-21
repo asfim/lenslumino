@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->trustProxies(at: '*');
         // The lead form changes nothing for a signed-in user, and a visitor may leave it open for hours.
         $middleware->preventRequestForgery(except: ['leads']);
         $middleware->alias([

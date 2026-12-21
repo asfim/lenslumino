@@ -29,7 +29,7 @@ use RuntimeException;
  */
 class DemoSeeder extends Seeder
 {
-    public const PASSWORD = 'LensDemo2026';
+    public const PASSWORD = 'admin123';
 
     public const EMAIL_DOMAIN = '@lenslumino.test';
 
@@ -77,7 +77,7 @@ class DemoSeeder extends Seeder
             'name' => $name, 'email' => $login.self::EMAIL_DOMAIN, 'password' => self::PASSWORD, 'role' => 'member', 'menus' => [],
         ])->id;
 
-        $add('অ্যাডমিন', 'admin', ['role' => 'admin', 'department' => 'acc']);
+        $add('অ্যাডমিন', 'admin', ['role' => 'admin', 'department' => 'acc', 'email' => 'admin@example.com']);
         $logins = ['tania', 'fahim', 'rafi', 'nusrat', 'sakib', 'mou', 'tanvir', 'ria'];
         $departments = ['সেলস' => 'sales', 'গ্রাফিক ডিজাইন' => 'design', 'কনটেন্ট' => 'content'];
         foreach ($members as $i => $member) {

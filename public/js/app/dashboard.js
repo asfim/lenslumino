@@ -46,8 +46,28 @@ const NAV=[
  {k:'rep',n:'রিপোর্ট',c:'#0b7285',ic:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',items:[['rep','সেল, বকেয়া ও মেম্বার রিপোর্ট']]},
  {k:'guide',n:'সিস্টেম গাইডলাইন',c:'#5f3dc4',ic:'<path d="M4 4h11a3 3 0 013 3v13H7a3 3 0 01-3-3z"/><path d="M18 20H7a3 3 0 01-3-3M8 8h6M8 12h6"/>',items:[['guide','পুরো সিস্টেমের গাইড']]}
 ];
-const navItems=g=>g.k==='acc'&&role!=='admin'&&!ME.menus.includes('acc')?g.items.filter(x=>x[0]==='due'):g.items;
-const seeG=g=>{if(role==='admin'||g.k==='guide')return true;if(g.k==='admin')return false;if(g.k==='rep')return ME.menus.includes('sales');if(g.k==='acc')return ME.menus.includes('acc')||ME.money;return ME.menus.includes(g.k)};
+const TAB_PERM={
+ adm:'admin.overview',perf:'admin.performance',mem:'admin.members','h-kpi':'admin.kpi','h-str':'admin.discipline',intg:'admin.settings',
+ master:'acc.master',sub:'acc.sub',due:'acc.dues',
+ ov:'menu.sales',leads:'sales.leads.view',quo:'sales.quotations',inv:'sales.invoices',cli:'sales.clients',mkt:'sales.marketing',set:'sales.offer',
+ 'c-ov':'content.overview','c-trk':'content.tracking','c-up':'content.upload','c-plan':'content.roadmap','c-cal':'content.calendar','c-kpi':'content.kpi',
+ 'g-ov':'design.overview','g-up':'design.upload','g-plan':'design.roadmap','g-kpi':'design.kpi',
+ rep:'reports.view'
+};
+const hasPerm=p=>{if(role==='admin')return true;const list=ME.perms||[];return list.includes(p)};
+const navItems=g=>{
+ if(role==='admin'||g.k==='guide')return g.items;
+ if(g.k==='acc'&&!ME.menus.includes('acc'))return g.items.filter(x=>x[0]==='due'&&(ME.money||hasPerm('acc.dues')));
+ const byMenu=ME.menus.includes(g.k)||(g.k==='rep'&&ME.menus.includes('sales'));
+ return g.items.filter(x=>hasPerm(TAB_PERM[x[0]])||(byMenu&&!(ME.perms||[]).some(p=>p===TAB_PERM[x[0]]||p.startsWith(g.k+'.'))));
+};
+const seeG=g=>{
+ if(role==='admin'||g.k==='guide')return true;
+ if(g.k==='admin')return hasPerm('menu.admin')||g.items.some(x=>hasPerm(TAB_PERM[x[0]]));
+ if(g.k==='rep')return ME.menus.includes('sales')||hasPerm('reports.view');
+ if(g.k==='acc')return ME.menus.includes('acc')||ME.money||hasPerm('acc.dues');
+ return ME.menus.includes(g.k)||navItems(g).length>0;
+};
 function renderSide(){
  $('#dside').innerHTML=`<div class="dsh">${role==='admin'?'অ্যাডমিন হিসেবে সব ডিপার্টমেন্ট দেখছেন':esc(ME.n)+' · অ্যাডমিনের দেওয়া পারমিশন অনুযায়ী মেনু দেখছেন'}</div>`+NAV.filter(seeG).map(g=>`<div class="dg${openG.has(g.k)?' open':''}${g.soon?' soon':''}"><button class="gh" data-g="${g.k}" aria-expanded="${openG.has(g.k)}"${g.soon?' disabled':''}><span class="ic" style="--gc:${g.c}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${g.ic}</svg></span><span class="gn">${g.n}</span>${g.soon?'<span class="sn">শীঘ্রই</span>':'<span class="car">›</span>'}</button>
   ${g.items.length?`<div class="dsub">${navItems(g).map(x=>`<button data-tab="${x[0]}" class="${x[0]===tab?'on':''}">${x[1]}</button>`).join('')}</div>`:''}</div>`).join('');

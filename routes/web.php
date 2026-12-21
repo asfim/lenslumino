@@ -6,6 +6,7 @@ use App\Http\Controllers\Dashboard\DesignController;
 use App\Http\Controllers\Dashboard\FinanceController;
 use App\Http\Controllers\Dashboard\HomeController;
 use App\Http\Controllers\Dashboard\LeadController;
+use App\Http\Controllers\Dashboard\RolePermissionController;
 use App\Http\Controllers\Dashboard\SalesController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LoginController;
@@ -161,6 +162,14 @@ Route::middleware('staff')->prefix('/dashboard')->group(function () {
             Route::post('/restrictions/{restriction}/lift', 'liftRestriction');
             Route::post('/company', 'company');
             Route::post('/services', 'services');
+        });
+        Route::controller(RolePermissionController::class)->group(function () {
+            Route::post('/roles', 'storeRole');
+            Route::post('/roles/{role}', 'updateRole');
+            Route::post('/roles/{role}/remove', 'destroyRole');
+            Route::post('/permissions', 'storePermission');
+            Route::post('/permissions/{permission}', 'updatePermission');
+            Route::post('/permissions/{permission}/remove', 'destroyPermission');
         });
     });
 });

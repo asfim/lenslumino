@@ -239,7 +239,7 @@ class PortalController extends Controller
     private function viewable(string $code): Client
     {
         $user = $this->staff();
-        abort_unless($user->isAdmin() || $user->can_view_portals, 403, 'ক্লায়েন্টের পোর্টাল দেখার অনুমতি নেই');
+        abort_unless($user->canViewPortals(), 403, 'ক্লায়েন্টের পোর্টাল দেখার অনুমতি নেই');
 
         return Client::findByCode($code) ?? abort(404);
     }

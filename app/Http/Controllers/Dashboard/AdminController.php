@@ -15,13 +15,14 @@ use Illuminate\Validation\Rule;
 /** Members, targets, restrictions and the business settings. Routes are admin only, except the offer. */
 class AdminController extends DashboardController
 {
-    private const EVERYTHING = ['team', 'leads', 'sales', 'content', 'design', 'disc'];
+    private const EVERYTHING = ['team', 'leads', 'sales', 'content', 'design', 'disc', 'rbac'];
 
     /* ---------- members ---------- */
 
     public function storeMember(Request $request): JsonResponse
     {
         $member = User::create($this->memberInput($request));
+        $member->syncAccessFromLegacyColumns();
         $this->log($member->name.' মেম্বার হিসেবে যোগ হয়েছে');
 
         return $this->state(self::EVERYTHING);
@@ -36,6 +37,7 @@ class AdminController extends DashboardController
             $lostPosition = $member->department === 'content'
                 && array_diff($member->positions ?? [], $data['positions'] ?? []) !== [];
             $member->update($data);
+            $member->syncAccessFromLegacyColumns();
             if ($lostPosition) {
                 $production->reassignFrom($member);
             }

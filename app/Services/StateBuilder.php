@@ -20,6 +20,8 @@ use App\Models\VideoJob;
 use App\Models\VideoOrder;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 /**
  * Builds the dashboard's data in the shape public/js/app reads.
@@ -27,7 +29,7 @@ use Illuminate\Support\Collection;
  */
 class StateBuilder
 {
-    public const PARTS = ['team', 'settings', 'leads', 'sales', 'fin', 'design', 'content', 'disc'];
+    public const PARTS = ['team', 'settings', 'leads', 'sales', 'fin', 'design', 'content', 'disc', 'rbac'];
 
     public const DEPARTMENT_LABELS = ['sales' => 'সেলস', 'design' => 'গ্রাফিক ডিজাইন', 'content' => 'কনটেন্ট', 'acc' => 'অ্যাকাউন্টস'];
 
@@ -58,7 +60,7 @@ class StateBuilder
     /** Everyone, active members first, so a departed member's records keep their name. */
     private function members(): Collection
     {
-        return $this->members ??= User::orderByDesc('active')->orderBy('id')->get();
+        return $this->members ??= User::with(['roles', 'permissions'])->orderByDesc('active')->orderBy('id')->get();
     }
 
     private function department(string $department): Collection
@@ -91,11 +93,13 @@ class StateBuilder
                 'n' => $user->name,
                 'dep' => $user->department,
                 'role' => $user->isAdmin() ? 'admin' : self::VIEW_ROLES[$user->department],
+                'spatie_roles' => $user->getRoleNames()->values(),
                 'head' => $user->isHead(),
                 'self' => $user->seesOnlyOwn(),
-                'menus' => $user->menus ?? [],
-                'money' => $user->can_view_money,
-                'portals' => $user->isAdmin() || $user->can_view_portals,
+                'menus' => array_values(array_filter(User::MENUS, fn (string $m) => $user->hasMenu($m))),
+                'perms' => $user->getAllPermissions()->pluck('name')->values(),
+                'money' => $user->seesDues(),
+                'portals' => $user->canViewPortals(),
                 'sales' => $this->positions('sales')[$user->id] ?? null,
                 'design' => $this->positions('design')[$user->id] ?? null,
                 'pos' => $user->positions ?? [],
@@ -246,11 +250,15 @@ class StateBuilder
                 'id' => $member->id,
                 'n' => $member->name,
                 'dep' => self::DEPARTMENT_LABELS[$member->department],
-                'role' => self::ROLE_LABELS[$member->role],
+                'role' => self::ROLE_LABELS[$member->getRoleNames()->first() ?? $member->role] ?? self::ROLE_LABELS['member'],
+                'spatie_role' => $member->getRoleNames()->first() ?? $member->role,
                 'pos' => $member->positions ?: null,
                 'perm' => [
-                    'g' => $member->menus ?? [], 'pv' => $member->can_view_portals,
-                    'own' => $member->own_only, 'money' => $member->can_view_money,
+                    'g' => array_values(array_filter(User::MENUS, fn (string $m) => $member->hasMenu($m))),
+                    'pv' => $member->canViewPortals(),
+                    'own' => $member->seesOnlyOwn(),
+                    'money' => $member->seesDues(),
+                    'spatie' => $member->getAllPermissions()->pluck('name')->values(),
                 ],
             ] + ($user->isAdmin() ? ['sal' => $member->salary, 'email' => $member->email] : []))->values(),
             'log' => $user->isAdmin()
@@ -421,5 +429,60 @@ class StateBuilder
             'why' => $restriction->reason,
             'auto' => $restriction->automatic ? 1 : 0,
         ])]];
+    }
+
+    private function rbac(User $user): array
+    {
+        if (! $user->isAdmin()) {
+            return ['rbac' => ['roles' => [], 'permissions' => [], 'groups' => []]];
+        }
+
+        $corePermissions = ['menu.admin', 'menu.acc', 'menu.sales', 'menu.content', 'menu.design', 'portals.view', 'work.own_only', 'money.view'];
+        $definedGroups = \Database\Seeders\RolePermissionSeeder::GROUPS;
+        $labels = \Database\Seeders\RolePermissionSeeder::labels();
+        $groupByPermission = [];
+        foreach ($definedGroups as $group) {
+            foreach (array_keys($group['items']) as $name) {
+                $groupByPermission[$name] = $group['key'];
+            }
+        }
+
+        $allPermissions = Permission::orderBy('id')->get()->map(fn (Permission $permission) => [
+            'id' => $permission->id,
+            'name' => $permission->name,
+            'label' => $labels[$permission->name] ?? $permission->name,
+            'group' => $groupByPermission[$permission->name] ?? (str_contains($permission->name, '.') ? explode('.', $permission->name)[0] : 'custom'),
+            'core' => in_array($permission->name, $corePermissions, true),
+        ])->values();
+
+        $knownKeys = array_column($definedGroups, 'key');
+        $groups = collect($definedGroups)->map(fn (array $group) => [
+            'key' => $group['key'],
+            'label' => $group['label'],
+            'color' => $group['color'],
+            'permissions' => $allPermissions->where('group', $group['key'])->values(),
+        ])->values();
+
+        $custom = $allPermissions->reject(fn (array $p) => in_array($p['group'], $knownKeys, true))->values();
+        if ($custom->isNotEmpty()) {
+            $groups->push([
+                'key' => 'custom',
+                'label' => 'কাস্টম পারমিশন',
+                'color' => '#475467',
+                'permissions' => $custom,
+            ]);
+        }
+
+        return ['rbac' => [
+            'roles' => Role::with('permissions')->withCount('users')->orderBy('id')->get()->map(fn (Role $role) => [
+                'id' => $role->id,
+                'name' => $role->name,
+                'permissions' => $role->permissions->pluck('name')->values(),
+                'users_count' => $role->users_count,
+                'core' => in_array($role->name, ['admin', 'head', 'member'], true),
+            ])->values(),
+            'permissions' => $allPermissions,
+            'groups' => $groups,
+        ]];
     }
 }

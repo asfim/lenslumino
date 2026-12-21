@@ -183,9 +183,43 @@ function renderFin(){
  if(tab==='perf'){
   el.innerHTML=head(A,'টিম পারফরম্যান্স','KPI আর মেম্বারের বেতন থেকে নিজে থেকে হিসাব')+tbl(['মেম্বার','ডিপার্টমেন্ট','বেতন','KPI অর্জন','অবস্থা'],F.mem.map(m=>{const k=memKpi(m);return [`<b>${m.n}</b>`,m.dep,tk(m.sal),kpiCell(k),kpiPill(k)]}))+`<p class="small" style="margin-top:10px">সেলসের KPI মাসিক সেল লক্ষ্যের বিপরীতে, ডিজাইন ও কনটেন্টের KPI শেষ ৭ দিনের (শুক্রবার বাদে ৬ দিন) কনফার্ম কাজের বিপরীতে।</p>`}
  if(tab==='mem'){
-  el.innerHTML=head(A,'মেম্বার ও পারমিশন','কে কোন ডিপার্টমেন্টে, কে কী দেখবেন',`<button class="btn sm" data-fmadd="1">মেম্বার যোগ করুন</button>`)
-  +`<div class="mgl">${F.mem.map((m,i)=>{const P=permOf(m);return `<div class="panel mcard"><div class="clh"><div class="cav">${esc(m.n).slice(0,1)}</div><div style="min-width:0"><b>${esc(m.n)}</b><div class="small">${esc(m.dep)} · ${esc(m.role)}</div><div class="small">${esc(m.email||'')}</div></div><div class="mact"><button class="ib" data-medit="${i}" title="এডিট">${ic('edit')}<span>এডিট</span></button><button class="ib mdel" data-mdel="${i}" title="ডিলিট">✕<span>ডিলিট</span></button></div></div>
-   <div class="small" style="margin:12px 0 6px">যা দেখতে পারেন</div><div class="pchips">${m.role==='অ্যাডমিন'?'<span class="pch on">সব ডিপার্টমেন্ট</span>':P.g.filter(k=>PGN[k]).map(k=>`<span class="pch on">${PGN[k]}</span>`).join('')+(P.pv?'<span class="pch">সব ক্লায়েন্টের পোর্টাল (শুধু দেখা)</span>':'')+`<span class="pch">${P.own?'শুধু নিজের লিড ও কাজ':'ডিপার্টমেন্টের সব ডেটা'}</span>`+(P.money?'<span class="pch">টাকার হিসাব দেখতে পারেন</span>':'')}</div></div>`}).join('')}</div>`
+  const RB=S.rbac||{roles:[],permissions:[],groups:[]};
+  const perms=RB.permissions||[],groups=RB.groups||[],pMap=Object.fromEntries(perms.map(p=>[p.name,p]));
+  const pTxt=n=>(pMap[n]&&pMap[n].label)||n;
+  const roleCards=RB.roles.map(r=>{
+   const pct=perms.length?Math.min(100,Math.round(r.permissions.length/perms.length*100)):0;
+   return `<div class="rbac-role">
+    <div class="rbac-rh">
+     <div><b>${esc(r.name)}</b> <span class="pill ${r.core?'':'need'}">${r.core?'core':'custom'}</span>
+      <div class="small">${bn(r.users_count||0)} জন মেম্বার · ${bn(r.permissions.length)}/${bn(perms.length)} পারমিশন</div>
+     </div>
+     <div class="rbac-acts">
+      <button class="btn ghost sm" data-rbedit="${r.id}">${ic('edit')} এডিট</button>
+      ${r.core?'':`<button class="btn ghost sm rbac-del" data-rbdel="${r.id}">মুছুন</button>`}
+     </div>
+    </div>
+    <div class="mbar" style="margin:10px 0 8px"><i style="width:${pct}%"></i></div>
+    <div class="pchips">${r.permissions.length?r.permissions.slice(0,5).map(p=>`<span class="pch on">${esc(pTxt(p))}</span>`).join('')+(r.permissions.length>5?`<span class="pch">+${bn(r.permissions.length-5)} আরও</span>`:''):'<span class="small">কাস্টম পারমিশন দেওয়া নেই</span>'}</div>
+   </div>`;
+  }).join('');
+  const groupCards=groups.map(g=>`<div class="rbac-grp" style="--gc:${g.color||'#15179e'}">
+   <div class="rbac-gh">
+    <div class="rbac-gt"><span class="rbac-dot"></span><b>${esc(g.label)}</b><span class="pill">${bn(g.permissions.length)}টি</span></div>
+    <button class="btn ghost sm" data-rbperm="${esc(g.key)}">+ পারমিশন</button>
+   </div>
+   <div class="rbac-plist">${g.permissions.map(p=>{
+    const who=RB.roles.filter(r=>r.permissions.includes(p.name)).map(r=>r.name);
+    return `<div class="rbac-prow">
+     <div class="rbac-pinfo"><b>${esc(p.label)}</b><div class="rbac-pmeta"><code>${esc(p.name)}</code>${who.length?who.map(w=>`<span class="rbac-tag">${esc(w)}</span>`).join(''):'<span class="small">কোনো রোলে নেই</span>'}</div></div>
+     <div class="rbac-pacts">${p.core?'<span class="pill">core</span>':`<button class="ib" data-rbpedit="${p.id}" title="এডিট">${ic('edit')}<span>এডিট</span></button><button class="ib mdel" data-rbpdel="${p.id}" title="ডিলিট">✕<span>মুছুন</span></button>`}</div>
+    </div>`;
+   }).join('')}</div>
+  </div>`).join('');
+  el.innerHTML=head(A,'মেম্বার, রোল ও পারমিশন','spatie/laravel-permission প্যাকেজ দিয়ে মেনু অনুযায়ী রোল ও পারমিশন নিয়ন্ত্রিত',`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost sm" data-rbperm="">+ নতুন পারমিশন</button><button class="btn ghost sm" data-rbrole="1">+ নতুন রোল</button><button class="btn sm" data-fmadd="1">+ মেম্বার যোগ</button></div>`)
+  +`<div class="panel rbac-wrap"><div class="rbac-top"><div><h3 style="margin:0">রোল ম্যানেজমেন্ট</h3><div class="small">যে কোনো রোলে ক্লিক করে মেনু অনুযায়ী পারমিশন টিক/আনটিক করুন</div></div><span class="pill ok">Spatie RBAC Active</span></div><div class="rbac-rgrid">${roleCards}</div></div>`
+  +`<div class="panel rbac-wrap"><div class="rbac-top"><div><h3 style="margin:0">মেনু অনুযায়ী সব পারমিশন</h3><div class="small">মোট ${bn(groups.length)}টি মেনু গ্রুপ · ${bn(perms.length)}টি পারমিশন</div></div><button class="btn ghost sm" data-rbperm="">+ পারমিশন যোগ করুন</button></div><div class="rbac-ggrid">${groupCards}</div></div>`
+  +`<h3 style="margin:18px 0 10px">টিম মেম্বার</h3><div class="mgl">${F.mem.map((m,i)=>{const P=permOf(m),sp=(P&&P.spatie)||[];return `<div class="panel mcard"><div class="clh"><div class="cav">${esc(m.n).slice(0,1)}</div><div style="min-width:0"><b>${esc(m.n)}</b><div class="small">${esc(m.dep)} · রোল: <b>${esc(m.spatie_role||m.role)}</b></div><div class="small">${esc(m.email||'')}</div></div><div class="mact"><button class="ib" data-medit="${i}" title="এডিট">${ic('edit')}<span>এডিট</span></button><button class="ib mdel" data-mdel="${i}" title="ডিলিট">✕<span>ডিলিট</span></button></div></div>
+   <div class="small" style="margin:12px 0 6px">সক্রিয় পারমিশন (${bn(sp.length)}টি)</div><div class="pchips">${m.spatie_role==='admin'?'<span class="pch on">সব পারমিশন (admin)</span>':sp.length?sp.slice(0,6).map(p=>`<span class="pch on">${esc(pTxt(p))}</span>`).join('')+(sp.length>6?`<span class="pch">+${bn(sp.length-6)} আরও</span>`:''):'<span class="small">কানেক্ট করা পারমিশন নেই</span>'}</div></div>`}).join('')}</div>`
   +`<div class="panel" style="margin-top:14px"><h3>কে কখন কী বদলালো</h3><div class="gl" style="max-height:420px;overflow:auto">${F.log.slice(0,60).map(x=>`<div class="glr" style="grid-template-columns:150px 1fr"><span class="small">${fdate(x.ts)}</span><span>${esc(x.x)}</span></div>`).join('')}</div></div>`}
  if(tab==='intg'){
   const I=[['WhatsApp Business API','কোটেশন ও ইনভয়েস লিংক নিজে থেকে পাঠানো','এখন হাতে পাঠানো হয়','ধাপ ৪'],['বিকাশ / নগদ গেটওয়ে','পেমেন্ট নিজে থেকে কনফার্ম, TrxID মেলানো লাগবে না','এখন টিম যাচাই করে','ধাপ ৪'],['Meta Ads','মার্কেটিং খরচ নিজে থেকে আসবে','এখন হাতে এন্ট্রি','ধাপ ৪'],['টেলিগ্রাম বট','কাজ আপলোড, ফিডব্যাক ও নোটিফিকেশন','এখন ড্যাশবোর্ড থেকেই সব হয়','ধাপ ৪'],['গুগল ড্রাইভ','ক্লায়েন্টের নামে ফোল্ডারে কাজ জমা','ডিজাইন এই সার্ভারে জমা থাকে, ভিডিওর Drive লিংক হাতে দিতে হয়','ধাপ ৪'],['Buzzblu HRM','বেতন, উপস্থিতি ও মেম্বারের তথ্য Buzzblu-র HRM থেকে আসবে। আলাদা HR পেজ নেই','এখন মেম্বার প্রোফাইলের বেতন দিয়ে চলছে','ধাপ ৪'],['CEO-এর Claude অ্যাসিস্ট্যান্ট','Claude-এর সাথে কথা বলেই সিস্টেমে বদল: "সেল লক্ষ্য ১.৫ লাখ করো", "রাফির আজকের কাজ কত?"','API দিয়ে যুক্ত হবে','ধাপ ৪']];
@@ -271,6 +305,21 @@ $('#t-fd')?.addEventListener('click',e=>{const b=e.target.closest('button');if(!
  if(d.fmadd)openMem(-1);
  if(d.medit!=null)openMem(+d.medit);
  if(d.mdel!=null)delMem(+d.mdel);
+ if(d.rbrole||d.rbedit){const RB=S.rbac||{roles:[],permissions:[],groups:[]},r=d.rbedit?RB.roles.find(x=>x.id===+d.rbedit):null,sel=new Set(r?r.permissions:[]);
+  $('#mbox').classList.add('rbac-modal');
+  $('#mbox').innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px"><div><h2 style="font-size:22px;margin:0">${r?'রোল এডিট: '+esc(r.name):'নতুন রোল তৈরি করুন'}</h2><div class="small">প্রতিটি মেনুর অধীনে প্রয়োজনীয় পারমিশন টিক দিন</div></div>${MX}</div>
+  <div class="q"><label for="rr-n">রোলের নাম <span class="hint">(small english, যেমন: manager)</span></label><input class="inp" id="rr-n" value="${esc(r?r.name:'')}" placeholder="manager"${r&&r.core?' disabled':''}></div>
+  <div class="rbac-mgrid">${RB.groups.map(g=>`<div class="rbac-mgrp" style="--gc:${g.color||'#15179e'}"><div class="rbac-mgh"><b><span class="rbac-dot"></span>${esc(g.label)}</b><button type="button" class="lnk" data-rbgall="${esc(g.key)}">সব টিক/বাদ</button></div><div class="rbac-mbody">${g.permissions.map(p=>`<label class="pck"><input type="checkbox" data-rrp="${esc(p.name)}" data-grp="${esc(g.key)}"${sel.has(p.name)?' checked':''}><span><b>${esc(p.label)}</b><em>${esc(p.name)}</em></span></label>`).join('')}</div></div>`).join('')}</div>
+  <div class="err" id="rr-err"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn ghost" type="button" id="rr-all" style="flex:1">সব পারমিশন টিক</button><button class="btn ghost" type="button" id="rr-none" style="flex:1">সব বাদ</button><button class="btn" id="rr-ok" style="flex:2">${r?'পরিবর্তন সেভ করুন':'রোল তৈরি করুন'}</button></div>`;
+  $('#modal').classList.add('open');
+  $('#mbox').querySelectorAll('[data-rbgall]').forEach(btn=>btn.onclick=()=>{const k=btn.dataset.rbgall,boxes=$$(`[data-grp="${k}"]`),allOn=boxes.every(x=>x.checked);boxes.forEach(x=>x.checked=!allOn)});
+  $('#rr-all').onclick=()=>$$('[data-rrp]').forEach(x=>x.checked=true);
+  $('#rr-none').onclick=()=>$$('[data-rrp]').forEach(x=>x.checked=false);
+  $('#rr-ok').onclick=ev=>busy(ev.target,async()=>{const payload={permissions:$$('[data-rrp]:checked').map(x=>x.dataset.rrp)};if(!r||!r.core)payload.name=$('#rr-n').value.trim().toLowerCase();if(await act(r?'/roles/'+r.id:'/roles',payload,$('#rr-err'))){$('#mbox').classList.remove('rbac-modal');closePay();toast(r?'রোল আপডেট হয়েছে':'রোল তৈরি হয়েছে')}});return}
+ if(d.rbdel&&confirm('এই রোলটি মুছে ফেলবেন?'))busy(b,async()=>{if(await act('/roles/'+d.rbdel+'/remove'))toast('রোল মুছে ফেলা হয়েছে')});
+ if(d.rbperm!=null){const pre=d.rbperm&&d.rbperm!=='custom'?d.rbperm+'.':'';fm('নতুন পারমিশন (Spatie)',[{id:'n',l:'পারমিশনের নাম (small english, dot সহ)',p:'sales.discount',v:pre}],(v,er)=>act('/permissions',{name:v.n.toLowerCase()},er),'পারমিশন তৈরি হয়েছে','যেমন: sales.discount, design.approve, reports.print');return}
+ if(d.rbpedit){const p=(S.rbac.permissions||[]).find(x=>x.id===+d.rbpedit);if(!p)return;fm('পারমিশন এডিট (Spatie)',[{id:'n',l:'নতুন নাম',v:p.name}],(v,er)=>act('/permissions/'+p.id,{name:v.n.toLowerCase()},er),'পারমিশন আপডেট হয়েছে');return}
+ if(d.rbpdel&&confirm('এই পারমিশনটি মুছে ফেলবেন?'))busy(b,async()=>{if(await act('/permissions/'+d.rbpdel+'/remove'))toast('পারমিশন মুছে ফেলা হয়েছে')});
  if(d.fmk)fm('KPI টার্গেট',[{id:'a',l:KL[d.fmk],n:1,v:F.kpi[d.fmk]}],(v,er)=>act('/kpi',{key:d.fmk,value:v.a},er),'টার্গেট আপডেট হয়েছে');
  if(d.fmsla)fm('কনটেন্টের ধাপের সময়',STG.map((n,i)=>({id:'d'+i,l:n+' (দিন)',n:1,v:S.content.sla[i]})),(v,er)=>act('/stage-days',{days:STG.map((_,i)=>v['d'+i])},er),'ধাপের সময় আপডেট হয়েছে');
 });
