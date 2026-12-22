@@ -75,10 +75,10 @@ let QD=null;
 function openQB(editId){
  const eq=editId?qOf(editId):null;
  const ls=eq?[leadOf(eq.lid)]:myLeads().filter(l=>l.st<=3);
- QD=eq?{edit:eq.id,lid:eq.lid,items:eq.items.map(x=>({...x})),disc:eq.disc||0,dl:eq.dl||30}:{lid:ls[0]?.id,items:[{n:SVCI[0][0],q:1,p:SVCI[0][1]}],disc:0,dl:30};
+ QD=eq?{ls,edit:eq.id,lid:eq.lid,items:eq.items.map(x=>({...x})),disc:eq.disc||0,dl:eq.dl||30}:{ls,lid:ls[0]?.id,items:[{n:SVCI[0][0],q:1,p:SVCI[0][1]}],disc:0,dl:30};
  const draw=()=>{const t=QD.items.reduce((a,x)=>a+x.q*x.p,0)-QD.disc,a=Math.round(t/2);
   qModal(`<div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><div><div class="small">সেলস</div><h2 style="font-size:24px;margin:2px 0">${eq?'কোটেশন এডিট · '+qNo(eq):'নতুন কোটেশন'}</h2></div>${MX}</div>
-  <div class="q"><label for="qb-l">কোন লিডের জন্য</label><select class="inp" id="qb-l"${eq?' disabled':''}>${ls.map(l=>`<option value="${l.id}"${l.id===QD.lid?' selected':''}>${esc(l.biz)} · ${esc(l.name)} (${ST[l.st]})</option>`).join('')}</select></div>
+  <div class="q"><label for="qb-ls">কোন লিডের জন্য</label><div class="lpick"><input class="inp" id="qb-ls" role="combobox" aria-expanded="false" aria-controls="qb-ll" aria-autocomplete="list" autocomplete="off" placeholder="ব্যবসা, নাম বা ফোন নম্বর লিখে খুঁজুন" value="${esc(lpLabel(QD.lid))}"${eq?' disabled':''}><ul class="lpl" id="qb-ll" role="listbox" hidden></ul></div>${ls.length?'':'<p class="small" style="margin:6px 0 0">কোটেশন দেওয়ার মতো কোনো লিড নেই।</p>'}</div>
   <div class="ql" style="margin:12px 0 6px;font-weight:700">প্যাকেজের আইটেম</div>
   <div class="qbi">${QD.items.map((x,i)=>`<div class="qbr"><select class="inp" data-qi="${i}" data-f="n" aria-label="সার্ভিস">${(SVCI.some(s=>s[0]===x.n)?SVCI:[[x.n],...SVCI]).map(s=>`<option${s[0]===x.n?' selected':''}>${esc(s[0])}</option>`).join('')}</select><input class="inp" type="number" min="1" value="${x.q}" data-qi="${i}" data-f="q" aria-label="সংখ্যা"><input class="inp" type="number" min="0" step="100" value="${x.p}" data-qi="${i}" data-f="p" aria-label="প্রতিটার দাম"><b class="qbt">${tk(x.q*x.p)}</b><button class="mxb sm" data-qdel="${i}" aria-label="মুছুন">×</button></div>`).join('')}</div>
   <div class="qbh small"><span>সার্ভিস</span><span>সংখ্যা</span><span>প্রতিটা ৳</span></div>
@@ -91,6 +91,32 @@ function openQB(editId){
   <div class="err" id="qb-err" role="alert"></div>`)};
  QD.draw=draw;draw();
 }
+/* ---------- lead search in the quotation form ---------- */
+const lpLabel=id=>{const l=QD.ls.find(x=>x.id===id);return l?l.biz+' · '+l.name+' ('+ST[l.st]+')':''};
+const lpNorm=v=>String(v||'').toLowerCase().replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/[\s-]/g,'');
+let lpAt=0,lpHits=[];
+/* Every word typed must appear in the business, the name or the phone number. */
+function lpShow(q){
+ const words=String(q||'').trim().split(/\s+/).map(lpNorm).filter(Boolean);
+ lpHits=QD.ls.filter(l=>{const hay=lpNorm(l.biz)+'|'+lpNorm(l.name)+'|'+lpNorm(l.phone);return words.every(w=>hay.includes(w))}).slice(0,40);lpAt=0;
+ const ul=$('#qb-ll'),inp=$('#qb-ls');
+ ul.innerHTML=lpHits.length?lpHits.map((l,i)=>`<li role="option" id="lp-${l.id}" data-lp="${l.id}" aria-selected="${i===0}" class="${i===0?'on':''}${l.id===QD.lid?' cur':''}"><b>${esc(l.biz)}</b><span>${esc(l.name)} · ${esc(l.phone)}</span><i class="sp ${ST_CL[l.st]}">${ST[l.st]}</i></li>`).join(''):'<li class="none">কোনো লিড মেলেনি</li>';
+ ul.hidden=false;inp.setAttribute('aria-expanded','true');lpMark();
+}
+function lpMark(){$$('#qb-ll [data-lp]').forEach((li,i)=>{li.classList.toggle('on',i===lpAt);li.setAttribute('aria-selected',i===lpAt)});const on=$('#qb-ll .on');$('#qb-ls').setAttribute('aria-activedescendant',on?on.id:'');on?.scrollIntoView({block:'nearest'})}
+function lpClose(){const ul=$('#qb-ll'),inp=$('#qb-ls');if(!ul)return;ul.hidden=true;inp.setAttribute('aria-expanded','false');inp.value=lpLabel(QD.lid)}
+function lpPick(id){QD.lid=id;lpClose()}
+document.addEventListener('focusin',e=>{if(e.target.id==='qb-ls'){e.target.select();lpShow('')}});
+/* Clicked again after Escape closed the list: the field still has focus, so focusin does not fire. */
+document.addEventListener('click',e=>{if(e.target.id==='qb-ls'&&$('#qb-ll').hidden){e.target.select();lpShow('')}});
+document.addEventListener('input',e=>{if(e.target.id==='qb-ls')lpShow(e.target.value)});
+document.addEventListener('focusout',e=>{if(e.target.id==='qb-ls')lpClose()});
+document.addEventListener('mousedown',e=>{const li=e.target.closest('#qb-ll [data-lp]');if(li){e.preventDefault();lpPick(+li.dataset.lp)}});
+document.addEventListener('keydown',e=>{if(e.target.id!=='qb-ls')return;const ul=$('#qb-ll');
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(ul.hidden){lpShow(e.target.value);return}if(lpHits.length){lpAt=(lpAt+(e.key==='ArrowDown'?1:-1)+lpHits.length)%lpHits.length;lpMark()}}
+ else if(e.key==='Enter'){e.preventDefault();if(!ul.hidden&&lpHits[lpAt])lpPick(lpHits[lpAt].id)}
+ else if(e.key==='Escape'&&!ul.hidden){e.preventDefault();e.stopPropagation();lpClose()}},true);
+
 function qDoc(q){const l=leadOf(q.lid),t=qTot(q),a=Math.round(t/2);
  qModal(`<div style="display:flex;justify-content:space-between;gap:10px"><div><div class="small">ক্লায়েন্ট যা দেখবেন</div><h2 style="font-size:22px;margin:2px 0">কোটেশন ${qNo(q)}</h2></div>${MX}</div>
  <div class="doc"><div class="doch"><b>LensLumino</b><span class="small">${fdate(q.ts,false)}</span></div><div class="small">প্রাপক: <b>${esc(l.biz)}</b> · ${esc(l.name)}</div>
@@ -176,7 +202,7 @@ function openFlow(id){const q=qOf(id),l=leadOf(q.lid);
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(!d.dfrom&&!d.dto)return;const k=d.dfrom||d.dto,F={q:QF,i:IF,l:LF}[k];if(d.dfrom)F.from=t.value;else F.to=t.value;F.pre='';({q:renderQuo,i:renderInv,l:renderLeads})[k]()});
 document.addEventListener('input',e=>{if(e.target.id!=='qs-s')return;QF.s=e.target.value;const p=e.target.selectionStart;renderQuo();const n=$('#qs-s');n.focus();n.setSelectionRange(p,p)});
 document.addEventListener('input',e=>{const t=e.target;if(!QD||!$('#modal').contains(t))return;
- if(t.id==='qb-l'){QD.lid=+t.value;return}
+ if(t.id==='qb-ls')return;
  if(t.id==='qb-dl'){QD.dl=Math.max(1,+t.value||30);return}
  if(t.id==='qb-d'){QD.disc=Math.max(0,+t.value||0);QD.draw();$('#qb-d').focus();return}
  if(t.dataset.qi!=null){const x=QD.items[+t.dataset.qi],f=t.dataset.f;if(f==='n'){const s=SVCI.find(s=>s[0]===t.value);x.n=t.value;if(s)x.p=s[1];delete x.k;QD.draw()}else{x[f]=Math.max(f==='q'?1:0,+t.value||0);const row=t.closest('.qbr');row.querySelector('.qbt').textContent=tk(x.q*x.p);const tt=QD.items.reduce((a,y)=>a+y.q*y.p,0)-QD.disc,a=Math.round(tt/2);const sm=$('.qbsum');sm.innerHTML=`<div><span>মোট</span><b>${tk(tt)}</b></div><div class="small"><span>১ম কিস্তি (অ্যাডভান্স ৫০%)</span><span>${tk(a)}</span></div><div class="small"><span>২য় কিস্তি (কাজ ৫০% হলে)</span><span>${tk(tt-a)}</span></div>`}}
