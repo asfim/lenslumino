@@ -10,6 +10,7 @@ use App\Models\Restriction;
 use App\Models\User;
 use App\Models\VideoJob;
 use App\Services\Production;
+use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -348,7 +349,7 @@ class SystemTest extends TestCase
 
     public function test_spatie_role_and_permission_management(): void
     {
-        $this->seed(\Database\Seeders\RolePermissionSeeder::class);
+        $this->seed(RolePermissionSeeder::class);
 
         $this->actingAs($this->sales)->postJson('/dashboard/roles', ['name' => 'manager', 'permissions' => []])
             ->assertForbidden();
@@ -416,5 +417,53 @@ class SystemTest extends TestCase
 
         $this->get('/site')->assertOk()
             ->assertSee('ডাইনামিক মেইন সাইট');
+    }
+
+    public function test_case_studies_show_uploaded_before_and_after_pictures(): void
+    {
+        $png = fn () => UploadedFile::fake()->createWithContent('a.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='));
+        $upload = fn () => $this->actingAs($this->admin)->post('/dashboard/cms/case-image', ['image' => $png()], ['Accept' => 'application/json'])->assertOk()->json('path');
+        $before = $upload();
+        $after = $upload();
+        $save = fn (array $cases) => $this->actingAs($this->admin)->postJson('/dashboard/cms', ['section' => 'cases', 'payload' => ['title' => 'আগে ও পরে', 'items' => $cases]])->assertOk();
+
+        try {
+            $save([
+                ['title' => 'ফ্যাশন পেজ', 'work' => 'রিলস', 'result' => 'সেল দ্বিগুণ', 'before' => $before, 'after' => $after],
+                ['title' => 'কসমেটিকস', 'work' => 'ফটো', 'result' => '', 'before' => 'https://evil.test/x.png', 'after' => '../.env'],
+            ]);
+
+            $this->get('/')->assertOk()->assertSee(asset($before), false)->assertSee(asset($after), false)
+                ->assertSee('সেল দ্বিগুণ')->assertDontSee('evil.test')->assertDontSee('আসল সংখ্যা এখানে বসবে');
+
+            // Taking a picture off a case also deletes its file.
+            $save([['title' => 'ফ্যাশন পেজ', 'work' => 'রিলস', 'result' => 'সেল দ্বিগুণ', 'before' => $before, 'after' => '']]);
+            $this->assertFileExists(public_path($before));
+            $this->assertFileDoesNotExist(public_path($after));
+            $this->get('/')->assertDontSee(asset($after), false);
+        } finally {
+            $save([]);
+        }
+        $this->assertFileDoesNotExist(public_path($before));
+    }
+
+    public function test_every_landing_and_site_section_takes_its_text_from_the_cms(): void
+    {
+        $save = fn (string $section, array $payload) => $this->actingAs($this->admin)->postJson('/dashboard/cms', ['section' => $section, 'payload' => $payload])->assertOk();
+        $save('landing_hero', ['hero_tag' => 'ট্যাগ', 'hero_title' => 'শিরোনাম', 'hero_points' => ['প্রথম সুবিধা', '', 'তৃতীয় সুবিধা']]);
+        $save('logos', ['title' => 'আমাদের ক্লায়েন্ট']);
+        $save('form', ['title' => 'ফর্মের শিরোনাম', 'sub' => 'ফর্মের বিবরণ']);
+        $save('services', ['landing_title' => 'ল্যান্ডিংয়ের সার্ভিস', 'site_title' => 'সাইটের সার্ভিস', 'items' => [['title' => 'রিলস', 'tagline' => '', 'text' => 'ভিডিও']]]);
+        $save('site_work', ['title' => 'পোর্টফোলিও', 'note' => '']);
+        $save('site_partners', ['title' => 'পার্টনার ব্র্যান্ড']);
+        $save('contact', ['title' => 'যোগাযোগ করুন', 'text' => 'লেখা', 'btn' => 'ফর্মে যান', 'card_title' => 'কার্ড', 'card_text' => 'কার্ডের লেখা', 'wa_btn' => 'চ্যাট', 'office' => 'অফিস: মিরপুর']);
+        $save('footer', ['text' => 'নতুন ফুটার লেখা']);
+        $this->actingAs($this->admin)->post('/dashboard/partners', ['partners' => json_encode([['গ্লো স্কিন', 'স্কিনকেয়ার', ''], ['ভেলভেট', 'ক্লোদিং', '']])], ['Accept' => 'application/json'])->assertOk();
+
+        $this->get('/')->assertOk()->assertSeeInOrder(['প্রথম সুবিধা', 'তৃতীয় সুবিধা'])->assertDontSee('বেশিরভাগ উত্তর ১ ক্লিকে')
+            ->assertSee('আমাদের ক্লায়েন্ট')->assertSee('গ্লো স্কিন')->assertSee('ফর্মের শিরোনাম')->assertSee('ফর্মের বিবরণ')
+            ->assertSee('ল্যান্ডিংয়ের সার্ভিস')->assertSee('নতুন ফুটার লেখা');
+        $this->get('/site')->assertOk()->assertSee('সাইটের সার্ভিস')->assertSee('পোর্টফোলিও')->assertDontSee('demo-note', false)
+            ->assertSee('পার্টনার ব্র্যান্ড')->assertSee('যোগাযোগ করুন')->assertSee('অফিস: মিরপুর')->assertSee('নতুন ফুটার লেখা');
     }
 }

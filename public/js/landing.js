@@ -1,11 +1,13 @@
 /* Landing page: logo flip, offer headline and the three-step lead form. */
 /* ---------- landing static ---------- */
-const LOGOS=[['হেয়ার কেয়ার',['হেয়ার ব্র্যান্ড ১','হেয়ার ব্র্যান্ড ২','হেয়ার ব্র্যান্ড ৩']],['ক্লোদিং',['ক্লোদিং ব্র্যান্ড ১','ক্লোদিং ব্র্যান্ড ২','ক্লোদিং ব্র্যান্ড ৩']],['স্কিনকেয়ার',['স্কিনকেয়ার ব্র্যান্ড ১','স্কিনকেয়ার ব্র্যান্ড ২']],['গ্যাজেট',['গ্যাজেট ব্র্যান্ড ১','গ্যাজেট ব্র্যান্ড ২','গ্যাজেট ব্র্যান্ড ৩']]];
-const fi=LOGOS.map(()=>0);
-$('#logorow').innerHTML=LOGOS.map((c,i)=>`<div class="fc" id="fc${i}"><div class="cat">${c[0]}</div><div class="in2"><div class="face a">${c[1][0]}</div><div class="face b">${c[1][1]}</div></div></div>`).join('');
-if(!matchMedia('(prefers-reduced-motion:reduce)').matches)LOGOS.forEach((c,i)=>setTimeout(()=>setInterval(()=>{const el=$('#fc'+i),f=el.classList.toggle('f');fi[i]=(fi[i]+1)%c[1].length;const nx=c[1][(fi[i]+1)%c[1].length];setTimeout(()=>{el.querySelector(f?'.a':'.b').textContent=nx},700)},3000),i*600));
+/* Partner brands by category, from the page. Each card flips through its brands. */
+const LOGOS=$('#logorow')?JSON.parse($('#logorow').dataset.logos):[],fi=LOGOS.map(()=>0);
+const face=b=>b[1]?`<img src="${esc(b[1])}" alt="${esc(b[0])}">`:esc(b[0]);
+if(LOGOS.length){$('#logorow').innerHTML=LOGOS.map((c,i)=>`<div class="fc" id="fc${i}"><div class="cat">${esc(c[0])}</div><div class="in2"><div class="face a">${face(c[1][0])}</div><div class="face b">${face(c[1][1]||c[1][0])}</div></div></div>`).join('');
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)LOGOS.forEach((c,i)=>{if(c[1].length<2)return;setTimeout(()=>setInterval(()=>{const el=$('#fc'+i),f=el.classList.toggle('f');fi[i]=(fi[i]+1)%c[1].length;const nx=c[1][(fi[i]+1)%c[1].length];setTimeout(()=>{el.querySelector(f?'.a':'.b').innerHTML=face(nx)},700)},3000),i*600)})}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();$('#'+g.dataset.go).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}});
-function applyOffer(){const o=OFFERS.find(x=>x.k===S.offer)||OFFERS[0];$('#h-tag').textContent=o.tag;$('#h-title').textContent=o.t;$('#h-sub').textContent=o.s;$('#h-btn').textContent=o.b;$('#f-title').textContent=o.f}
+/* A campaign offer chosen by sales replaces the headline; the default keeps the text set in the CMS. */
+function applyOffer(){const o=OFFERS.find(x=>x.k===S.offer);if(!o||o.k==='default')return;$('#h-tag').textContent=o.tag;$('#h-title').textContent=o.t;$('#h-sub').textContent=o.s;$('#h-btn').textContent=o.b;$('#f-title').textContent=o.f}
 applyOffer();
 
 /* ---------- form ---------- */

@@ -1,26 +1,25 @@
 /* ---------- Dynamic Website & Landing Page CMS ---------- */
 let cmsTab='lhero';
-const CMS_TABS=[
- ['lhero','Landing Hero & Image'],
- ['shero','Main Site Hero & Cards'],
- ['prob','Problems Section'],
- ['why','Why LensLumino'],
- ['svc','Services'],
- ['cases','Case Studies'],
- ['rev','Client Reviews'],
- ['faq','FAQ'],
- ['proc','Landing Process'],
- ['sproc','Main Site Process'],
- ['cta','Final CTA'],
- ['port','Portfolio (কাজের নমুনা)'],
- ['partners','Marketing Partners'],
+/* In the order the sections appear on each page. Services is shared by both pages, so it is in both rows. */
+const CMS_GROUPS=[
+ ['Landing Page (/)',[['lhero','Hero & Image'],['logos','Logo Strip'],['prob','Problems Section'],['why','Why LensLumino'],['form','Form'],['cases','Case Studies'],['proc','Process'],['svc','Services'],['rev','Client Reviews'],['faq','FAQ'],['cta','Final CTA'],['foot','Footer']]],
+ ['Main Site (/site)',[['shero','Hero & Cards'],['svc','Services'],['port','Portfolio (কাজের নমুনা)'],['partners','Marketing Partners'],['sproc','Process'],['contact','Contact'],['foot','Footer']]],
 ];
 function cmsField(id,label,val,area=false,ph=''){
  return `<div class="q"><label for="${id}">${label}</label>${area?`<textarea class="inp" id="${id}" rows="2" placeholder="${esc(ph)}">${esc(val||'')}</textarea>`:`<input class="inp" id="${id}" value="${esc(val||'')}" placeholder="${esc(ph)}">`}</div>`;
 }
+/* One row's inputs. A field with img:1 is a picture: its path sits in a hidden input, next to a preview. */
+function cmsRowFields(fields,it={}){
+ const pics=fields.filter(f=>f.img),plain=fields.filter(f=>!f.img);
+ return plain.map(f=>`<label class="cms-f"><span>${f.l}</span>${f.t?`<textarea class="inp" rows="2" data-k="${f.k}">${esc(it[f.k]||'')}</textarea>`:`<input class="inp" data-k="${f.k}" value="${esc(it[f.k]||'')}">`}</label>`).join('')
+  +(pics.length?`<div class="cms-ba">${pics.map(f=>{const url=it[f.k+'_url'];return `<div class="cms-f" data-pic><span>${f.l}</span>
+   <div class="cms-imgprev">${url?`<img src="${esc(url)}" alt="${f.l}">`:'<span class="small">কোনো ছবি নেই</span>'}</div>
+   <input type="hidden" data-k="${f.k}" value="${esc(url?it[f.k]:'')}">
+   <div class="btns"><label class="btn sm" style="cursor:pointer">${url?'ছবি বদলান':'ছবি দিন'}<input type="file" accept="image/jpeg,image/png,image/webp" data-casepic hidden></label>${url?'<button type="button" class="btn ghost sm rbac-del" data-casepicdel>সরান</button>':''}</div></div>`}).join('')}</div>`:'');
+}
 function cmsListEditor(idPrefix,items,fields,addLabel){
  const rows=items.map((it)=>`<div class="cms-row" data-cmsrow>
-  <div class="cms-rcols">${fields.map(f=>`<label class="cms-f"><span>${f.l}</span>${f.t?`<textarea class="inp" rows="2" data-k="${f.k}">${esc(it[f.k]||'')}</textarea>`:`<input class="inp" data-k="${f.k}" value="${esc(it[f.k]||'')}">`}</label>`).join('')}</div>
+  <div class="cms-rcols">${cmsRowFields(fields,it)}</div>
   <button type="button" class="ib mdel" data-cmsdel title="Delete">✕<span>Delete</span></button>
  </div>`).join('');
  return `<div class="cms-list" id="${idPrefix}">${rows}</div><button type="button" class="btn ghost sm" data-cmsadd="${idPrefix}" data-fields='${JSON.stringify(fields)}' style="margin-top:8px">${addLabel}</button>`;
@@ -52,6 +51,7 @@ function renderCms(){
    +cmsField('cm-htitle','Main Headline (H1)',L.hero_title,true)
    +cmsField('cm-hsub','Subtitle',L.hero_sub,true)
    +cmsField('cm-hcap','Image Caption',L.hero_caption)
+   +`<div class="cms-grid2">${[0,1,2].map(i=>cmsField('cm-hp'+i,'✓ Point '+(i+1),(L.hero_points||[])[i])).join('')}</div>`
    +`<button type="button" class="btn" data-cmssave="landing_hero">Save Landing Hero</button>`;
  }else if(cmsTab==='shero'){
   const cards=SI.hero_cards||['রিলস','প্রোডাক্ট ফটো','ডিজাইন','অ্যাড'],cImgs=IM.site_cards||[null,null,null,null];
@@ -80,13 +80,28 @@ function renderCms(){
   body=cmsField('cm-wt','Section Title',L.why_title)
    +cmsListEditor('cl-why',L.why,[{k:'title',l:'Title'},{k:'text',l:'Details',t:1}],'+ Add Item')
    +`<div style="margin-top:12px"><button type="button" class="btn" data-cmssave="why">Save Section</button></div>`;
+ }else if(cmsTab==='logos'){
+  body=cmsField('cm-lgt','Strip Title',L.logos_title)
+   +`<p class="small">ব্র্যান্ডের নাম, ক্যাটাগরি আর লোগো আসে Main Site → Marketing Partners থেকে। একই ক্যাটাগরির ব্র্যান্ডগুলো একটা কার্ডে পালা করে দেখায়।</p>`
+   +`<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-cmssave="logos">Save Logo Strip</button><button type="button" class="btn ghost" data-cmstab="partners">Marketing Partners এডিট করুন</button></div>`;
+ }else if(cmsTab==='form'){
+  body=cmsField('cm-fmt','Form Title',L.form_title)+cmsField('cm-fms','Subtitle',L.form_sub,true)
+   +`<p class="small">ফর্মের প্রশ্নগুলো লিড স্কোরিংয়ের সাথে যুক্ত, তাই সেগুলো এখান থেকে বদলানো যায় না।</p><button type="button" class="btn" data-cmssave="form">Save Form</button>`;
+ }else if(cmsTab==='contact'){
+  body=cmsField('cm-cot','Headline',SI.contact_title)+cmsField('cm-cox','Text',SI.contact_text,true)+cmsField('cm-cob','Form Button',SI.contact_btn)
+   +`<div class="cms-grid2">${cmsField('cm-coct','WhatsApp Card Title',SI.contact_card_title)+cmsField('cm-cowb','WhatsApp Button',SI.contact_wa_btn)}</div>`
+   +cmsField('cm-cocx','WhatsApp Card Text',SI.contact_card_text,true)+cmsField('cm-coo','Office Line',SI.contact_office)
+   +`<p class="small">WhatsApp নম্বর আসে অ্যাডমিন → ব্যবসার নম্বর থেকে।</p><button type="button" class="btn" data-cmssave="contact">Save Contact</button>`;
+ }else if(cmsTab==='foot'){
+  body=`<p class="small">ফুটার দুই পেজেই একই।</p>`+cmsField('cm-fot','Footer Text',SI.footer_text,true)+`<button type="button" class="btn" data-cmssave="footer">Save Footer</button>`;
  }else if(cmsTab==='svc'){
   body=`<p class="small">This services list is shared across both Landing Page (/) and Main Website (/site).</p>`
+   +`<div class="cms-grid2">${cmsField('cm-svl','Landing Page Heading',L.services_title)+cmsField('cm-svs','Main Site Heading',SI.services_title)}</div>`
    +cmsListEditor('cl-svc',C.services,[{k:'title',l:'Service Name'},{k:'tagline',l:'Short Tagline (optional)'},{k:'text',l:'Description',t:1}],'+ Add Service')
    +`<div style="margin-top:12px"><button type="button" class="btn" data-cmssave="services">Save Services</button></div>`;
  }else if(cmsTab==='cases'){
   body=cmsField('cm-ct','Section Title',L.cases_title)
-   +cmsListEditor('cl-cases',L.cases,[{k:'title',l:'Client Type'},{k:'work',l:'Work Done'},{k:'result',l:'Result'}],'+ Add Case Study')
+   +cmsListEditor('cl-cases',L.cases,[{k:'title',l:'Client Type'},{k:'work',l:'Work Done'},{k:'result',l:'Result'},{k:'before',l:'আগে (Before)',img:1},{k:'after',l:'পরে (After)',img:1}],'+ Add Case Study')
    +`<div style="margin-top:12px"><button type="button" class="btn" data-cmssave="cases">Save Case Studies</button></div>`;
  }else if(cmsTab==='rev'){
   body=cmsField('cm-rt','Section Title',L.reviews_title)
@@ -108,18 +123,24 @@ function renderCms(){
   body=cmsField('cm-ctat','Headline',L.cta_title)+cmsField('cm-ctas','Subtitle',L.cta_sub,true)+cmsField('cm-ctab','Button Label',L.cta_btn)
    +`<button type="button" class="btn" data-cmssave="cta">Save CTA</button>`;
  }else if(cmsTab==='port'){
-  body='<div id="port-panel"></div>';
+  body=`<div class="cms-grid2">${cmsField('cm-wkt','Section Title',SI.work_title)+cmsField('cm-wkn','Note under the title (optional)',SI.work_note)}</div><button type="button" class="btn" data-cmssave="site_work">Save Title</button><div id="port-panel" style="margin-top:18px"></div>`;
  }else if(cmsTab==='partners'){
-  body='<div id="partners-panel"></div>';
+  body=`${cmsField('cm-ptt','Section Title',SI.partners_title)}<button type="button" class="btn" data-cmssave="site_partners">Save Title</button><div id="partners-panel" style="margin-top:18px"></div>`;
  }
  box.innerHTML=`<div class="rbac-top"><div><h3 style="margin:0">Website &amp; Landing Page Content (Dynamic CMS)</h3><div class="small">Changes saved here go live immediately on Landing Page (/) and Main Website (/site)</div></div>
   <div style="display:flex;gap:8px"><a class="btn ghost sm" href="${URLS.landing}" target="_blank" rel="noopener">View Landing ↗</a><a class="btn ghost sm" href="${URLS.site}" target="_blank" rel="noopener">View Site ↗</a></div></div>
-  <div class="tabs cms-tabs">${CMS_TABS.map(([k,n])=>`<button type="button" class="${cmsTab===k?'on':''}" data-cmstab="${k}">${n}</button>`).join('')}</div>
+  ${CMS_GROUPS.map(([g,tabs])=>`<div class="cms-group"><div class="cms-glabel">${g}</div><div class="tabs cms-tabs">${tabs.map(([k,n],i)=>`<button type="button" class="${cmsTab===k?'on':''}" data-cmstab="${k}"><i>${i+1}</i>${n}</button>`).join('')}</div></div>`).join('')}
   <div class="cms-body">${body}</div>`;
  if(cmsTab==='port'&&typeof renderPort==='function')renderPort();
  if(cmsTab==='partners'&&typeof renderPartners==='function')renderPartners();
 }
+/* A before/after picture is saved together with all case studies as they stand in the editor. */
+const saveCases=()=>act('/cms',{section:'cases',payload:{title:($('#cm-ct')?.value||'').trim(),items:cmsCollect('cl-cases')}});
 $('#cms-panel')?.addEventListener('change',async e=>{
+ const pic=e.target.closest('[data-casepic]');
+ if(pic){if(!pic.files[0])return;const box=pic.closest('[data-pic]'),lb=pic.parentElement;lb.style.opacity=.5;lb.style.pointerEvents='none';
+  try{const j=await post(URLS.dash+'/cms/case-image',formOf({image:await photo(pic.files[0])}));box.querySelector('[data-k]').value=j.path;if(await saveCases())toast('ছবি সেভ হয়েছে, ল্যান্ডিং পেজে দেখা যাচ্ছে')}
+  catch(x){toast(x.message);lb.style.opacity='';lb.style.pointerEvents=''}return}
  const inp=e.target.closest('[data-cmsimg]');if(!inp||!inp.files[0])return;
  const f=await photo(inp.files[0]),j=await act('/cms/hero-image',formOf({target:inp.dataset.cmsimg,image:f}));
  if(j){renderCms();toast('Hero image uploaded')}
@@ -130,18 +151,25 @@ $('#cms-panel')?.addEventListener('click',async e=>{
  if(d.cmsdel!=null){b.closest('[data-cmsrow]')?.remove();return}
  if(d.cmsadd){
   const list=$('#'+d.cmsadd),fields=JSON.parse(d.fields||'[]');if(!list)return;
-  list.insertAdjacentHTML('beforeend',`<div class="cms-row" data-cmsrow><div class="cms-rcols">${fields.map(f=>`<label class="cms-f"><span>${f.l}</span>${f.t?`<textarea class="inp" rows="2" data-k="${f.k}"></textarea>`:`<input class="inp" data-k="${f.k}">`}</label>`).join('')}</div><button type="button" class="ib mdel" data-cmsdel title="Delete">✕<span>Delete</span></button></div>`);
+  list.insertAdjacentHTML('beforeend',`<div class="cms-row" data-cmsrow><div class="cms-rcols">${cmsRowFields(fields)}</div><button type="button" class="ib mdel" data-cmsdel title="Delete">✕<span>Delete</span></button></div>`);
   return;
  }
+ if(d.casepicdel!=null&&confirm('এই ছবিটা সরাবেন?')){b.closest('[data-pic]').querySelector('[data-k]').value='';busy(b,async()=>{if(await saveCases())toast('ছবি সরানো হয়েছে')});return}
  if(d.cmsimgdel&&confirm('Remove this hero image?'))busy(b,async()=>{if(await act('/cms/hero-image/remove',{target:d.cmsimgdel})){renderCms();toast('Hero image removed')}});
  if(d.cmssave){
   const sec=d.cmssave,v=id=>($('#'+id)?.value||'').trim();
   const payloads={
-   landing_hero:()=>({hero_tag:v('cm-htag'),hero_title:v('cm-htitle'),hero_sub:v('cm-hsub'),hero_btn:v('cm-hbtn'),hero_caption:v('cm-hcap')}),
+   landing_hero:()=>({hero_tag:v('cm-htag'),hero_title:v('cm-htitle'),hero_sub:v('cm-hsub'),hero_btn:v('cm-hbtn'),hero_caption:v('cm-hcap'),hero_points:[v('cm-hp0'),v('cm-hp1'),v('cm-hp2')]}),
    site_hero:()=>({hero_tag:v('cm-stag'),hero_title:v('cm-stitle'),hero_sub1:v('cm-ss1'),hero_sub2:v('cm-ss2'),hero_btn1:v('cm-sb1'),hero_btn2:v('cm-sb2'),hero_cards:[v('cm-sc0'),v('cm-sc1'),v('cm-sc2'),v('cm-sc3')]}),
    problems:()=>({title:v('cm-pt'),sub:v('cm-ps'),items:cmsCollect('cl-prob')}),
    why:()=>({title:v('cm-wt'),items:cmsCollect('cl-why')}),
-   services:()=>({items:cmsCollect('cl-svc')}),
+   services:()=>({landing_title:v('cm-svl'),site_title:v('cm-svs'),items:cmsCollect('cl-svc')}),
+   logos:()=>({title:v('cm-lgt')}),
+   form:()=>({title:v('cm-fmt'),sub:v('cm-fms')}),
+   site_work:()=>({title:v('cm-wkt'),note:v('cm-wkn')}),
+   site_partners:()=>({title:v('cm-ptt')}),
+   contact:()=>({title:v('cm-cot'),text:v('cm-cox'),btn:v('cm-cob'),card_title:v('cm-coct'),card_text:v('cm-cocx'),wa_btn:v('cm-cowb'),office:v('cm-coo')}),
+   footer:()=>({text:v('cm-fot')}),
    cases:()=>({title:v('cm-ct'),items:cmsCollect('cl-cases')}),
    reviews:()=>({title:v('cm-rt'),items:cmsCollect('cl-rev')}),
    faq:()=>({title:v('cm-ft'),items:cmsCollect('cl-faq')}),

@@ -9,7 +9,9 @@
       <h1 id="h-title">{{ $lh['hero_title'] }}</h1>
       <p class="lead" id="h-sub">{{ $lh['hero_sub'] }}</p>
       <button class="btn" data-go="form" id="h-btn">{{ $lh['hero_btn'] }}</button>
-      <div class="meta"><span>✓ দ্রুত রেসপন্স কল ও সঠিক গাইডলাইন</span><span>✓ বেশিরভাগ উত্তর ১ ক্লিকে</span><span>✓ কম সময়ে আপনার বিজনেস অডিট</span></div>
+      @if (! empty($lh['hero_points']))
+        <div class="meta">@foreach ($lh['hero_points'] as $point)<span>✓ {{ $point }}</span>@endforeach</div>
+      @endif
     </div>
     @if ($heroImageUrl)
       <figure class="hero-media">
@@ -39,7 +41,7 @@
         <path d="M150 120 A90 90 0 0 1 250 105" stroke="#fff" stroke-opacity=".35" stroke-width="5" fill="none" stroke-linecap="round"/>
         <g fill="#ffffff"><path d="M340 40c1 10 4 13 14 14-10 1-13 4-14 14-1-10-4-13-14-14 10-1 13-4 14-14z"/><path d="M50 270c.7 7 3 9 10 10-7 1-9.3 3-10 10-.7-7-3-9-10-10 7-1 9.3-3 10-10z" opacity=".8"/><path d="M372 250c.5 5 2 6.5 7 7-5 .5-6.5 2-7 7-.5-5-2-6.5-7-7 5-.5 6.5-2 7-7z" opacity=".6"/></g>
         <circle cx="200" cy="180" r="175" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="30"/>
-        <text x="200" y="352" fill="#c9d5ff" font-size="14" text-anchor="middle" style="font-family:var(--f)">স্ক্রিপ্ট · শুটিং · এডিটিং · ডিজাইন · অ্যাড</text>
+        <text x="200" y="352" fill="#c9d5ff" font-size="14" text-anchor="middle" style="font-family:var(--f)">{{ $lh['hero_caption'] }}</text>
       </svg>
     @endif
   </div>

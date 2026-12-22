@@ -6,6 +6,7 @@ use App\Models\Setting;
 use App\Services\SiteContent;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 /** Manages dynamic content & hero images for the landing page (/) and main website (/site). */
 class CmsController extends DashboardController
@@ -13,12 +14,16 @@ class CmsController extends DashboardController
     public function save(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'section' => 'required|in:landing_hero,site_hero,problems,why,services,cases,process,site_process,reviews,faq,cta',
+            'section' => 'required|in:landing_hero,site_hero,logos,problems,why,form,services,cases,process,site_process,reviews,faq,cta,site_work,site_partners,contact,footer',
             'payload' => 'required|array',
         ]);
 
         $content = SiteContent::all();
         $p = $data['payload'];
+        if ($data['section'] === 'services') {
+            $content['landing']['services_title'] = $this->str($p, 'landing_title', 160);
+            $content['site']['services_title'] = $this->str($p, 'site_title', 160);
+        }
 
         match ($data['section']) {
             'landing_hero' => $content['landing'] = array_replace($content['landing'], [
@@ -27,7 +32,31 @@ class CmsController extends DashboardController
                 'hero_sub' => $this->str($p, 'hero_sub', 500),
                 'hero_btn' => $this->str($p, 'hero_btn', 80),
                 'hero_caption' => $this->str($p, 'hero_caption', 160),
+                'hero_points' => array_values(array_filter(array_map(
+                    fn ($point) => mb_substr(trim((string) $point), 0, 120),
+                    array_slice(is_array($p['hero_points'] ?? null) ? $p['hero_points'] : [], 0, 3),
+                ))),
             ]),
+            'logos' => $content['landing'] = array_replace($content['landing'], ['logos_title' => $this->str($p, 'title', 160)]),
+            'form' => $content['landing'] = array_replace($content['landing'], [
+                'form_title' => $this->str($p, 'title', 160),
+                'form_sub' => $this->str($p, 'sub', 300),
+            ]),
+            'site_work' => $content['site'] = array_replace($content['site'], [
+                'work_title' => $this->str($p, 'title', 160),
+                'work_note' => $this->str($p, 'note', 300),
+            ]),
+            'site_partners' => $content['site'] = array_replace($content['site'], ['partners_title' => $this->str($p, 'title', 160)]),
+            'contact' => $content['site'] = array_replace($content['site'], [
+                'contact_title' => $this->str($p, 'title', 160),
+                'contact_text' => $this->str($p, 'text', 500),
+                'contact_btn' => $this->str($p, 'btn', 80),
+                'contact_card_title' => $this->str($p, 'card_title', 160),
+                'contact_card_text' => $this->str($p, 'card_text', 400),
+                'contact_wa_btn' => $this->str($p, 'wa_btn', 80),
+                'contact_office' => $this->str($p, 'office', 200),
+            ]),
+            'footer' => $content['site'] = array_replace($content['site'], ['footer_text' => $this->str($p, 'text', 300)]),
             'site_hero' => $content['site'] = array_replace($content['site'], [
                 'hero_tag' => $this->str($p, 'hero_tag', 160),
                 'hero_title' => $this->str($p, 'hero_title', 200),
@@ -51,7 +80,7 @@ class CmsController extends DashboardController
             'services' => $content['services'] = $this->services($p['items'] ?? []),
             'cases' => $content['landing'] = array_replace($content['landing'], [
                 'cases_title' => $this->str($p, 'title', 160),
-                'cases' => $this->rows($p['items'] ?? [], ['title' => 160, 'work' => 240, 'result' => 240]),
+                'cases' => $this->cases($p['items'] ?? []),
             ]),
             'process' => $content['landing'] = array_replace($content['landing'], [
                 'process_title' => $this->str($p, 'title', 160),
@@ -78,9 +107,27 @@ class CmsController extends DashboardController
         };
 
         Setting::write(SiteContent::SETTING_KEY, $content);
+        if ($data['section'] === 'cases') {
+            $this->removeUnusedCaseImages($content['landing']['cases']);
+        }
         $this->log('ওয়েবসাইট কনটেন্ট আপডেট: '.$data['section']);
 
         return $this->state(['settings']);
+    }
+
+    /**
+     * Stores a before or after picture and returns its path. The picture belongs to a case only once
+     * the case studies are saved with that path; the dashboard saves them right after the upload.
+     */
+    public function uploadCaseImage(Request $request): JsonResponse
+    {
+        $file = $request->validate(['image' => 'required|image|mimes:jpg,jpeg,png,webp|max:6144'])['image'];
+        $ext = strtolower($file->extension() ?: 'jpg');
+        $name = Str::random(24).'.'.($ext === 'jpeg' ? 'jpg' : $ext);
+        $file->move(public_path(SiteContent::CASE_IMAGE_DIR), $name);
+        $path = SiteContent::CASE_IMAGE_DIR.'/'.$name;
+
+        return response()->json(['path' => $path, 'url' => SiteContent::caseImageUrl($path)]);
     }
 
     public function uploadHeroImage(Request $request): JsonResponse
@@ -164,6 +211,33 @@ class CmsController extends DashboardController
         }
 
         return $out;
+    }
+
+    /**
+     * Case rows keep a picture only when it is one this page uploaded, so a typed path cannot point elsewhere.
+     *
+     * @return list<array{title: string, work: string, result: string, before: string, after: string}>
+     */
+    private function cases(mixed $items): array
+    {
+        return array_map(function (array $row): array {
+            foreach (['before', 'after'] as $side) {
+                $row[$side] = SiteContent::caseImageUrl($row[$side]) ? $row[$side] : '';
+            }
+
+            return $row;
+        }, $this->rows($items, ['title' => 160, 'work' => 240, 'result' => 240, 'before' => 80, 'after' => 80]));
+    }
+
+    /** @param  list<array{before: string, after: string}>  $cases */
+    private function removeUnusedCaseImages(array $cases): void
+    {
+        $used = array_filter(array_merge(array_column($cases, 'before'), array_column($cases, 'after')));
+        foreach (glob(public_path(SiteContent::CASE_IMAGE_DIR.'/*')) ?: [] as $file) {
+            if (! in_array(SiteContent::CASE_IMAGE_DIR.'/'.basename($file), $used, true)) {
+                @unlink($file);
+            }
+        }
     }
 
     private function services(mixed $items): array

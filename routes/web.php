@@ -14,6 +14,7 @@ use App\Http\Controllers\LoginController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\PortalController;
 use App\Http\Controllers\QuoteController;
+use App\Services\StateBuilder;
 use Illuminate\Support\Facades\Route;
 
 /* ---------- public pages ---------- */
@@ -108,7 +109,7 @@ Route::middleware('staff')->prefix('/dashboard')->group(function () {
         'reports' => 'rep',
         'system-guide' => 'guide',
     ] as $pagePath => $pageTab) {
-        Route::get($pagePath, fn (\App\Services\StateBuilder $builder) => app(HomeController::class)->show($builder, $pageTab))
+        Route::get($pagePath, fn (StateBuilder $builder) => app(HomeController::class)->show($builder, $pageTab))
             ->name('dashboard.page.'.$pageTab);
     }
     Route::post('/logout', [HomeController::class, 'logout'])->name('dashboard.logout');
@@ -153,6 +154,7 @@ Route::middleware('staff')->prefix('/dashboard')->group(function () {
         Route::post('/offer', [AdminController::class, 'offer']);
         Route::controller(CmsController::class)->prefix('/cms')->group(function () {
             Route::post('/', 'save');
+            Route::post('/case-image', 'uploadCaseImage');
             Route::post('/hero-image', 'uploadHeroImage');
             Route::post('/hero-image/remove', 'removeHeroImage');
         });

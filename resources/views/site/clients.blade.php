@@ -1,5 +1,5 @@
 <section class="band" id="s-cl"><div class="in">
-  <h2>Marketing Partner of</h2>
+  <h2>{{ ($cms['site'] ?? \App\Services\SiteContent::defaults()['site'])['partners_title'] }}</h2>
   @php($plist = collect($partners ?? config('lenslumino.partners'))->map(fn($p) => [$p[0], $p[1] ?? '', $p[2] ?? ''])->values())
   @php($row1 = $plist->take(8))
   @php($row2 = $plist->count() > 8 ? $plist->slice(8, 8) : $plist->take(8)->reverse())

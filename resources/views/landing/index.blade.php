@@ -12,6 +12,6 @@
   @include('landing.reviews')
   @include('landing.faq')
   @include('landing.cta')
-  <x-site-footer />
+  <x-site-footer :cms="$cms" />
 </main>
 </x-layouts.app>

@@ -979,3 +979,26 @@ details.faq{border:1.5px solid light-dark(#d6def5,#2f3760)}
 @keyframes pmarq-rtl{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
 @keyframes pmarq-ltr{0%{transform:translateX(-50%)}100%{transform:translateX(0)}}
 @media(prefers-reduced-motion:reduce){.prow.rtl,.prow.ltr{animation:none}}
+
+/* ---------- case studies: uploaded before / after pictures ---------- */
+.case .ba div{overflow:hidden}
+.case .ba img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.case .ba span{z-index:1}
+.cms-ba{display:grid;grid-template-columns:repeat(2,minmax(0,220px));gap:12px;grid-column:1/-1}
+.cms-ba .cms-imgprev{aspect-ratio:4/3;margin-bottom:6px}
+.cms-ba .btns{display:flex;gap:6px;flex-wrap:wrap}
+
+/* ---------- CMS tabs: one row per page, in page order ---------- */
+.cms-group{margin-top:12px}
+.cms-glabel{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.cms-group .cms-tabs{margin:0}
+.cms-group+.cms-group{padding-top:12px;border-top:1px solid var(--line)}
+.cms-tabs button i{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;margin-right:7px;border-radius:50%;font-size:12px;background:light-dark(#eaefff,#1d2552);color:light-dark(#2955d7,#c9d5ff)}
+.cms-tabs button.on i{background:rgba(255,255,255,.22);color:#fff}
+.cms-body{margin-top:16px}
+
+/* ---------- landing logo strip: uploaded partner logos ---------- */
+.fc .face img{max-width:80%;max-height:52px;object-fit:contain}
+.flip{display:flex;flex-wrap:wrap;justify-content:center}
+.flip .fc{flex:0 1 230px}
+@media(max-width:600px){.flip .fc{flex-basis:calc(50% - 6px)}}

@@ -9,6 +9,9 @@ class SiteContent
 {
     public const SETTING_KEY = 'site_content';
 
+    /** Before and after pictures of the case studies, under public/. */
+    public const CASE_IMAGE_DIR = 'images/cases';
+
     public static function defaults(): array
     {
         return [
@@ -18,6 +21,8 @@ class SiteContent
                 'hero_sub' => '২-৩ মিনিটের একটা ছোট ফর্ম। আপনার বিজনেস, সমস্যা আর লক্ষ্য জেনে আমাদের টিম আপনার জন্য সঠিক পরামর্শ নিয়ে কল করবে।',
                 'hero_btn' => 'এখনই তথ্য দিন',
                 'hero_caption' => 'স্ক্রিপ্ট · শুটিং · এডিটিং · ডিজাইন · অ্যাড',
+                'hero_points' => ['দ্রুত রেসপন্স কল ও সঠিক গাইডলাইন', 'বেশিরভাগ উত্তর ১ ক্লিকে', 'কম সময়ে আপনার বিজনেস অডিট'],
+                'logos_title' => 'যাদের সাথে আমরা কাজ করেছি',
                 'problems_title' => 'এই সমস্যাগুলো কি আপনার পরিচিত?',
                 'problems_sub' => 'বেশিরভাগ বিজনেস, অনলাইন শপ হোক বা কনসালটেন্সি, ট্রাভেল কিংবা রিয়েল এস্টেট, এই জায়গাগুলোতেই আটকে যায়। ভালো কনটেন্ট আর সঠিক প্ল্যান থাকলে এর অনেকটাই ঠিক করা যায়।',
                 'problems' => config('lenslumino.problems'),
@@ -28,8 +33,10 @@ class SiteContent
                     ['title' => 'স্ক্রিপ্ট থেকে অ্যাড পর্যন্ত এক টিম', 'text' => 'স্ক্রিপ্ট, শুটিং, এডিটিং, ডিজাইন আর মিডিয়া বায়িং এক জায়গায়, তাই কনটেন্ট আর অ্যাডের মেসেজ এক থাকে।'],
                     ['title' => 'আপনার বিজনেস বুঝে কাজ', 'text' => 'অনলাইন শপ, স্টুডেন্ট কনসালটেশন, ভিসা ও ট্রাভেল এজেন্সি বা রিয়েল এস্টেট: আপনার কাস্টমার কীভাবে সিদ্ধান্ত নেয়, সেটা বুঝেই কনটেন্ট।'],
                 ],
+                'form_title' => 'আপনার বিজনেস সম্পর্কে বলুন',
+                'form_sub' => '৩টা ছোট ধাপ। বেশিরভাগ প্রশ্নে শুধু ক্লিক করলেই হবে।',
                 'cases_title' => 'কেস স্টাডি: আগে ও পরে',
-                'cases' => array_map(fn (array $c) => $c + ['result' => 'আসল সংখ্যা এখানে বসবে'], config('lenslumino.cases')),
+                'cases' => array_map(fn (array $c) => $c + ['result' => '', 'before' => '', 'after' => ''], config('lenslumino.cases')),
                 'process_title' => 'কীভাবে কাজ হয়',
                 'process' => [
                     ['title' => 'ফর্ম পূরণ', 'text' => '২-৩ মিনিটে আপনার বিজনেসের বেসিক তথ্য দিন।'],
@@ -37,6 +44,7 @@ class SiteContent
                     ['title' => 'অডিট ও প্ল্যান', 'text' => 'আপনার পেজ, কনটেন্ট আর অ্যাড দেখে একটা পরিষ্কার প্ল্যান দেওয়া হবে।'],
                     ['title' => 'কাজ শুরু', 'text' => 'প্ল্যান পছন্দ হলে প্যাকেজ ঠিক করে কাজ শুরু।'],
                 ],
+                'services_title' => 'আমাদের সার্ভিস এক নজরে',
                 'reviews_title' => 'ক্লায়েন্টরা যা বলেন',
                 'reviews' => [
                     ['author' => 'ক্লায়েন্টের রিভিউ ১', 'text' => 'ক্লায়েন্টের নিজের কথা, তার পেজের নাম আর ছবিসহ।'],
@@ -63,6 +71,18 @@ class SiteContent
                 'hero_btn1' => 'আমাদের কাজ দেখুন',
                 'hero_btn2' => 'ফ্রি অডিটের জন্য তথ্য দিন',
                 'hero_cards' => ['রিলস', 'প্রোডাক্ট ফটো', 'ডিজাইন', 'অ্যাড'],
+                'services_title' => 'আমাদের সার্ভিস',
+                'work_title' => 'আমাদের কাজের নমুনা',
+                'work_note' => 'মাউস রাখলেই (মোবাইলে ট্যাপ করলে) ভিডিও চলবে',
+                'partners_title' => 'Marketing Partner of',
+                'contact_title' => 'ফ্রি বিজনেস অডিট নিন',
+                'contact_text' => '২-৩ মিনিটের ফর্মে আপনার বিজনেসের বেসিক তথ্য দিন। আমাদের টিম দ্রুত কল করে ফ্রি অডিট আর সঠিক গাইডলাইন দেবে।',
+                'contact_btn' => 'ফ্রি অডিটের জন্য ফর্ম পূরণ করুন',
+                'contact_card_title' => 'সরাসরি কথা বলতে চান?',
+                'contact_card_text' => 'ফর্ম ছাড়াই সরাসরি আমাদের টিমের সাথে WhatsApp-এ কথা বলুন।',
+                'contact_wa_btn' => 'WhatsApp-এ কথা বলুন',
+                'contact_office' => 'অফিস: শনির আখড়া, ঢাকা',
+                'footer_text' => 'LensLumino · We Build Brands That Stand Out · Sister Concern of Buzzblu Group · শনির আখড়া, ঢাকা',
                 'process_title' => 'আমরা কীভাবে কাজ করি',
                 'process_sub' => 'প্রতিটা বিজনেসের প্রয়োজন আলাদা, তাই আমরা রেডিমেড প্যাকেজ চাপিয়ে দিই না। আপনার বিজনেস বুঝে আপনার জন্য আলাদা প্ল্যান আর কোটেশন তৈরি করি।',
                 'process' => [
@@ -109,6 +129,16 @@ class SiteContent
         return null;
     }
 
+    /** The address of an uploaded case picture, or null when the path is not one that exists. */
+    public static function caseImageUrl(?string $path): ?string
+    {
+        if (! is_string($path) || ! preg_match('#^'.self::CASE_IMAGE_DIR.'/[A-Za-z0-9]{24}\.(jpg|png|webp)$#', $path) || ! is_file(public_path($path))) {
+            return null;
+        }
+
+        return asset($path);
+    }
+
     public static function heroImageUrl(string $target = 'landing'): ?string
     {
         $rel = self::heroImage($target);
@@ -118,7 +148,13 @@ class SiteContent
 
     public static function forDashboard(): array
     {
-        return self::all() + [
+        $content = self::all();
+        $content['landing']['cases'] = array_map(fn (array $case) => $case + [
+            'before_url' => self::caseImageUrl($case['before'] ?? null),
+            'after_url' => self::caseImageUrl($case['after'] ?? null),
+        ], $content['landing']['cases']);
+
+        return $content + [
             'images' => [
                 'landing' => self::heroImageUrl('landing'),
                 'site_cards' => [
