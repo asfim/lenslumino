@@ -10,6 +10,9 @@ use App\Models\Restriction;
 use App\Models\User;
 use App\Models\VideoJob;
 use App\Services\Production;
+use App\Services\SiteContent;
+use Database\Seeders\AdminSeeder;
+use Database\Seeders\DemoSeeder;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -331,10 +334,24 @@ class SystemTest extends TestCase
         $this->assertDatabaseHas('leads', ['phone' => '01812345678']);
     }
 
+    public function test_a_fresh_seed_has_only_the_admin_and_the_website_text(): void
+    {
+        User::query()->delete();
+        Lead::query()->delete();
+        $this->seed();
+
+        $this->assertSame([AdminSeeder::EMAIL], User::pluck('email')->all());
+        $this->assertSame(0, Lead::count() + Client::count() + Quotation::count() + Invoice::count());
+        $this->post('/dashboard/login', ['email' => AdminSeeder::EMAIL, 'password' => AdminSeeder::PASSWORD])->assertRedirect('/dashboard');
+        $this->get('/dashboard')->assertOk();
+        $this->app['auth']->logout();
+        $this->get('/')->assertOk()->assertSee(SiteContent::defaults()['landing']['cases_title']);
+    }
+
     public function test_demo_data_loads_and_clears(): void
     {
         User::query()->delete();
-        $this->seed();
+        $this->seed([DemoSeeder::class, RolePermissionSeeder::class]);
         $admin = User::firstWhere('role', 'admin');
         $this->actingAs($admin)->get('/dashboard')->assertOk();
         $this->get('/portal/view/LL-1024')->assertOk()->assertSee('INV-');
