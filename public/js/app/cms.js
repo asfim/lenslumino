@@ -12,6 +12,7 @@ const CMS_TABS=[
  ['proc','Landing Process'],
  ['sproc','Main Site Process'],
  ['cta','Final CTA'],
+ ['port','Portfolio (কাজের নমুনা)'],
 ];
 function cmsField(id,label,val,area=false,ph=''){
  return `<div class="q"><label for="${id}">${label}</label>${area?`<textarea class="inp" id="${id}" rows="2" placeholder="${esc(ph)}">${esc(val||'')}</textarea>`:`<input class="inp" id="${id}" value="${esc(val||'')}" placeholder="${esc(ph)}">`}</div>`;
@@ -105,11 +106,14 @@ function renderCms(){
  }else if(cmsTab==='cta'){
   body=cmsField('cm-ctat','Headline',L.cta_title)+cmsField('cm-ctas','Subtitle',L.cta_sub,true)+cmsField('cm-ctab','Button Label',L.cta_btn)
    +`<button type="button" class="btn" data-cmssave="cta">Save CTA</button>`;
+ }else if(cmsTab==='port'){
+  body='<div id="port-panel"></div>';
  }
  box.innerHTML=`<div class="rbac-top"><div><h3 style="margin:0">Website &amp; Landing Page Content (Dynamic CMS)</h3><div class="small">Changes saved here go live immediately on Landing Page (/) and Main Website (/site)</div></div>
   <div style="display:flex;gap:8px"><a class="btn ghost sm" href="${URLS.landing}" target="_blank" rel="noopener">View Landing ↗</a><a class="btn ghost sm" href="${URLS.site}" target="_blank" rel="noopener">View Site ↗</a></div></div>
   <div class="tabs cms-tabs">${CMS_TABS.map(([k,n])=>`<button type="button" class="${cmsTab===k?'on':''}" data-cmstab="${k}">${n}</button>`).join('')}</div>
   <div class="cms-body">${body}</div>`;
+ if(cmsTab==='port'&&typeof renderPort==='function')renderPort();
 }
 $('#cms-panel')?.addEventListener('change',async e=>{
  const inp=e.target.closest('[data-cmsimg]');if(!inp||!inp.files[0])return;

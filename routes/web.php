@@ -162,6 +162,8 @@ Route::middleware('staff')->prefix('/dashboard')->group(function () {
         Route::middleware('menu:acc')->group(function () {
             Route::post('/transactions', 'transaction');
             Route::post('/expenses', 'expense');
+            Route::post('/expenses/{expense}', 'updateExpense');
+            Route::post('/expenses/{expense}/remove', 'removeExpense');
             Route::post('/payroll', 'payroll');
             Route::post('/account-lists', 'lists');
         });
@@ -202,6 +204,7 @@ Route::middleware('staff')->prefix('/dashboard')->group(function () {
             Route::post('/restrictions/{restriction}/lift', 'liftRestriction');
             Route::post('/company', 'company');
             Route::post('/services', 'services');
+            Route::post('/work-samples', 'workSamples');
         });
         Route::controller(RolePermissionController::class)->group(function () {
             Route::post('/roles', 'storeRole');

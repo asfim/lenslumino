@@ -30,7 +30,7 @@ async function pull(){
 const TAB_URL={
  adm:'/dashboard/admin/overview',perf:'/dashboard/admin/performance',mem:'/dashboard/admin/members','h-kpi':'/dashboard/admin/kpi','h-str':'/dashboard/admin/restrictions',intg:'/dashboard/admin/integrations',
  master:'/dashboard/accounts/master',sub:'/dashboard/accounts/sub',due:'/dashboard/accounts/dues',
- ov:'/dashboard/sales/overview',leads:'/dashboard/sales/leads',quo:'/dashboard/sales/quotations',inv:'/dashboard/sales/invoices',cli:'/dashboard/sales/clients',mkt:'/dashboard/sales/marketing',set:'/dashboard/sales/settings',
+ ov:'/dashboard/sales/overview',leads:'/dashboard/sales/leads',quo:'/dashboard/sales/quotations',inv:'/dashboard/sales/invoices',cli:'/dashboard/sales/clients',mkt:'/dashboard/sales/marketing',set:'/dashboard/sales/settings',port:'/dashboard/sales/portfolio',
  'c-ov':'/dashboard/content/overview','c-trk':'/dashboard/content/tracking','c-up':'/dashboard/content/upload','c-plan':'/dashboard/content/roadmap','c-cal':'/dashboard/content/calendar','c-kpi':'/dashboard/content/kpi',
  'g-ov':'/dashboard/design/overview','g-up':'/dashboard/design/upload','g-plan':'/dashboard/design/roadmap','g-kpi':'/dashboard/design/kpi',
  rep:'/dashboard/reports',guide:'/dashboard/system-guide'
@@ -44,8 +44,8 @@ function renderDash(){
  const g0=NAV.find(g=>g.items.some(x=>x[0]===tab));if(g0)openG.add(g0.k);
  renderSide();ss.set('ll-ui',tab);
  const u=TAB_URL[tab];if(u&&location.pathname==='/dashboard')history.replaceState({tab},'',u);
- const gset=['g-ov','g-up','g-plan','g-kpi'],cset=['c-ov','c-trk','c-up','c-plan','c-cal','c-kpi'],fset=['rep','adm','perf','mem','intg','master','sub','mkt','due','h-kpi','h-str'],real=['ov','leads','set','quo','inv','cli'],v=gset.includes(tab)?'gd':cset.includes(tab)?'cd':fset.includes(tab)?'fd':real.includes(tab)?tab:'ph';
- ['ov','leads','set','quo','inv','cli','gd','cd','fd','ph'].forEach(t=>$('#t-'+t).classList.toggle('hidden',t!==v));
+ const gset=['g-ov','g-up','g-plan','g-kpi'],cset=['c-ov','c-trk','c-up','c-plan','c-cal','c-kpi'],fset=['rep','adm','perf','mem','intg','master','sub','mkt','due','h-kpi','h-str'],real=['ov','leads','set','quo','inv','cli','port'],v=gset.includes(tab)?'gd':cset.includes(tab)?'cd':fset.includes(tab)?'fd':real.includes(tab)?tab:'ph';
+ ['ov','leads','set','quo','inv','cli','gd','cd','fd','ph','port'].forEach(t=>$('#t-'+t).classList.toggle('hidden',t!==v));
  if(v==='ov')renderOv();if(v==='leads')renderLeads();if(v==='set'){renderSet();if(typeof renderCms==='function')renderCms()}if(v==='quo')renderQuo();if(v==='inv')renderInv();if(v==='cli')renderCli();if(v==='ph')renderPh();if(v==='gd')renderDesign();if(v==='cd')renderContent();if(v==='fd')renderFin();
 }
 const NAV=[
@@ -60,7 +60,7 @@ const NAV=[
 const TAB_PERM={
  adm:'admin.overview',perf:'admin.performance',mem:'admin.members.view','h-kpi':'admin.kpi.view','h-str':'admin.discipline.view',intg:'admin.settings.view',
  master:'acc.master.view',sub:'acc.sub.view',due:'acc.dues.view',
- ov:'menu.sales',leads:'sales.leads.view',quo:'sales.quotations.view',inv:'sales.invoices.view',cli:'sales.clients.view',mkt:'sales.marketing.view',set:'sales.cms.view',
+ ov:'menu.sales',leads:'sales.leads.view',quo:'sales.quotations.view',inv:'sales.invoices.view',cli:'sales.clients.view',mkt:'sales.marketing.view',set:'sales.cms.view',port:'sales.cms.view',
  'c-ov':'content.overview','c-trk':'content.tracking.view','c-up':'content.upload.create','c-plan':'content.roadmap.view','c-cal':'content.calendar.view','c-kpi':'content.kpi.view',
  'g-ov':'design.overview','g-up':'design.upload.create','g-plan':'design.roadmap.view','g-kpi':'design.kpi.view',
  rep:'reports.view'
@@ -90,6 +90,7 @@ if($('#dscrim'))$('#dscrim').onclick=closeSide;
 $('#ovexp').onclick=()=>{FD.rep={...FD.rep,p:{d:'d',w:'tw',m:'m'}[per],f:'',t:''};repExport(role==='admin'?'all':'sales').then(r=>{if(!r){toast('Download failed, please try again');return}act('/exported',{what:'overview'});toast('Excel file downloaded')})};
 $('#mypass').onclick=()=>fm('Change Password',[{id:'a',l:'Current Password',pw:'current-password'},{id:'b',l:'New Password (min 8 characters)',pw:'new-password'},{id:'c',l:'Confirm New Password',pw:'new-password'}],(v,er)=>{if(v.b!==v.c){er.textContent='New passwords do not match';return null}return act('/password',{current:v.a,password:v.b},er)},'Password updated');
 if($('#myemail'))$('#myemail').onclick=()=>fm('Change Email',[{id:'e',l:'New Email',v:$('#myemail-lbl')?.textContent||''},{id:'a',l:'Current Password',pw:'current-password'}],async(v,er)=>{const r=await act('/email',{email:v.e,current:v.a},er);if(r&&$('#myemail-lbl'))$('#myemail-lbl').textContent=v.e;return r},'Email updated');
+if($('#mywork'))$('#mywork').onclick=()=>{const defW={'কনটেন্ট':[['শীতের অফার রিল','স্কিনকেয়ার · Sales content']],'গ্রাফিক ডিজাইন':[['অফার পোস্ট সেট','স্কিনকেয়ার']],'অ্যাড সার্ভিস':[['মেসেজ ক্যাম্পেইন','Facebook · স্কিনকেয়ার']]};const curW=S.work||defW;fm('কাজের নমুনা যোগ করুন',[{id:'c',l:'ক্যাটাগরি',o:Object.keys(curW).map(k=>[k,k]),v:Object.keys(curW)[0]},{id:'nc',l:'অথবা নতুন ক্যাটাগরি লিখুন (ঐচ্ছিক)',opt:1},{id:'t',l:'শিরোনাম'},{id:'s',l:'সাব-টাইটেল (যেমন: স্কিনকেয়ার · Sales content)'},{id:'u',l:'ছবি বা ভিডিওর লিংক (ঐচ্ছিক)',opt:1},{id:'f',l:'অথবা ছবি/ভিডিও আপলোড (ঐচ্ছিক)',file:'image/*,video/*',opt:1}],async(v,er)=>{const cat=(v.nc||'').trim()||v.c;const w=JSON.parse(JSON.stringify(curW));w[cat]=w[cat]||[];w[cat].unshift([v.t,v.s,v.u||'']);const fd=new FormData();fd.append('work',JSON.stringify(w));fd.append('cat',cat);if(v.f&&v.f.files&&v.f.files[0])fd.append('media',v.f.files[0]);const r=await act('/work-samples',fd,er);if(r&&r.work)S.work=r.work;return r},'কাজের নমুনা যোগ হয়েছে')};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rnok]');if(b)act('/renewals',{key:b.dataset.rnok}).then(j=>j&&toast('Renewal follow-up recorded'))});
 $('#perseg')?.addEventListener('click',e=>{const b=e.target.closest('[data-per]');if(!b)return;per=b.dataset.per;$$('#perseg button').forEach(x=>x.classList.toggle('on',x===b));renderOv()});
 function renderPh(){
@@ -153,3 +154,25 @@ function renderOv(){
  $('#renewbox').innerHTML=RN.length?'<div class="gl">'+RN.map(x=>`<div class="glr" style="grid-template-columns:1fr auto"><div><b>${esc(x.name)}</b><div class="small">${x.code?x.code+' · ':''}${x.why}${x.by!=null?' · '+mm(x.by):''}</div></div><button class="btn ghost sm" data-rnok="${esc(x.key)}">Contacted</button></div>`).join('')+'</div>':'<p class="small">No clients due for renewal right now.</p>';
  $('#fubox').innerHTML=FU.length?'<div class="gl">'+FU.map(l=>`<div class="glr lr" data-id="${l.id}" style="grid-template-columns:1fr auto;cursor:pointer"><div><b>${esc(l.biz)}</b><div class="small">${esc(l.name)} · ${ST[l.st]}${l.owner!=null?' · '+mm(l.owner):''}</div></div><span class="pill${l.nf<dayStart(Date.now())?' need':''}">${l.nf<dayStart(Date.now())?'Missed':'Today'}</span></div>`).join('')+'</div>':'<p class="small">No follow-ups scheduled for today.</p>';
 }
+
+function renderPort(){
+ const defW={'কনটেন্ট':[['শীতের অফার রিল','স্কিনকেয়ার · Sales content']],'গ্রাফিক ডিজাইন':[['অফার পোস্ট সেট','স্কিনকেয়ার']],'অ্যাড সার্ভিস':[['মেসেজ ক্যাম্পেইন','Facebook · স্কিনকেয়ার']]};
+ const W=S.work||defW,el=$('#port-panel');if(!el)return;
+ const cats=Object.keys(W);
+ el.innerHTML=`<div class="dh"><div><div class="small">পোর্টফোলিও ম্যানেজমেন্ট</div><h1>আমাদের কাজের নমুনা</h1></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost sm" id="p-addcat">+ নতুন ক্যাটাগরি</button><button class="btn sm" id="p-add">+ কাজের নমুনা যোগ করুন</button></div></div>`
+  +cats.map(c=>`<div class="panel" style="margin-bottom:16px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3>${esc(c)} (${(W[c]||[]).length})</h3><button class="btn ghost sm" style="color:#b42318" data-pcdel="${esc(c)}">ক্যাটাগরি ডিলিট</button></div>`
+  +((W[c]||[]).length?`<div class="scroll"><table><thead><tr><th>শিরোনাম</th><th>সাব-টাইটেল</th><th>মিডিয়া</th><th>অ্যাকশন</th></tr></thead><tbody>${W[c].map((x,i)=>`<tr><td><b>${esc(x[0])}</b></td><td>${esc(x[1])}</td><td>${x[2]?`<a href="${esc(x[2])}" target="_blank" rel="noopener">দেখুন</a>`:'—'}</td><td><div style="display:flex;gap:6px"><button class="btn ghost sm" data-ped="${esc(c)}|${i}">এডিট</button><button class="btn ghost sm" style="color:#b42318" data-pdel="${esc(c)}|${i}">ডিলিট</button></div></td></tr>`).join('')}</tbody></table></div>`:'<p class="small">এই ক্যাটাগরিতে কোনো কাজ নেই।</p>')
+  +'</div>').join('');
+ const saveW=async(w,fd,msg)=>{if(!fd){fd=new FormData();fd.append('work',JSON.stringify(w))}const r=await act('/work-samples',fd);if(r&&r.work){S.work=r.work;renderPort();toast(msg)}return r};
+ $('#p-addcat').onclick=()=>fm('নতুন ক্যাটাগরি যোগ করুন',[{id:'n',l:'ক্যাটাগরির নাম'}],async v=>{const w=JSON.parse(JSON.stringify(W));const k=v.n.trim();if(!k)return;w[k]=w[k]||[];return saveW(w,null,'ক্যাটাগরি যোগ হয়েছে')},'ক্যাটাগরি যোগ হয়েছে');
+ $('#p-add').onclick=()=>fm('কাজের নমুনা যোগ করুন',[{id:'c',l:'ক্যাটাগরি',o:cats.map(k=>[k,k]),v:cats[0]},{id:'t',l:'শিরোনাম'},{id:'s',l:'সাব-টাইটেল'},{id:'u',l:'ছবি/ভিডিও/YouTube লিংক (ঐচ্ছিক)',opt:1},{id:'f',l:'অথবা ফাইল আপলোড (ঐচ্ছিক)',file:'image/*,video/*',opt:1}],async v=>{const w=JSON.parse(JSON.stringify(W));w[v.c]=w[v.c]||[];w[v.c].unshift([v.t,v.s,v.u||'']);const fd=new FormData();fd.append('work',JSON.stringify(w));fd.append('cat',v.c);if(v.f&&v.f.files&&v.f.files[0])fd.append('media',v.f.files[0]);return saveW(w,fd,'কাজের নমুনা যোগ হয়েছে')},'কাজের নমুনা যোগ হয়েছে');
+}
+document.addEventListener('click',e=>{
+ const ed=e.target.closest('[data-ped]'),dl=e.target.closest('[data-pdel]'),cdl=e.target.closest('[data-pcdel]');
+ if(!ed&&!dl&&!cdl)return;
+ const defW={'কনটেন্ট':[['শীতের অফার রিল','স্কিনকেয়ার · Sales content']],'গ্রাফিক ডিজাইন':[['অফার পোস্ট সেট','স্কিনকেয়ার']],'অ্যাড সার্ভিস':[['মেসেজ ক্যাম্পেইন','Facebook · স্কিনকেয়ার']]};
+ const W=JSON.parse(JSON.stringify(S.work||defW));
+ if(ed){const [c,i]=ed.dataset.ped.split('|'),x=W[c][+i];fm('কাজের নমুনা এডিট করুন',[{id:'t',l:'শিরোনাম',v:x[0]},{id:'s',l:'সাব-টাইটেল',v:x[1]},{id:'u',l:'ছবি/ভিডিও/YouTube লিংক (ঐচ্ছিক)',v:x[2]||'',opt:1},{id:'f',l:'অথবা নতুন ছবি/ভিডিও আপলোড (ঐচ্ছিক)',file:'image/*,video/*',opt:1}],async v=>{W[c][+i]=[v.t,v.s,v.u||''];const fd=new FormData();fd.append('work',JSON.stringify(W));fd.append('cat',c);if(v.f&&v.f.files&&v.f.files[0]){fd.append('media',v.f.files[0]);fd.append('idx',i)}const r=await act('/work-samples',fd);if(r&&r.work){S.work=r.work;renderPort()}return r},'আপডেট হয়েছে')}
+ if(dl){const [c,i]=dl.dataset.pdel.split('|');if(confirm('এই কাজের নমুনাটি ডিলিট করতে চান?')){W[c].splice(+i,1);act('/work-samples',{work:W}).then(r=>{if(r&&r.work){S.work=r.work;renderPort();toast('ডিলিট হয়েছে')}})}}
+ if(cdl){const c=cdl.dataset.pcdel;if(confirm(`"${c}" ক্যাটাগরি এবং এর সব কাজ ডিলিট করতে চান?`)){delete W[c];act('/work-samples',{work:W}).then(r=>{if(r&&r.work){S.work=r.work;renderPort();toast('ক্যাটাগরি ডিলিট হয়েছে')}})}}
+});

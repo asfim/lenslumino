@@ -9,7 +9,7 @@
         <div class="dwrap hidden" id="t-leads"></div>
         @include('dashboard.settings')
         {{-- Filled by public/js/app: quotations, invoices, clients, design, content, finance/admin, guide --}}
-        @foreach (['quo', 'inv', 'cli', 'gd', 'cd', 'fd', 'ph'] as $tab)
+        @foreach (['quo', 'inv', 'cli', 'gd', 'cd', 'fd', 'ph', 'port'] as $tab)
           <div class="dwrap hidden" id="t-{{ $tab }}"></div>
         @endforeach
       </div>

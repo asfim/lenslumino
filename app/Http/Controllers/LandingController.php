@@ -25,7 +25,10 @@ class LandingController extends Controller
     public function site()
     {
         return view('site.index', [
-            'state' => ['company' => Setting::read('company')],
+            'state' => [
+                'company' => Setting::read('company'),
+                'work' => Setting::read('work_samples'),
+            ],
             'cms' => SiteContent::all(),
         ]);
     }

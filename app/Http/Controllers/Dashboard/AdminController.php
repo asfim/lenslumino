@@ -187,6 +187,36 @@ class AdminController extends DashboardController
         return $this->state(['settings']);
     }
 
+    public function workSamples(Request $request): JsonResponse
+    {
+        $work = $request->input('work');
+        if (is_string($work)) {
+            $work = json_decode($work, true);
+        }
+        $request->merge(['work' => $work]);
+        $data = $request->validate([
+            'work' => 'required|array',
+            'work.*' => 'array|max:30',
+            'work.*.*.0' => 'required|string|max:120',
+            'work.*.*.1' => 'required|string|max:120',
+            'work.*.*.2' => 'nullable|string|max:500',
+            'media' => 'nullable|file|mimes:jpg,jpeg,png,webp,mp4,webm,mov|max:25600',
+        ]);
+        $workData = $data['work'];
+        if ($request->hasFile('media')) {
+            $path = $request->file('media')->store('work-samples', 'public');
+            $cat = $request->input('cat');
+            $idx = (int) $request->input('idx', 0);
+            if ($cat && ! empty($workData[$cat][$idx])) {
+                $workData[$cat][$idx][2] = asset('storage/'.$path);
+            }
+        }
+        Setting::write('work_samples', $workData);
+        $this->log('পোর্টফোলিওর কাজের নমুনা আপডেট হয়েছে');
+
+        return response()->json(['ok' => true, 'work' => $workData]);
+    }
+
     /** Sales manages the landing page headline, so this route is open to the sales menu. */
     public function offer(Request $request): JsonResponse
     {

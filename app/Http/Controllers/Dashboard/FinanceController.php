@@ -70,6 +70,43 @@ class FinanceController extends DashboardController
         return $this->state(['fin']);
     }
 
+    public function updateExpense(Request $request, Expense $expense): JsonResponse
+    {
+        $data = $request->validate([
+            'amount' => 'required|integer|between:1,1000000000',
+            'category' => ['required', Rule::in(Expense::CATEGORIES)],
+            'project' => ['required', Rule::in(Setting::read('projects'))],
+            'wallet' => ['required', Rule::in(Setting::read('wallets'))],
+            'note' => 'nullable|string|max:255',
+            'receipt' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:6144',
+        ]);
+        $receipt = $expense->receipt;
+        if ($request->hasFile('receipt')) {
+            $receipt = $request->file('receipt')->store('receipts');
+        }
+        $expense->update([
+            'amount' => $data['amount'],
+            'category' => $data['category'],
+            'project' => $data['project'],
+            'wallet' => $data['wallet'],
+            'note' => ($data['note'] ?? '') ?: $data['category'],
+            'receipt' => $receipt,
+        ]);
+        $this->log('খরচ আপডেট: '.Bangla::money($data['amount']).' · '.$data['category'].' · '.$data['project']);
+
+        return $this->state(['fin']);
+    }
+
+    public function removeExpense(Expense $expense): JsonResponse
+    {
+        $amt = Bangla::money($expense->amount);
+        $cat = $expense->category;
+        $expense->delete();
+        $this->log('খরচ মুছে ফেলা হয়েছে: '.$amt.' · '.$cat);
+
+        return $this->state(['fin']);
+    }
+
     /** Puts what is left of this month's salaries into expenses, so it can never go in twice. */
     public function payroll(Request $request): JsonResponse
     {

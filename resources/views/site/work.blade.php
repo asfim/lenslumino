@@ -4,3 +4,4 @@
   <div class="tabs" role="tablist" id="worktabs"></div>
   <div id="workgrid" class="wgrid"></div>
 </div></section>
+<script>window.__WORK=@json($state['work'] ?? null);</script>
