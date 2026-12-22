@@ -217,6 +217,34 @@ class AdminController extends DashboardController
         return response()->json(['ok' => true, 'work' => $workData]);
     }
 
+    public function partners(Request $request): JsonResponse
+    {
+        $partners = $request->input('partners');
+        if (is_string($partners)) {
+            $partners = json_decode($partners, true);
+        }
+        $request->merge(['partners' => $partners]);
+        $data = $request->validate([
+            'partners' => 'required|array|max:40',
+            'partners.*.0' => 'required|string|max:120',
+            'partners.*.1' => 'nullable|string|max:120',
+            'partners.*.2' => 'nullable|string|max:500',
+            'logo' => 'nullable|image|mimes:jpg,jpeg,png,webp,svg|max:4096',
+        ]);
+        $list = array_map(fn ($r) => [$r[0], $r[1] ?? '', $r[2] ?? ''], array_values($data['partners']));
+        if ($request->hasFile('logo')) {
+            $path = $request->file('logo')->store('partners', 'public');
+            $idx = (int) $request->input('idx', 0);
+            if (isset($list[$idx])) {
+                $list[$idx][2] = asset('storage/'.$path);
+            }
+        }
+        Setting::write('partners', $list);
+        $this->log('মার্কেটিং পার্টনার তালিকা আপডেট হয়েছে');
+
+        return response()->json(['ok' => true, 'partners' => $list]);
+    }
+
     /** Sales manages the landing page headline, so this route is open to the sales menu. */
     public function offer(Request $request): JsonResponse
     {

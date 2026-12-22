@@ -9,7 +9,6 @@
           <li><b>{{ $step['title'] }}</b><span>{{ $step['text'] }}</span></li>
         @endforeach
       </ol>
-      <x-whatsapp-button>WhatsApp-এ যোগাযোগ করুন</x-whatsapp-button>
     </div>
   </div>
 </div></section>

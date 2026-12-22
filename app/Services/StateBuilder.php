@@ -117,6 +117,8 @@ class StateBuilder
             'company' => Setting::read('company'),
             'services' => Setting::read('services'),
             'cms' => $user->hasMenu('sales', 'admin') ? SiteContent::forDashboard() : null,
+            'work' => $user->hasMenu('sales', 'admin') ? Setting::read('work_samples') : null,
+            'partners' => $user->hasMenu('sales', 'admin') ? Setting::read('partners') : null,
             'sources' => $user->hasMenu('sales', 'acc')
                 ? Lead::whereNotIn('source', ['fb-ad', 'youtube', 'direct', 'manual'])->distinct()->pluck('source')
                 : [],

@@ -205,6 +205,7 @@ Route::middleware('staff')->prefix('/dashboard')->group(function () {
             Route::post('/company', 'company');
             Route::post('/services', 'services');
             Route::post('/work-samples', 'workSamples');
+            Route::post('/partners', 'partners');
         });
         Route::controller(RolePermissionController::class)->group(function () {
             Route::post('/roles', 'storeRole');

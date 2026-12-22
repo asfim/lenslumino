@@ -29,6 +29,7 @@ class LandingController extends Controller
                 'company' => Setting::read('company'),
                 'work' => Setting::read('work_samples'),
             ],
+            'partners' => Setting::read('partners') ?? array_map(fn ($p) => [$p[0], $p[1], ''], config('lenslumino.partners')),
             'cms' => SiteContent::all(),
         ]);
     }
