@@ -74,7 +74,8 @@ function delMem(i){const F=S.fin,m=F.mem[i];
  <div style="display:flex;gap:8px;margin-top:14px"><button class="btn ghost" style="flex:1" id="md-no">বাতিল</button><button class="btn" style="flex:1;background:#d6336c" id="md-yes">হ্যাঁ, ডিলিট করুন</button></div>`;
  $('#modal').classList.add('open');$('#md-no').onclick=closePay;
  $('#md-yes').onclick=e=>busy(e.target,async()=>{if(await act('/members/'+m.id+'/remove')){closePay();toast('মেম্বার ডিলিট হয়েছে')}})}
-const FD={adm:{p:'m',f:'',t:''},master:{p:'all',f:'',t:''},mkt:{p:'m',f:'',t:''}};
+/* Date filters, one per page. sov: sales overview, gov: design overview. */
+const FD={sov:{p:'d',f:'',t:''},gov:{p:'d',f:'',t:''},adm:{p:'m',f:'',t:''},master:{p:'all',f:'',t:''},mkt:{p:'m',f:'',t:''}};
 const FDP=[['d','Today'],['y','Yesterday'],['w','Last 7 Days'],['m','This Month'],['lm','Last Month'],['all','All Time']];
 function fdRange(o){const t0=dayStart(Date.now()),d=new Date(),M=mStart();
  if(o.p==='d')return [t0,t0+864e5];if(o.p==='y')return [t0-864e5,t0];if(o.p==='w')return [t0-6*864e5,t0+864e5];if(o.p==='m')return [M,Infinity];if(o.p==='lm')return [new Date(d.getFullYear(),d.getMonth()-1,1).getTime(),M];
@@ -302,13 +303,13 @@ $('#t-fd')?.addEventListener('click',e=>{const b=e.target.closest('button');if(!
  if(d.fmtr)fm('সাব অ্যাকাউন্টে ট্রান্সফার',[{id:'a',l:'টাকা',n:1},{id:'n',l:'কেন',v:'মাসের বাজেট'}],(v,er)=>act('/transactions',{type:'transfer',amount:v.a,note:v.n},er),'ট্রান্সফার হয়েছে','মাস্টার থেকে খরচের অ্যাকাউন্টে টাকা যায়। মাস্টারে এখন আছে '+tk(masterBal()));
  if(d.fmex)fm('খরচ যোগ করুন',[{id:'a',l:'টাকা',n:1},{id:'p',l:'কোন প্রজেক্টের খরচ',o:F.prj.map(x=>[x,x]),v:F.prj[0]},{id:'w',l:'কোন অ্যাকাউন্ট থেকে দেওয়া',o:F.wal.map(x=>[x,x]),v:'হাতে ক্যাশ'},{id:'c',l:'ক্যাটাগরি',o:['অফিস ভাড়া','ইন্টারনেট ও বিল','সফটওয়্যার','নাস্তা ও অন্যান্য','বেতন'].map(x=>[x,x]),v:'নাস্তা ও অন্যান্য'},{id:'n',l:'বিবরণ'},{id:'f',l:'রশিদের ছবি (ঐচ্ছিক)',file:'image/*',opt:1}],async(v,er)=>act('/expenses',formOf({amount:v.a,project:v.p,wallet:v.w,category:v.c,note:v.n,receipt:await photo(v.f)}),er),'খরচ যোগ হয়েছে');
  if(d.exed){const x=F.ex.find(e=>e.id===+d.exed);if(x)fm('খরচ এডিট করুন',[{id:'a',l:'টাকা',n:1,v:x.amt},{id:'p',l:'কোন প্রজেক্টের খরচ',o:F.prj.map(k=>[k,k]),v:x.prj},{id:'w',l:'কোন অ্যাকাউন্ট থেকে দেওয়া',o:F.wal.map(k=>[k,k]),v:x.wal},{id:'c',l:'ক্যাটাগরি',o:['অফিস ভাড়া','ইন্টারনেট ও বিল','সফটওয়্যার','নাস্তা ও অন্যান্য','বেতন'].map(k=>[k,k]),v:x.cat},{id:'n',l:'বিবরণ',v:x.note},{id:'f',l:'নতুন রশিদের ছবি (ঐচ্ছিক)',file:'image/*',opt:1}],async(v,er)=>act('/expenses/'+x.id,formOf({amount:v.a,project:v.p,wallet:v.w,category:v.c,note:v.n,receipt:await photo(v.f)}),er),'খরচ আপডেট হয়েছে')}
- if(d.exdel){if(confirm('এই খরচটি স্থায়ীভাবে ডিলিট করতে চান?'))act('/expenses/'+d.exdel+'/remove',{}).then(()=>toast('খরচ ডিলিট হয়েছে'))}
+ if(d.exdel){ask('এই খরচটি স্থায়ীভাবে ডিলিট করতে চান?',{danger:1}).then(y=>y&&act('/expenses/'+d.exdel+'/remove',{}).then(()=>toast('খরচ ডিলিট হয়েছে')))}
  if(d.fmacl)fm('প্রজেক্ট ও অ্যাকাউন্টের তালিকা',[{id:'p',l:'প্রজেক্ট (কমা দিয়ে আলাদা করুন)',v:F.prj.join(', ')},{id:'w',l:'টাকা আসা-যাওয়ার অ্যাকাউন্ট (কমা দিয়ে)',v:F.wal.join(', ')},{id:'m',l:'সাব অ্যাকাউন্টে কত টাকার নিচে নামলে সতর্ক করবে (০ = বন্ধ)',n:1,z:1,v:F.warn}],(v,er)=>{const sp=x=>x.split(/[,،]/).map(y=>y.trim()).filter(Boolean);return act('/account-lists',{projects:sp(v.p),wallets:sp(v.w),warn:v.m},er)},'তালিকা আপডেট হয়েছে','খরচ যোগ করার সময় এই তালিকা থেকে বাছা যাবে।');
  if(d.fmmk)openAd();
  if(d.aded)openAd(+d.aded);
  if(d.fmlr)fm('লোন পরিশোধ',[{id:'a',l:'টাকা (বাকি '+tk(loanDue())+')',n:1},{id:'n',l:'কাকে',v:'ফাউন্ডার'}],(v,er)=>act('/transactions',{type:'repay',amount:v.a,note:v.n},er),'লোন পরিশোধ মাস্টার থেকে বাদ গেছে');
  if(d.fmpay){const {tot,done}=F.pay;if(!tot){toast('মেম্বার প্রোফাইলে আগে বেতন বসান');return}if(done>=tot){toast('এই মাসের বেতন আগেই খরচে তোলা হয়েছে');return}fm('এই মাসের বেতন খরচে তুলুন',[{id:'a',l:'টাকা',n:1,v:tot-done}],(v,er)=>act('/payroll',{amount:v.a},er),'বেতন খরচে যোগ হয়েছে','মোট বেতন '+tk(tot)+', এই মাসে আগে তোলা '+tk(done)+'। বাকিটা একবারে খরচে উঠবে।')}
- if(d.wo&&confirm('এই বকেয়া রাইট-অফ করবেন? টাকাটা আর আসবে না বলে ধরা হবে।'))busy(b,async()=>{if(await act('/invoices/'+d.wo+'/write-off'))toast('রাইট-অফ হয়েছে, রিপোর্টে দেখাবে')});
+ if(d.wo)ask('এই বকেয়া রাইট-অফ করবেন? টাকাটা আর আসবে না বলে ধরা হবে।',{ok:'হ্যাঁ, রাইট-অফ করুন'}).then(y=>y&&busy(b,async()=>{if(await act('/invoices/'+d.wo+'/write-off'))toast('রাইট-অফ হয়েছে, রিপোর্টে দেখাবে')}));
  if(d.fmdr){const X=S.disc;fm('রেস্ট্রিকশনের নিয়ম',[{id:'per',l:'কয়টা রেস্ট্রিকশনে ১টা স্ট্রাইক',n:1,v:X.per},{id:'max',l:'কয়টা স্ট্রাইকে লাল সতর্কতা',n:1,v:X.max},...[0,1,2].map(i=>({id:'p'+i,l:bn(i+1)+' নম্বর স্ট্রাইকের শাস্তি',v:X.pun[i]}))],(v,er)=>act('/discipline',{per:v.per,max:v.max,pun:[v.p0,v.p1,v.p2]},er),'নিয়ম আপডেট হয়েছে')}
  if(d.fmdadd){const MM=F.mem.filter(m=>m.dep==='গ্রাফিক ডিজাইন'||m.dep==='কনটেন্ট');if(!MM.length){toast('ডিজাইন বা কনটেন্টে কোনো মেম্বার নেই');return}fm('রেস্ট্রিকশন দিন',[{id:'n',l:'মেম্বার',o:MM.map(m=>[m.id,m.n+' · '+m.dep])},{id:'w',l:'কারণ',p:'যেমন: ক্লায়েন্টের ডেলিভারি তারিখ মিস'}],async(v,er)=>{const n=MM.find(m=>m.id===+v.n).n,s=discOf(n).s,j=await act('/restrictions',{member:+v.n,why:v.w},er),a=discOf(n);return j&&{m:a.s>s?n+'-এর '+bn(a.s)+' নম্বর স্ট্রাইক হয়েছে: '+a.pun:'রেস্ট্রিকশন যোগ হয়েছে'}},j=>j.m)}
  if(d.ddel){const x=S.disc.list.find(y=>y.id===+d.ddel);fm('রেস্ট্রিকশন মুছুন: '+x.n,[{id:'w',l:'কেন মুছছেন',p:'যেমন: ভুল করে দেওয়া হয়েছিল'}],(v,er)=>act('/restrictions/'+x.id+'/lift',{why:v.w},er),'রেস্ট্রিকশন মুছে ফেলা হয়েছে','রেস্ট্রিকশন: '+esc(x.why)+'। কারণসহ রেকর্ডে থাকবে।')}
@@ -348,10 +349,28 @@ $('#t-fd')?.addEventListener('click',e=>{const b=e.target.closest('button');if(!
   $('#rr-none').onclick=()=>{$$('[data-rrp]').forEach(x=>x.checked=false);$$('[data-rbgall]').forEach(x=>x.checked=false)};
   $('#rr-q').oninput=ev=>{const q=ev.target.value.trim().toLowerCase();$('#mbox').querySelectorAll('.rx-mgrp').forEach(grp=>{let vis=0;grp.querySelectorAll('.rx-pitem').forEach(it=>{const hit=!q||it.dataset.search.includes(q)||grp.dataset.search.includes(q);it.hidden=!hit;if(hit)vis++});grp.hidden=!vis})};
   $('#rr-ok').onclick=ev=>busy(ev.target,async()=>{const payload={permissions:$$('[data-rrp]:checked').map(x=>x.dataset.rrp)};if(!r||!r.core)payload.name=$('#rr-n').value.trim().toLowerCase();if(await act(r?'/roles/'+r.id:'/roles',payload,$('#rr-err'))){$('#mbox').classList.remove('rx-modal');closePay();toast(r?'Role updated':'Role created')}});return}
- if(d.rbdel&&confirm('Delete this role?'))busy(b,async()=>{if(await act('/roles/'+d.rbdel+'/remove'))toast('Role deleted')});
+ if(d.rbdel)ask('Delete this role?',{danger:1}).then(y=>y&&busy(b,async()=>{if(await act('/roles/'+d.rbdel+'/remove'))toast('Role deleted')}));
  if(d.rbperm!=null){const pre=d.rbperm&&d.rbperm!=='custom'?d.rbperm+'.':'';fm('New Permission (Spatie)',[{id:'n',l:'Permission Name (lowercase, with dots)',p:'sales.discount',v:pre}],(v,er)=>act('/permissions',{name:v.n.toLowerCase()},er),'Permission created','e.g. sales.discount, design.approve, reports.print');return}
  if(d.rbpedit){const p=(S.rbac.permissions||[]).find(x=>x.id===+d.rbpedit);if(!p)return;fm('Edit Permission (Spatie)',[{id:'n',l:'New Name',v:p.name}],(v,er)=>act('/permissions/'+p.id,{name:v.n.toLowerCase()},er),'Permission updated');return}
- if(d.rbpdel&&confirm('Delete this permission?'))busy(b,async()=>{if(await act('/permissions/'+d.rbpdel+'/remove'))toast('Permission deleted')});
+ if(d.rbpdel)ask('Delete this permission?',{danger:1}).then(y=>y&&busy(b,async()=>{if(await act('/permissions/'+d.rbpdel+'/remove'))toast('Permission deleted')}));
  if(d.fmk)fm('KPI টার্গেট',[{id:'a',l:KL[d.fmk],n:1,v:F.kpi[d.fmk]}],(v,er)=>act('/kpi',{key:d.fmk,value:v.a},er),'টার্গেট আপডেট হয়েছে');
  if(d.fmsla)fm('কনটেন্টের ধাপের সময়',STG.map((n,i)=>({id:'d'+i,l:n+' (দিন)',n:1,v:S.content.sla[i]})),(v,er)=>act('/stage-days',{days:STG.map((_,i)=>v['d'+i])},er),'ধাপের সময় আপডেট হয়েছে');
+});
+
+/* ---------- admin: the private landing page ---------- */
+let lpW='100%';
+function renderLp(){
+ const el=$('#t-lp');if(!el)return;
+ el.innerHTML=`<div class="dh"><div><div class="small">Admin</div><h1>Landing Page</h1><div class="small">ফর্মসহ ল্যান্ডিং পেজ গোপন। শুধু এই লিংক যার কাছে আছে, সে-ই দেখতে পাবে।</div></div></div>
+ <div class="panel lpbox"><h3>ল্যান্ডিং পেজের লিংক</h3>
+  <div class="linkrow"><code id="lp-url">${esc(URLS.landing)}</code><button class="btn sm" data-lpcopy>কপি</button><a class="btn sm ghost" href="${esc(URLS.landing)}" target="_blank" rel="noopener">নতুন ট্যাবে খুলুন ↗</a></div>
+  <p class="small" style="margin:10px 0 0">অ্যাড বা পার্টনারের জন্য সোর্সসহ লিংক: Sales &amp; CRM → Landing &amp; Lead Settings। লিংক কারও কাছে চলে গেলে নতুন লিংক বানান, আগেরটা সঙ্গে সঙ্গে বন্ধ হবে (চলমান অ্যাডের লিংকও বদলাতে হবে)।</p>
+  <button class="btn sm ghost rbac-del" data-lpnew style="margin-top:10px">নতুন লিংক বানান</button></div>
+ <div class="panel lpprev"><div class="lph"><h3 style="margin:0">ডিজাইন</h3><div class="dseg"><button data-lpw="100%" class="${lpW==='100%'?'on':''}">Desktop</button><button data-lpw="390px" class="${lpW==='390px'?'on':''}">Mobile</button></div></div>
+  <div class="lpframe"><iframe id="lp-if" title="ল্যান্ডিং পেজ" src="${esc(URLS.landing)}" style="width:${lpW}"></iframe></div></div>`;
+}
+$('#t-lp')?.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.lpcopy!=null)copy(URLS.landing,'লিংক কপি হয়েছে');
+ if(d.lpw){lpW=d.lpw;$$('[data-lpw]').forEach(x=>x.classList.toggle('on',x===b));$('#lp-if').style.width=lpW}
+ if(d.lpnew!=null)ask('নতুন লিংক বানালে আগের লিংক আর খুলবে না। চলমান অ্যাড বা শেয়ার করা লিংকও বদলাতে হবে।',{title:'নতুন লিংক বানাবেন?',ok:'হ্যাঁ, বানান'}).then(y=>y&&busy(b,async()=>{const j=await act('/landing-link');if(j&&j.url){URLS.landing=j.url;renderLp();toast('নতুন লিংক তৈরি হয়েছে, আগেরটা বন্ধ')}}));
 });

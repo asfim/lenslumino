@@ -1,4 +1,4 @@
-<x-layouts.app page="landing" :state="$state" title="LensLumino | ফ্রি বিজনেস অডিট" :scripts="['js/landing.js']">
+<x-layouts.app page="landing" noindex :state="$state" title="LensLumino | ফ্রি বিজনেস অডিট" :scripts="['js/landing.js']">
 <main id="landing">
   @include('landing.header')
   @include('landing.hero')

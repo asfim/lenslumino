@@ -1,5 +1,5 @@
 /* ---------- dashboard: server data, menu and overview ---------- */
-let tab='ov',role='member',per='d',ivf='all',openG=new Set(),cur=null;
+let tab='ov',role='member',ivf='all',openG=new Set(),cur=null;
 /* People are referred to by their position in a list. Active members come first, so MEM and DGN (active only)
    share positions with the full lists, which also keep the names of members who have left. */
 let ME={},MEM=[],DGN=[],SVCI=[],DTGT=0,CTGT=0;
@@ -23,12 +23,12 @@ const idle=()=>!RUN.size&&!document.hidden&&!$('#modal').classList.contains('ope
 async function pull(){
  if(!idle())return;const n=stateNo,seen=new Set(S.leads.map(l=>l.id)),wait=S.sales.inv.filter(v=>v.st===2).length;
  try{const r=await fetch(URLS.dash+'/state',{headers:{Accept:'application/json'},credentials:'same-origin'});if(r.status===401){location.reload();return}if(!r.ok)return;const j=await r.json();
-  if(n!==stateNo||!idle())return;applyState(j.state);if(!['guide','g-up','c-up','set'].includes(tab)){const y=scrollY;renderDash();scrollTo(0,y)}
+  if(n!==stateNo||!idle())return;applyState(j.state);if(!['guide','g-up','c-up','set','land'].includes(tab)){const y=scrollY;renderDash();scrollTo(0,y)}
   const nl=S.leads.filter(l=>!seen.has(l.id)).length,nv=S.sales.inv.filter(v=>v.st===2).length-wait;
   if(nl)toast('নতুন লিড এসেছে: '+bn(nl)+'টা');else if(nv>0)toast('নতুন পেমেন্টের তথ্য এসেছে, যাচাই বাকি')}catch(e){}
 }
 const TAB_URL={
- adm:'/dashboard/admin/overview',perf:'/dashboard/admin/performance',mem:'/dashboard/admin/members','h-kpi':'/dashboard/admin/kpi','h-str':'/dashboard/admin/restrictions',intg:'/dashboard/admin/integrations',
+ adm:'/dashboard/admin/overview',perf:'/dashboard/admin/performance',mem:'/dashboard/admin/members','h-kpi':'/dashboard/admin/kpi','h-str':'/dashboard/admin/restrictions',intg:'/dashboard/admin/integrations',land:'/dashboard/admin/landing-page',
  master:'/dashboard/accounts/master',sub:'/dashboard/accounts/sub',due:'/dashboard/accounts/dues',
  ov:'/dashboard/sales/overview',leads:'/dashboard/sales/leads',quo:'/dashboard/sales/quotations',inv:'/dashboard/sales/invoices',cli:'/dashboard/sales/clients',mkt:'/dashboard/sales/marketing',set:'/dashboard/sales/settings',port:'/dashboard/sales/portfolio',
  'c-ov':'/dashboard/content/overview','c-trk':'/dashboard/content/tracking','c-up':'/dashboard/content/upload','c-plan':'/dashboard/content/roadmap','c-cal':'/dashboard/content/calendar','c-kpi':'/dashboard/content/kpi',
@@ -44,21 +44,22 @@ function renderDash(){
  const g0=NAV.find(g=>g.items.some(x=>x[0]===tab));if(g0)openG.add(g0.k);
  renderSide();ss.set('ll-ui',tab);
  const u=TAB_URL[tab];if(u&&location.pathname==='/dashboard')history.replaceState({tab},'',u);
- const gset=['g-ov','g-up','g-plan','g-kpi'],cset=['c-ov','c-trk','c-up','c-plan','c-cal','c-kpi'],fset=['rep','adm','perf','mem','intg','master','sub','mkt','due','h-kpi','h-str'],real=['ov','leads','set','quo','inv','cli','port'],v=gset.includes(tab)?'gd':cset.includes(tab)?'cd':fset.includes(tab)?'fd':real.includes(tab)?tab:'ph';
- ['ov','leads','set','quo','inv','cli','gd','cd','fd','ph','port'].forEach(t=>$('#t-'+t).classList.toggle('hidden',t!==v));
- if(v==='ov')renderOv();if(v==='leads')renderLeads();if(v==='set'){renderSet();if(typeof renderCms==='function')renderCms()}if(v==='quo')renderQuo();if(v==='inv')renderInv();if(v==='cli')renderCli();if(v==='ph')renderPh();if(v==='gd')renderDesign();if(v==='cd')renderContent();if(v==='fd')renderFin();
+ const gset=['g-ov','g-up','g-plan','g-kpi'],cset=['c-ov','c-trk','c-up','c-plan','c-cal','c-kpi'],fset=['rep','adm','perf','mem','intg','master','sub','mkt','due','h-kpi','h-str'],real=['ov','leads','set','quo','inv','cli','port','lp'],v=tab==='land'?'lp':gset.includes(tab)?'gd':cset.includes(tab)?'cd':fset.includes(tab)?'fd':real.includes(tab)?tab:'ph';
+ ['ov','leads','set','quo','inv','cli','gd','cd','fd','ph','port','lp'].forEach(t=>$('#t-'+t).classList.toggle('hidden',t!==v));
+ if(v==='ov')renderOv();if(v==='leads')renderLeads();if(v==='set'){renderSet();if(typeof renderCms==='function')renderCms()}if(v==='quo')renderQuo();if(v==='inv')renderInv();if(v==='cli')renderCli();if(v==='ph')renderPh();if(v==='gd')renderDesign();if(v==='cd')renderContent();if(v==='fd')renderFin();if(v==='lp')renderLp();
 }
 const NAV=[
- {k:'admin',n:'Admin',c:'#15179e',ic:'<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/>',items:[['adm','Business Overview'],['perf','Team Performance'],['mem','Members & Permissions'],['h-kpi','KPI & Targets'],['h-str','Restrictions & Strikes'],['intg','Integrations (API)']]},
+ {k:'admin',n:'Admin',c:'#15179e',ic:'<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/>',items:[['adm','Business Overview'],['perf','Team Performance'],['mem','Members & Permissions'],['h-kpi','KPI & Targets'],['h-str','Restrictions & Strikes'],['intg','Integrations (API)'],['land','Landing Page']]},
  {k:'acc',n:'Accounts',c:'#0f9f8f',ic:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/>',items:[['master','Master Account'],['sub','Sub Account'],['due','Dues & Installments']]},
  {k:'sales',n:'Sales & CRM',c:'#2955d7',ic:'<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/>',items:[['ov','Overview'],['leads','Lead List'],['quo','Quotations'],['inv','Invoices & Payments'],['cli','Clients & Portal'],['mkt','Marketing Spend'],['set','Landing & Lead Settings']]},
  {k:'content',n:'Content',c:'#e8590c',ic:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/>',items:[['c-ov','Overview & Leaderboard'],['c-trk','Video Tracking'],['c-up','Upload Work'],['c-plan','3-Day Roadmap'],['c-cal','Delivery Calendar'],['c-kpi','KPI & Time']]},
  {k:'design',n:'Graphic Design',c:'#7b5cff',ic:'<path d="M12 3a9 9 0 100 18c1 0 1.5-.8 1.5-1.5 0-1-1-1.3-1-2.3 0-.8.7-1.2 1.5-1.2H16a5 5 0 005-5c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="12" cy="7.5" r="1"/>',items:[['g-ov','Overview & Leaderboard'],['g-up','Upload Work'],['g-plan','3-Day Roadmap'],['g-kpi','Weekly KPI']]},
  {k:'rep',n:'Reports',c:'#0b7285',ic:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',items:[['rep','Sales, Dues & Member Report']]},
- {k:'guide',n:'System Guide',c:'#5f3dc4',ic:'<path d="M4 4h11a3 3 0 013 3v13H7a3 3 0 01-3-3z"/><path d="M18 20H7a3 3 0 01-3-3M8 8h6M8 12h6"/>',items:[['guide','Full System Guide']]}
+ {k:'hrm',n:'HRM',c:'#0ca678',href:'https://app.buzzblu.com/',ic:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-6 6.5-6s5.9 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14c2 .8 3.3 2.9 3.6 6"/>',items:[]},
+ {k:'guide',n:'System Guide',admin:1,c:'#5f3dc4',ic:'<path d="M4 4h11a3 3 0 013 3v13H7a3 3 0 01-3-3z"/><path d="M18 20H7a3 3 0 01-3-3M8 8h6M8 12h6"/>',items:[['guide','Full System Guide']]}
 ];
 const TAB_PERM={
- adm:'admin.overview',perf:'admin.performance',mem:'admin.members.view','h-kpi':'admin.kpi.view','h-str':'admin.discipline.view',intg:'admin.settings.view',
+ adm:'admin.overview',perf:'admin.performance',mem:'admin.members.view','h-kpi':'admin.kpi.view','h-str':'admin.discipline.view',intg:'admin.settings.view',land:'admin.landing',
  master:'acc.master.view',sub:'acc.sub.view',due:'acc.dues.view',
  ov:'menu.sales',leads:'sales.leads.view',quo:'sales.quotations.view',inv:'sales.invoices.view',cli:'sales.clients.view',mkt:'sales.marketing.view',set:'sales.cms.view',port:'sales.cms.view',
  'c-ov':'content.overview','c-trk':'content.tracking.view','c-up':'content.upload.create','c-plan':'content.roadmap.view','c-cal':'content.calendar.view','c-kpi':'content.kpi.view',
@@ -67,32 +68,35 @@ const TAB_PERM={
 };
 const hasPerm=p=>{if(role==='admin')return true;const list=ME.perms||[];return list.includes(p)};
 const navItems=g=>{
- if(role==='admin'||g.k==='guide')return g.items;
+ if(role==='admin')return g.items;
  if(g.k==='acc'&&!ME.menus.includes('acc'))return g.items.filter(x=>x[0]==='due'&&(ME.money||hasPerm('acc.dues')));
  const byMenu=ME.menus.includes(g.k)||(g.k==='rep'&&ME.menus.includes('sales'));
  return g.items.filter(x=>hasPerm(TAB_PERM[x[0]])||(byMenu&&!(ME.perms||[]).some(p=>p===TAB_PERM[x[0]]||p.startsWith(g.k+'.'))));
 };
 const seeG=g=>{
- if(role==='admin'||g.k==='guide')return true;
+ if(g.href)return true;
+ if(role==='admin')return true;
+ if(g.admin)return false;
  if(g.k==='admin')return hasPerm('menu.admin')||g.items.some(x=>hasPerm(TAB_PERM[x[0]]));
  if(g.k==='rep')return ME.menus.includes('sales')||hasPerm('reports.view');
  if(g.k==='acc')return ME.menus.includes('acc')||ME.money||hasPerm('acc.dues');
  return ME.menus.includes(g.k)||navItems(g).length>0;
 };
 function renderSide(){
- $('#dside').innerHTML=`<div class="dsh">${role==='admin'?'Viewing all departments as Admin':esc(ME.n)+' · Menus based on your permissions'}</div>`+NAV.filter(seeG).map(g=>`<div class="dg${openG.has(g.k)?' open':''}${g.soon?' soon':''}"><button class="gh" data-g="${g.k}" aria-expanded="${openG.has(g.k)}"${g.soon?' disabled':''}><span class="ic" style="--gc:${g.c}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${g.ic}</svg></span><span class="gn">${g.n}</span>${g.soon?'<span class="sn">Soon</span>':'<span class="car">›</span>'}</button>
+ $('#dside').innerHTML=`<div class="dsh">${role==='admin'?'Viewing all departments as Admin':esc(ME.n)+' · Menus based on your permissions'}</div>`+NAV.filter(seeG).map(g=>g.href?`<div class="dg"><a class="gh" href="${g.href}" target="_blank" rel="noopener"><span class="ic" style="--gc:${g.c}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${g.ic}</svg></span><span class="gn">${g.n}</span><span class="car" aria-hidden="true">↗</span><span class="sr">(নতুন ট্যাবে খুলবে)</span></a></div>`:`<div class="dg${openG.has(g.k)?' open':''}${g.soon?' soon':''}"><button class="gh" data-g="${g.k}" aria-expanded="${openG.has(g.k)}"${g.soon?' disabled':''}><span class="ic" style="--gc:${g.c}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${g.ic}</svg></span><span class="gn">${g.n}</span>${g.soon?'<span class="sn">Soon</span>':'<span class="car">›</span>'}</button>
   ${g.items.length?`<div class="dsub">${navItems(g).map(x=>`<button data-tab="${x[0]}" class="${x[0]===tab?'on':''}">${x[1]}</button>`).join('')}</div>`:''}</div>`).join('');
 }
 $('#dside')?.addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;const k=b.dataset.g;openG.has(k)?openG.delete(k):openG.add(k);renderSide()});
 function closeSide(){$('#dside').classList.remove('open');$('#dscrim').classList.remove('open')}
 if($('#dmenu'))$('#dmenu').onclick=()=>{$('#dside').classList.add('open');$('#dscrim').classList.add('open')};
 if($('#dscrim'))$('#dscrim').onclick=closeSide;
-$('#ovexp').onclick=()=>{FD.rep={...FD.rep,p:{d:'d',w:'tw',m:'m'}[per],f:'',t:''};repExport(role==='admin'?'all':'sales').then(r=>{if(!r){toast('Download failed, please try again');return}act('/exported',{what:'overview'});toast('Excel file downloaded')})};
+$('#ovexp').onclick=()=>{FD.rep={...FD.rep,p:FD.sov.p,f:FD.sov.f,t:FD.sov.t};repExport(role==='admin'?'all':'sales').then(r=>{if(!r){toast('Download failed, please try again');return}act('/exported',{what:'overview'});toast('Excel file downloaded')})};
 $('#mypass').onclick=()=>fm('Change Password',[{id:'a',l:'Current Password',pw:'current-password'},{id:'b',l:'New Password (min 8 characters)',pw:'new-password'},{id:'c',l:'Confirm New Password',pw:'new-password'}],(v,er)=>{if(v.b!==v.c){er.textContent='New passwords do not match';return null}return act('/password',{current:v.a,password:v.b},er)},'Password updated');
 if($('#myemail'))$('#myemail').onclick=()=>fm('Change Email',[{id:'e',l:'New Email',v:$('#myemail-lbl')?.textContent||''},{id:'a',l:'Current Password',pw:'current-password'}],async(v,er)=>{const r=await act('/email',{email:v.e,current:v.a},er);if(r&&$('#myemail-lbl'))$('#myemail-lbl').textContent=v.e;return r},'Email updated');
 if($('#mywork'))$('#mywork').onclick=()=>{const defW={'কনটেন্ট':[['শীতের অফার রিল','স্কিনকেয়ার · Sales content']],'গ্রাফিক ডিজাইন':[['অফার পোস্ট সেট','স্কিনকেয়ার']],'অ্যাড সার্ভিস':[['মেসেজ ক্যাম্পেইন','Facebook · স্কিনকেয়ার']]};const curW=S.work||defW;fm('কাজের নমুনা যোগ করুন',[{id:'c',l:'ক্যাটাগরি',o:Object.keys(curW).map(k=>[k,k]),v:Object.keys(curW)[0]},{id:'nc',l:'অথবা নতুন ক্যাটাগরি লিখুন (ঐচ্ছিক)',opt:1},{id:'t',l:'শিরোনাম'},{id:'s',l:'সাব-টাইটেল (যেমন: স্কিনকেয়ার · Sales content)'},{id:'u',l:'ছবি বা ভিডিওর লিংক (ঐচ্ছিক)',opt:1},{id:'f',l:'অথবা ছবি/ভিডিও আপলোড (ঐচ্ছিক)',file:'image/*,video/*',opt:1}],async(v,er)=>{const cat=(v.nc||'').trim()||v.c;const w=JSON.parse(JSON.stringify(curW));w[cat]=w[cat]||[];w[cat].unshift([v.t,v.s,v.u||'']);const fd=new FormData();fd.append('work',JSON.stringify(w));fd.append('cat',cat);if(v.f&&v.f.files&&v.f.files[0])fd.append('media',v.f.files[0]);const r=await act('/work-samples',fd,er);if(r&&r.work)S.work=r.work;return r},'কাজের নমুনা যোগ হয়েছে')};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rnok]');if(b)act('/renewals',{key:b.dataset.rnok}).then(j=>j&&toast('Renewal follow-up recorded'))});
-$('#perseg')?.addEventListener('click',e=>{const b=e.target.closest('[data-per]');if(!b)return;per=b.dataset.per;$$('#perseg button').forEach(x=>x.classList.toggle('on',x===b));renderOv()});
+$('#t-ov')?.addEventListener('click',e=>{const b=e.target.closest('[data-fdp]');if(!b)return;const [k,pp]=b.dataset.fdp.split('.');FD[k].p=pp;FD[k].f='';FD[k].t='';renderOv()});
+$('#t-ov')?.addEventListener('change',e=>{const t=e.target;if(!t.dataset.fdi)return;const [k,w]=t.dataset.fdi.split('.');FD[k][w]=t.value;FD[k].p='c';renderOv()});
 function renderPh(){
  if($('#gdf'))return;
  $('#t-ph').innerHTML=`<div class="dh"><div><div class="small">System Guide</div><h1>Full System Guide</h1><div class="small">Complete workflow, rules, and page connections for the team and developers.</div></div><button class="btn sm" id="gdprint">Print / PDF</button></div><iframe id="gdf" title="System Guide" style="width:100%;height:calc(100vh - 220px);min-height:520px;border:1px solid #e3e6ef;border-radius:14px;background:#fff"></iframe>`;
@@ -119,12 +123,12 @@ const leadOf=id=>S.leads.find(l=>l.id===id)||{name:'',biz:'',phone:''};
 const qOf=id=>S.sales.q.find(q=>q.id===id);
 /* Labels may hold markup, so callers escape what people typed. */
 const hbars=(rows,max)=>rows.map(([l,n])=>`<div class="hb"><span>${l}</span><div class="tr"><i style="width:${max?n/max*100:0}%"></i></div><span class="n">${bn(n)}</span></div>`).join('');
-function perStart(){const t=dayStart(Date.now());if(per==='d')return t;if(per==='w')return fdRange({p:'tw'})[0];const d=new Date();return new Date(d.getFullYear(),d.getMonth(),1).getTime()}
 function renderOv(){
- const L=ownLeads(),ps=perStart(),PN={d:'Today',w:'This Week',m:'This Month'}[per];
+ const L=ownLeads(),[ps,pe]=fdRange(FD.sov),inP=t=>t!=null&&t>=ps&&t<pe,PN=fdLabel(FD.sov);
+ $('#ovfd').innerHTML=fdBar('sov');
  const mq=myQ(),qids=new Set(mq.map(q=>q.id));
- const lp=L.filter(l=>l.ts>=ps),acc=mq.filter(q=>q.acc&&q.acc>=ps&&!q.cx),SQ=mq.filter(q=>soldIn(q,ps)),inv=S.sales.inv.filter(v=>qids.has(v.q));
- const onb=inv.filter(v=>v.k===1&&v.st===3&&v.paid>=ps),col=inv.filter(v=>v.st===3&&v.paid>=ps);
+ const lp=L.filter(l=>inP(l.ts)),acc=mq.filter(q=>inP(q.acc)&&!q.cx),SQ=mq.filter(q=>soldIn(q,ps,pe)),inv=S.sales.inv.filter(v=>qids.has(v.q));
+ const onb=inv.filter(v=>v.k===1&&v.st===3&&inP(v.paid)),col=inv.filter(v=>v.st===3&&inP(v.paid));
  const nw=L.filter(l=>l.st===0).length,hot=lp.filter(l=>score(l).lv==='Hot').length;
  const cin=col.reduce((a,v)=>a+v.amt,0),cNew=col.filter(v=>v.k===1).reduce((a,v)=>a+v.amt,0),cOld=cin-cNew,sold=SQ.reduce((a,q)=>a+qTot(q),0),wait=acc.filter(q=>saleTs(q)==null).length;
  $('#ov-title').textContent=`${PN}: ${lp.length} Leads · ${acc.length} Bookings · ${SQ.length} Sales · Cash In ${tk(cin)}`;
@@ -173,8 +177,8 @@ document.addEventListener('click',e=>{
  const defW={'কনটেন্ট':[['শীতের অফার রিল','স্কিনকেয়ার · Sales content']],'গ্রাফিক ডিজাইন':[['অফার পোস্ট সেট','স্কিনকেয়ার']],'অ্যাড সার্ভিস':[['মেসেজ ক্যাম্পেইন','Facebook · স্কিনকেয়ার']]};
  const W=JSON.parse(JSON.stringify(S.work||defW));
  if(ed){const [c,i]=ed.dataset.ped.split('|'),x=W[c][+i];fm('কাজের নমুনা এডিট করুন',[{id:'t',l:'শিরোনাম',v:x[0]},{id:'s',l:'সাব-টাইটেল',v:x[1]},{id:'u',l:'ছবি/ভিডিও/YouTube লিংক (ঐচ্ছিক)',v:x[2]||'',opt:1},{id:'f',l:'অথবা নতুন ছবি/ভিডিও আপলোড (ঐচ্ছিক)',file:'image/*,video/*',opt:1}],async v=>{W[c][+i]=[v.t,v.s,v.u||''];const fd=new FormData();fd.append('work',JSON.stringify(W));fd.append('cat',c);if(v.f&&v.f.files&&v.f.files[0]){fd.append('media',v.f.files[0]);fd.append('idx',i)}const r=await act('/work-samples',fd);if(r&&r.work){S.work=r.work;renderPort()}return r},'আপডেট হয়েছে')}
- if(dl){const [c,i]=dl.dataset.pdel.split('|');if(confirm('এই কাজের নমুনাটি ডিলিট করতে চান?')){W[c].splice(+i,1);act('/work-samples',{work:W}).then(r=>{if(r&&r.work){S.work=r.work;renderPort();toast('ডিলিট হয়েছে')}})}}
- if(cdl){const c=cdl.dataset.pcdel;if(confirm(`"${c}" ক্যাটাগরি এবং এর সব কাজ ডিলিট করতে চান?`)){delete W[c];act('/work-samples',{work:W}).then(r=>{if(r&&r.work){S.work=r.work;renderPort();toast('ক্যাটাগরি ডিলিট হয়েছে')}})}}
+ if(dl){const [c,i]=dl.dataset.pdel.split('|');ask('এই কাজের নমুনাটি ডিলিট করতে চান?',{danger:1}).then(y=>{if(!y)return;W[c].splice(+i,1);act('/work-samples',{work:W}).then(r=>{if(r&&r.work){S.work=r.work;renderPort();toast('ডিলিট হয়েছে')}})})}
+ if(cdl){const c=cdl.dataset.pcdel;ask(`"${c}" ক্যাটাগরি এবং এর সব কাজ ডিলিট করতে চান?`,{danger:1}).then(y=>{if(!y)return;delete W[c];act('/work-samples',{work:W}).then(r=>{if(r&&r.work){S.work=r.work;renderPort();toast('ক্যাটাগরি ডিলিট হয়েছে')}})})}
 });
 
 function renderPartners(){
@@ -190,5 +194,5 @@ document.addEventListener('click',e=>{
  if(!ed&&!dl)return;
  const P=JSON.parse(JSON.stringify(S.partners||[]));
  if(ed){const i=+ed.dataset.pted,x=P[i];fm('পার্টনার এডিট করুন',[{id:'n',l:'নাম',v:x[0]},{id:'c',l:'ক্যাটাগরি',v:x[1]||'',opt:1},{id:'u',l:'লোগো লিংক (ঐচ্ছিক)',v:x[2]||'',opt:1},{id:'f',l:'অথবা নতুন লোগো আপলোড (ঐচ্ছিক)',file:'image/*',opt:1}],async v=>{P[i]=[v.n,v.c||'',v.u||''];const fd=new FormData();fd.append('partners',JSON.stringify(P));fd.append('idx',String(i));if(v.f&&v.f.files&&v.f.files[0])fd.append('logo',v.f.files[0]);const r=await act('/partners',fd);if(r&&r.partners){S.partners=r.partners;renderPartners()}return r},'আপডেট হয়েছে')}
- if(dl){const i=+dl.dataset.ptdel;if(confirm('এই পার্টনারকে ডিলিট করতে চান?')){P.splice(i,1);act('/partners',{partners:P}).then(r=>{if(r&&r.partners){S.partners=r.partners;renderPartners();toast('ডিলিট হয়েছে')}})}}
+ if(dl){const i=+dl.dataset.ptdel;ask('এই পার্টনারকে ডিলিট করতে চান?',{danger:1}).then(y=>{if(!y)return;P.splice(i,1);act('/partners',{partners:P}).then(r=>{if(r&&r.partners){S.partners=r.partners;renderPartners();toast('ডিলিট হয়েছে')}})})}
 });

@@ -14,8 +14,11 @@ class LandingController extends Controller
 {
     private const SOURCE_LABELS = ['fb-ad' => 'মেটা অ্যাডস', 'youtube' => 'YouTube / পার্টনার লিংক', 'direct' => 'ল্যান্ডিং পেজ (সরাসরি)'];
 
-    public function show()
+    /** The landing page opens only through the link the admin shares. */
+    public function show(string $token)
     {
+        abort_unless(hash_equals(SiteContent::landingToken(), $token), 404);
+
         return view('landing.index', [
             'state' => ['offer' => Setting::read('offer'), 'company' => Setting::read('company')],
             'partners' => $this->partners(),

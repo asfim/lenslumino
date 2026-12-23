@@ -66,6 +66,16 @@ async function post(url,data){
 function formOf(o){const f=new FormData();Object.entries(o).forEach(([k,v])=>{if(v instanceof Blob)f.append(k,v,v.name||k+'.jpg');else if(v!=null&&v!=='')f.append(k,v)});return f}
 
 /* ---------- helpers ---------- */
+/* Sweet-alert style confirm box. ask('text',{title,ok,danger}) resolves true on OK, false on cancel/Esc/backdrop. */
+function ask(text,o={}){return new Promise(res=>{
+ const prev=document.activeElement,w=document.createElement('div');w.className='swa';
+ const kind=o.danger?'danger':'warn';
+ w.innerHTML=`<div class="swa-box ${kind}" role="alertdialog" aria-modal="true" aria-labelledby="swa-t" aria-describedby="swa-x"><div class="swa-ic" aria-hidden="true">${o.danger?'<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>':'!'}</div><h2 id="swa-t">${esc(o.title||'আপনি কি নিশ্চিত?')}</h2><p id="swa-x">${esc(text)}</p><div class="swa-b"><button type="button" class="swa-no">${esc(o.no||'বাতিল')}</button><button type="button" class="swa-ok">${esc(o.ok||(o.danger?'হ্যাঁ, মুছুন':'হ্যাঁ, করুন'))}</button></div></div>`;
+ const done=v=>{document.removeEventListener('keydown',key,true);w.classList.add('out');setTimeout(()=>w.remove(),160);prev?.focus?.();res(v)};
+ const key=e=>{if(e.key==='Escape'){e.preventDefault();done(false)}else if(e.key==='Tab'){e.preventDefault();const b=[...w.querySelectorAll('button')],i=b.indexOf(document.activeElement);b[(i+(e.shiftKey?-1:1)+b.length)%b.length].focus()}};
+ w.onclick=e=>{if(e.target===w)done(false)};w.querySelector('.swa-no').onclick=()=>done(false);w.querySelector('.swa-ok').onclick=()=>done(true);
+ document.addEventListener('keydown',key,true);document.body.append(w);(o.danger?w.querySelector('.swa-no'):w.querySelector('.swa-ok')).focus();
+})}
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)}
 const dayStart=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x.getTime()};
 const MON=['জানু','ফেব্রু','মার্চ','এপ্রি','মে','জুন','জুলা','আগ','সেপ্টে','অক্টো','নভে','ডিসে'];

@@ -1,6 +1,7 @@
 <div class="dwrap" id="t-ov">
   <div class="dh"><div><div class="small">Sales &amp; Customer Relationship</div><h1 id="ov-title">Sales Overview</h1></div>
-    <div class="ovact" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn sm ghost" id="ovexp">Export (Excel)</button><div class="dseg" id="perseg"><button data-per="d" class="on">Today</button><button data-per="w">This Week</button><button data-per="m">This Month</button></div></div></div>
+    <div class="ovact" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn sm ghost" id="ovexp">Export (Excel)</button></div></div>
+  <div id="ovfd"></div>
   <div class="kpis kpis2" id="kpis"></div>
   <div class="panels">
     <div class="panel">

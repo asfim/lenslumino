@@ -19,11 +19,13 @@ use Illuminate\Support\Facades\Route;
 
 /* ---------- public pages ---------- */
 
-Route::get('/', [LandingController::class, 'show'])->name('landing');
+// The main website is the home page. The landing page with the lead form is private: only its link opens it.
+Route::get('/', [LandingController::class, 'site'])->name('site');
+Route::redirect('/site', '/', 301);
+Route::get('/p/{token}', [LandingController::class, 'show'])->where('token', '[A-Za-z0-9]{20,64}')->name('landing');
 // Laravel counts all unnamed limits of a visitor together, so each one here has its own name.
 // Mobile visitors often share an address, which is why the form allows more than one person needs.
 Route::post('/leads', [LandingController::class, 'submit'])->middleware('throttle:30,1,lead-form')->name('leads.submit');
-Route::get('/site', [LandingController::class, 'site'])->name('site');
 
 // The one sign-in page. Each form posts to its own side: /portal/login or /dashboard/login.
 Route::get('/login', [LoginController::class, 'show'])->name('login');
@@ -86,6 +88,7 @@ Route::middleware('staff')->prefix('/dashboard')->group(function () {
         'admin/kpi' => 'h-kpi',
         'admin/restrictions' => 'h-str',
         'admin/integrations' => 'intg',
+        'admin/landing-page' => 'land',
         'accounts/master' => 'master',
         'accounts/sub' => 'sub',
         'accounts/dues' => 'due',
@@ -118,8 +121,8 @@ Route::middleware('staff')->prefix('/dashboard')->group(function () {
     Route::post('/email', [HomeController::class, 'email']);
     Route::post('/exported', [HomeController::class, 'exported']);
 
-    // Shown in an iframe on the dashboard's guide tab.
-    Route::get('/guide', fn () => response()->file(
+    // Shown in an iframe on the dashboard's guide tab, which only the admin has.
+    Route::middleware('menu:admin')->get('/guide', fn () => response()->file(
         resource_path('guide/system-guide.html'),
         ['Content-Type' => 'text/html; charset=UTF-8'],
     ))->name('guide');
@@ -193,6 +196,7 @@ Route::middleware('staff')->prefix('/dashboard')->group(function () {
     });
 
     Route::middleware('menu:admin')->group(function () {
+        Route::post('/landing-link', [AdminController::class, 'newLandingLink']);
         Route::post('/invoices/{invoice}/write-off', [SalesController::class, 'writeOff']);
         Route::controller(AdminController::class)->group(function () {
             Route::post('/members', 'storeMember');

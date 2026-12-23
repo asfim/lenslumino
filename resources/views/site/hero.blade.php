@@ -13,7 +13,7 @@
     <h1>{{ $sh['hero_title'] }}</h1>
     <p class="lead" style="margin-bottom:6px">{{ $sh['hero_sub1'] }}</p>
     <p class="lead" style="margin-bottom:22px">{{ $sh['hero_sub2'] }}</p>
-    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-sgo="s-work">{{ $sh['hero_btn1'] }}</button><button class="btn ghost2" id="tolanding">{{ $sh['hero_btn2'] }}</button></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-sgo="s-work">{{ $sh['hero_btn1'] }}</button><button class="btn ghost2" data-wa>{{ $sh['hero_btn2'] }}</button></div>
   </div>
   <div class="reel reel-live" aria-hidden="true">
     <div class="reel-col up">

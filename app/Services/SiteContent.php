@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Setting;
+use Illuminate\Support\Str;
 
 /** Dynamic CMS content for the landing page (/) and main website (/site). */
 class SiteContent
@@ -69,15 +70,15 @@ class SiteContent
                 'hero_sub1' => 'আপনার বিজনেস বুঝে, গল্প দিয়ে কাস্টমারের মনে জায়গা করি আর সাইকোলজি দিয়ে সেল আনি।',
                 'hero_sub2' => 'কনটেন্ট, ডিজাইন, সোশ্যাল মিডিয়া আর মেটা অ্যাডস, সব এক টিমে।',
                 'hero_btn1' => 'আমাদের কাজ দেখুন',
-                'hero_btn2' => 'ফ্রি অডিটের জন্য তথ্য দিন',
+                'hero_btn2' => 'WhatsApp-এ যোগাযোগ করুন',
                 'hero_cards' => ['রিলস', 'প্রোডাক্ট ফটো', 'ডিজাইন', 'অ্যাড'],
                 'services_title' => 'আমাদের সার্ভিস',
                 'work_title' => 'আমাদের কাজের নমুনা',
                 'work_note' => 'মাউস রাখলেই (মোবাইলে ট্যাপ করলে) ভিডিও চলবে',
                 'partners_title' => 'Marketing Partner of',
                 'contact_title' => 'ফ্রি বিজনেস অডিট নিন',
-                'contact_text' => '২-৩ মিনিটের ফর্মে আপনার বিজনেসের বেসিক তথ্য দিন। আমাদের টিম দ্রুত কল করে ফ্রি অডিট আর সঠিক গাইডলাইন দেবে।',
-                'contact_btn' => 'ফ্রি অডিটের জন্য ফর্ম পূরণ করুন',
+                'contact_text' => 'আপনার বিজনেসের কথা WhatsApp-এ জানান। আমাদের টিম দ্রুত যোগাযোগ করে ফ্রি অডিট আর সঠিক গাইডলাইন দেবে।',
+                'contact_btn' => 'WhatsApp-এ ফ্রি অডিট চান',
                 'contact_card_title' => 'সরাসরি কথা বলতে চান?',
                 'contact_card_text' => 'ফর্ম ছাড়াই সরাসরি আমাদের টিমের সাথে WhatsApp-এ কথা বলুন।',
                 'contact_wa_btn' => 'WhatsApp-এ কথা বলুন',
@@ -110,6 +111,30 @@ class SiteContent
             'site' => array_replace($defaults['site'], is_array($saved['site'] ?? null) ? $saved['site'] : []),
             'services' => is_array($saved['services'] ?? null) && $saved['services'] !== [] ? array_values($saved['services']) : $defaults['services'],
         ];
+    }
+
+    /** The secret part of the landing page's address. Made on first use; a new one shuts the old link. */
+    public static function landingToken(): string
+    {
+        $token = Setting::read('landing_token');
+        if (! is_string($token) || strlen($token) < 20) {
+            $token = self::newLandingToken();
+        }
+
+        return $token;
+    }
+
+    public static function newLandingToken(): string
+    {
+        $token = Str::random(32);
+        Setting::write('landing_token', $token);
+
+        return $token;
+    }
+
+    public static function landingUrl(): string
+    {
+        return route('landing', ['token' => self::landingToken()]);
     }
 
     public static function heroImage(string $target = 'landing'): ?string

@@ -34,5 +34,3 @@ $('#workgrid').addEventListener('click',e=>{
 $('#worktabs').addEventListener('click',e=>{const b=e.target.closest('[data-wt]');if(b){wtab=b.dataset.wt;renderWork()}});
 renderWork();
 document.addEventListener('click',e=>{const g=e.target.closest('[data-sgo]');if(g){e.preventDefault();$('#'+g.dataset.sgo).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}});
-$('#tologin').onclick=()=>go('login');
-$('#tolanding').onclick=$('#tolanding2').onclick=()=>go('landing');

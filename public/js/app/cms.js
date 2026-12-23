@@ -154,8 +154,8 @@ $('#cms-panel')?.addEventListener('click',async e=>{
   list.insertAdjacentHTML('beforeend',`<div class="cms-row" data-cmsrow><div class="cms-rcols">${cmsRowFields(fields)}</div><button type="button" class="ib mdel" data-cmsdel title="Delete">✕<span>Delete</span></button></div>`);
   return;
  }
- if(d.casepicdel!=null&&confirm('এই ছবিটা সরাবেন?')){b.closest('[data-pic]').querySelector('[data-k]').value='';busy(b,async()=>{if(await saveCases())toast('ছবি সরানো হয়েছে')});return}
- if(d.cmsimgdel&&confirm('Remove this hero image?'))busy(b,async()=>{if(await act('/cms/hero-image/remove',{target:d.cmsimgdel})){renderCms();toast('Hero image removed')}});
+ if(d.casepicdel!=null){ask('এই ছবিটা সরাবেন?',{danger:1,ok:'হ্যাঁ, সরান'}).then(y=>{if(!y)return;b.closest('[data-pic]').querySelector('[data-k]').value='';busy(b,async()=>{if(await saveCases())toast('ছবি সরানো হয়েছে')})});return}
+ if(d.cmsimgdel)ask('Remove this hero image?',{danger:1,ok:'হ্যাঁ, সরান'}).then(y=>y&&busy(b,async()=>{if(await act('/cms/hero-image/remove',{target:d.cmsimgdel})){renderCms();toast('Hero image removed')}}));
  if(d.cmssave){
   const sec=d.cmssave,v=id=>($('#'+id)?.value||'').trim();
   const payloads={

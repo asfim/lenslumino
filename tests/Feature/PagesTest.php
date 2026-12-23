@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Services\SiteContent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -20,8 +21,7 @@ class PagesTest extends TestCase
     public static function pages(): array
     {
         return [
-            'landing' => ['/', 'id="fcard"'],
-            'site' => ['/site', 'id="workgrid"'],
+            'home page is the main site' => ['/', 'id="workgrid"'],
             'login' => ['/login', 'id="ploginform"'],
             'client login' => ['/login?as=client', 'id="ploginform"'],
             'employee login' => ['/login?as=employee', 'id="loginform"'],
@@ -56,10 +56,48 @@ class PagesTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_guide_is_for_staff_only(): void
+    public function test_guide_is_for_the_admin_only(): void
     {
         $this->get('/dashboard/guide')->assertRedirect();
-        $this->actingAs(User::factory()->create(['menus' => ['sales'], 'active' => true]))
+        $this->actingAs(User::factory()->create(['menus' => ['sales'], 'active' => true]))->get('/dashboard/guide')->assertForbidden();
+        $this->actingAs($this->admin())
             ->get('/dashboard/guide')->assertOk()->assertHeader('Content-Type', 'text/html; charset=UTF-8');
+    }
+
+    public function test_site_header_offers_the_dashboard_to_a_signed_in_member(): void
+    {
+        $this->get('/')->assertSee(route('login'), false)->assertDontSee('ড্যাশবোর্ড');
+        $this->actingAs(User::factory()->create(['menus' => ['sales'], 'active' => true]))
+            ->get('/')->assertSee('ড্যাশবোর্ড')->assertSee('href="'.route('dashboard').'"', false);
+    }
+
+    public function test_landing_page_opens_only_through_its_private_link(): void
+    {
+        $this->get(SiteContent::landingUrl())->assertOk()->assertSee('id="fcard"', false)->assertSee('noindex', false);
+        $this->get('/p/'.str_repeat('a', 32))->assertNotFound();
+        $this->get('/site')->assertRedirect('/');
+        $this->get('/')->assertDontSee(SiteContent::landingToken(), false)->assertDontSee('id="fcard"', false);
+        $this->get('/login')->assertDontSee(SiteContent::landingToken(), false);
+    }
+
+    public function test_a_new_landing_link_shuts_the_old_one(): void
+    {
+        $old = SiteContent::landingUrl();
+        $this->actingAs(User::factory()->create(['menus' => ['sales'], 'active' => true]))->postJson('/dashboard/landing-link')->assertForbidden();
+        $this->get($old)->assertOk();
+
+        $new = $this->actingAs($this->admin())->postJson('/dashboard/landing-link')->assertOk()->json('url');
+        $this->assertNotSame($old, $new);
+        $this->get($old)->assertNotFound();
+        $this->get($new)->assertOk();
+        $this->get('/dashboard/admin/landing-page')->assertOk()->assertSee(basename($new), false);
+    }
+
+    private function admin(): User
+    {
+        $user = User::factory()->admin()->create(['active' => true]);
+        $user->syncAccessFromLegacyColumns();
+
+        return $user->fresh(['roles', 'permissions']);
     }
 }

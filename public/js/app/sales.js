@@ -186,7 +186,7 @@ async function openWelcome(id,fresh,reset){const j=await act('/clients/'+id+(res
 
 const CXR=['ক্লায়েন্ট কাজ বন্ধ করতে চান','পেমেন্ট দিচ্ছেন না','সার্ভিসে সন্তুষ্ট নন','বিজনেস বন্ধ','অন্যান্য'];
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cpl],[data-clk],[data-ccx]');if(!b)return;const d=b.dataset,q=qOf(+(d.cpl||d.clk||d.ccx)),l=leadOf(q.lid);
- if(d.cpl&&confirm(l.biz+'-এর কাজ অ্যাডভান্স ছাড়াই এখন শুরু হবে, ইনভয়েসের সময় ৩০ দিন। চালু করবেন?'))busy(b,async()=>{const j=await act('/quotations/'+q.id+'/pay-later');if(j)toast('কাজ শুরু হলো (ইনভয়েসে ৩০ দিন সময়)'+(j.made?' · '+j.made:''))});
+ if(d.cpl)ask(l.biz+'-এর কাজ অ্যাডভান্স ছাড়াই এখন শুরু হবে, ইনভয়েসের সময় ৩০ দিন। চালু করবেন?',{ok:'হ্যাঁ, চালু করুন'}).then(y=>y&&busy(b,async()=>{const j=await act('/quotations/'+q.id+'/pay-later');if(j)toast('কাজ শুরু হলো (ইনভয়েসে ৩০ দিন সময়)'+(j.made?' · '+j.made:''))}));
  if(d.clk)busy(b,async()=>{if(await act('/quotations/'+q.id+'/lock'))toast(qOf(q.id).lock?'কাজ লক হলো। পেমেন্ট এলে নিজে থেকে খুলে যাবে':'লক খোলা হলো')});
  if(d.ccx){const pd=S.sales.inv.filter(v=>v.q===q.id&&v.st===3).reduce((a,v)=>a+v.amt,0);
   fm('ক্যানসেল / রিফান্ড: '+esc(l.biz),[{id:'w',l:'কারণ',o:CXR.map(x=>[x,x]),v:CXR[0]},{id:'r',l:'কত টাকা ফেরত দেবেন (পরিশোধ হয়েছে '+tk(pd)+')',n:1,z:1,v:0}],(v,er)=>act('/quotations/'+q.id+'/cancel',{why:v.w,refund:v.r},er),'ক্লায়েন্ট বাতিল হলো','বাকি ইনভয়েস বাতিল হবে, আর ক্লায়েন্টের পোর্টাল বন্ধ হয়ে যাবে। না পাওয়া টাকা রাইট-অফ হিসেবে রিপোর্টে দেখাবে।')}
@@ -326,7 +326,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)closeLead()});
 function renderSet(){
  $('#offers').innerHTML=OFFERS.map(o=>`<label class="opt${o.k===S.offer?' on':''}"><input type="radio" name="offer" value="${o.k}"${o.k===S.offer?' checked':''}><div><b>${o.n}</b><div class="small">${o.t}</div></div></label>`).join('')+`<a class="btn sm ghost" href="${URLS.landing}" target="_blank" rel="noopener" style="margin-top:6px">ল্যান্ডিং পেজে দেখুন</a>`;
  $$('input[name=offer]').forEach(r=>r.onchange=()=>act('/offer',{offer:r.value}).then(j=>j?toast('হেডলাইন বদলানো হয়েছে'):renderSet()));
- const base=URLS.landing.replace(/\/$/,'')+'/';
+ const base=URLS.landing.replace(/\/$/,'');
  $('#links').innerHTML=Object.keys(SRC).filter(k=>k!=='direct'&&k!=='manual').map(k=>`<div class="small">${esc(SRC[k])}</div><div class="linkrow"><code>${base}?src=${k}</code><button class="btn sm ghost" data-copy="${base}?src=${k}">কপি</button></div>`).join('')+`<div class="small">নতুন সোর্স (যেমন আরেকজন ইউটিউবার) হলে শুধু src বদলালেই হবে: ?src=youtuber2। প্রথম লিড এলে সোর্সটা এই তালিকায় চলে আসবে।</div>`;
  $$('[data-copy]').forEach(b=>b.onclick=()=>copy(b.dataset.copy,'লিংক কপি হয়েছে'));
  if(role!=='admin')return;

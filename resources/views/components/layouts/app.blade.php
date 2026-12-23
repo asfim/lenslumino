@@ -2,7 +2,7 @@
 @php
     $asset = fn (string $file) => asset($file).'?v='.filemtime(public_path($file));
     $urls = [
-        'landing' => route('landing'), 'site' => route('site'), 'login' => route('login'), 'portal' => route('portal'), 'dash' => route('dashboard'),
+        'landing' => auth('web')->check() ? \App\Services\SiteContent::landingUrl() : null, 'site' => route('site'), 'login' => route('login'), 'portal' => route('portal'), 'dash' => route('dashboard'),
         'guide' => route('guide'), 'lead' => route('leads.submit'), 'logo' => asset('img/logo.png'),
     ];
 @endphp

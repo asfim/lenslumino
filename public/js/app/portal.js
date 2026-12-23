@@ -119,7 +119,7 @@ function openCamp(id){const a=P.ads.find(x=>x.id===id)||{n:'',p:'Facebook',a:'',
   <div class="q"><label for="ca-o">অবস্থা</label><select class="inp" id="ca-o"><option value="1">চলছে</option><option value="0"${a.on?'':' selected'}>শেষ</option></select></div>
   ${id?'<button type="button" class="lnk" id="ca-x">এই ক্যাম্পেইন মুছুন</button>':''}`,'সেভ করুন',
  ()=>pact('/ads',{id:id||null,campaign:$('#ca-n').value.trim(),platform:$('#ca-p').value,spend:+n($('#ca-a').value),messages:+n($('#ca-m').value),running:$('#ca-o').value==='1'}),'অ্যাড রিপোর্ট আপডেট হয়েছে');
- if(id)$('#ca-x').onclick=e=>{if(confirm('এই ক্যাম্পেইন মুছবেন?'))busy(e.target,async()=>{await pact('/ads/'+id+'/remove');closeModal();toast('ক্যাম্পেইন মোছা হয়েছে')})}}
+ if(id)$('#ca-x').onclick=e=>{const t=e.currentTarget;ask('এই ক্যাম্পেইন মুছবেন?',{danger:1}).then(y=>y&&busy(t,async()=>{await pact('/ads/'+id+'/remove');closeModal();toast('ক্যাম্পেইন মোছা হয়েছে')}))}}
 /* ---------- invoices ---------- */
 function drawPortalInv(){const v=P.inv.find(x=>x.id===PIX);
  qModal(`<div class="noprint" style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px"><div><div class="small">ক্লায়েন্ট পোর্টাল · পেমেন্ট</div><h2 style="font-size:20px;margin:2px 0">${v.m}</h2></div>${MX}</div>
@@ -150,7 +150,7 @@ $('#pmain')?.addEventListener('click',e=>{const t=e.target.closest('button');if(
  if(d.tedit)openTE();
  if(d.pinv){PIX=+d.pinv;drawPortalInv()}
  if(d.upadd)openUp();
- if(d.updel&&confirm('এই তারিখটা মুছবেন?'))busy(t,()=>pact('/deliveries/'+d.updel+'/remove'));
+ if(d.updel)ask('এই তারিখটা মুছবেন?',{danger:1}).then(y=>y&&busy(t,()=>pact('/deliveries/'+d.updel+'/remove')));
  if(d.adedit)openCamp(+d.adedit);
  if(d.repur)busy(t,async()=>{await pact('/package');toast('অনুরোধ সেলস টিমের কাছে গেছে। নতুন কোটেশন আপনার WhatsApp-এ আসবে')});
 });

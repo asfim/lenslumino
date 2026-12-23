@@ -6,6 +6,7 @@ use App\Models\Restriction;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\Production;
+use App\Services\SiteContent;
 use App\Support\Bangla;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -243,6 +244,15 @@ class AdminController extends DashboardController
         $this->log('মার্কেটিং পার্টনার তালিকা আপডেট হয়েছে');
 
         return response()->json(['ok' => true, 'partners' => $list]);
+    }
+
+    /** A new private landing address; the old one stops opening at once. */
+    public function newLandingLink(): JsonResponse
+    {
+        SiteContent::newLandingToken();
+        $this->log('ল্যান্ডিং পেজের নতুন লিংক তৈরি হয়েছে, আগের লিংক বন্ধ');
+
+        return response()->json(['url' => SiteContent::landingUrl()]);
     }
 
     /** Sales manages the landing page headline, so this route is open to the sales menu. */

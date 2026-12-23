@@ -345,7 +345,7 @@ class SystemTest extends TestCase
         $this->post('/dashboard/login', ['email' => AdminSeeder::EMAIL, 'password' => AdminSeeder::PASSWORD])->assertRedirect('/dashboard');
         $this->get('/dashboard')->assertOk();
         $this->app['auth']->logout();
-        $this->get('/')->assertOk()->assertSee(SiteContent::defaults()['landing']['cases_title']);
+        $this->get(SiteContent::landingUrl())->assertOk()->assertSee(SiteContent::defaults()['landing']['cases_title']);
     }
 
     public function test_demo_data_loads_and_clears(): void
@@ -416,7 +416,7 @@ class SystemTest extends TestCase
             ],
         ])->assertOk();
 
-        $this->get('/')->assertOk()
+        $this->get(SiteContent::landingUrl())->assertOk()
             ->assertSee('ডাইনামিক ট্যাগ')
             ->assertSee('ডাইনামিক ল্যান্ডিং শিরোনাম');
 
@@ -432,7 +432,7 @@ class SystemTest extends TestCase
             ],
         ])->assertOk();
 
-        $this->get('/site')->assertOk()
+        $this->get('/')->assertOk()
             ->assertSee('ডাইনামিক মেইন সাইট');
     }
 
@@ -450,14 +450,14 @@ class SystemTest extends TestCase
                 ['title' => 'কসমেটিকস', 'work' => 'ফটো', 'result' => '', 'before' => 'https://evil.test/x.png', 'after' => '../.env'],
             ]);
 
-            $this->get('/')->assertOk()->assertSee(asset($before), false)->assertSee(asset($after), false)
+            $this->get(SiteContent::landingUrl())->assertOk()->assertSee(asset($before), false)->assertSee(asset($after), false)
                 ->assertSee('সেল দ্বিগুণ')->assertDontSee('evil.test')->assertDontSee('আসল সংখ্যা এখানে বসবে');
 
             // Taking a picture off a case also deletes its file.
             $save([['title' => 'ফ্যাশন পেজ', 'work' => 'রিলস', 'result' => 'সেল দ্বিগুণ', 'before' => $before, 'after' => '']]);
             $this->assertFileExists(public_path($before));
             $this->assertFileDoesNotExist(public_path($after));
-            $this->get('/')->assertDontSee(asset($after), false);
+            $this->get(SiteContent::landingUrl())->assertDontSee(asset($after), false);
         } finally {
             $save([]);
         }
@@ -477,10 +477,10 @@ class SystemTest extends TestCase
         $save('footer', ['text' => 'নতুন ফুটার লেখা']);
         $this->actingAs($this->admin)->post('/dashboard/partners', ['partners' => json_encode([['গ্লো স্কিন', 'স্কিনকেয়ার', ''], ['ভেলভেট', 'ক্লোদিং', '']])], ['Accept' => 'application/json'])->assertOk();
 
-        $this->get('/')->assertOk()->assertSeeInOrder(['প্রথম সুবিধা', 'তৃতীয় সুবিধা'])->assertDontSee('বেশিরভাগ উত্তর ১ ক্লিকে')
+        $this->get(SiteContent::landingUrl())->assertOk()->assertSeeInOrder(['প্রথম সুবিধা', 'তৃতীয় সুবিধা'])->assertDontSee('বেশিরভাগ উত্তর ১ ক্লিকে')
             ->assertSee('আমাদের ক্লায়েন্ট')->assertSee('গ্লো স্কিন')->assertSee('ফর্মের শিরোনাম')->assertSee('ফর্মের বিবরণ')
             ->assertSee('ল্যান্ডিংয়ের সার্ভিস')->assertSee('নতুন ফুটার লেখা');
-        $this->get('/site')->assertOk()->assertSee('সাইটের সার্ভিস')->assertSee('পোর্টফোলিও')->assertDontSee('demo-note', false)
+        $this->get('/')->assertOk()->assertSee('সাইটের সার্ভিস')->assertSee('পোর্টফোলিও')->assertDontSee('demo-note', false)
             ->assertSee('পার্টনার ব্র্যান্ড')->assertSee('যোগাযোগ করুন')->assertSee('অফিস: মিরপুর')->assertSee('নতুন ফুটার লেখা');
     }
 }
