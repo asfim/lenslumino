@@ -7,7 +7,7 @@
     'img' => \App\Services\SiteContent::heroImageUrl("site$n"),
   ]);
 @endphp
-<section class="hero band"><div class="in">
+<section class="hero band"><div class="hero-tag-mob"><span class="tag">{{ $sh['hero_tag'] }}</span></div><div class="in">
   <div>
     <span class="tag">{{ $sh['hero_tag'] }}</span>
     <h1>{{ $sh['hero_title'] }}</h1>

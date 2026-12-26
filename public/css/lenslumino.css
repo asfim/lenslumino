@@ -910,6 +910,13 @@ details.faq{border:1.5px solid light-dark(#d6def5,#2f3760)}
 /* ---------- /site 4-Card Hero Image Styling & CMS Grid ---------- */
 .reel .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .reel .ph span{z-index:1}
+.hero-tag-mob{display:none}
+@media(max-width:760px){
+  .hero-tag-mob{display:block;background:transparent;padding:0 0 18px;position:relative;z-index:2}
+  .hero-tag-mob .tag{display:inline-block;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3);font-weight:600;border-radius:999px;padding:4px 14px;font-size:13.5px;margin:0}
+  #site .hero{padding-top:16px}
+  #site .hero .in > div > .tag{display:none}
+}
 .cms-cardgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:14px}
 .cms-card{border:1px solid var(--line);border-radius:14px;background:var(--soft);padding:12px}
 
