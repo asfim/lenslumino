@@ -6,7 +6,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
-/** Signs out a member the moment an admin removes them, whatever session they still hold. */
+/** Signs out a member the moment an admin removes them, whatever session they still hold. The team dashboard runs in English. */
 class ActiveStaff
 {
     public function handle(Request $request, Closure $next)
@@ -17,9 +17,10 @@ class ActiveStaff
             Auth::guard('web')->logout();
             $user = null;
         }
+        app()->setLocale('en');
         if (! $user) {
             return $request->expectsJson()
-                ? response()->json(['message' => 'আবার লগইন করুন'], 401)
+                ? response()->json(['message' => 'Please log in again'], 401)
                 : redirect()->guest(route('login', ['as' => 'employee']));
         }
 

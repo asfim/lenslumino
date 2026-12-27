@@ -13,9 +13,9 @@ function cmsRowFields(fields,it={}){
  const pics=fields.filter(f=>f.img),plain=fields.filter(f=>!f.img);
  return plain.map(f=>`<label class="cms-f"><span>${f.l}</span>${f.t?`<textarea class="inp" rows="2" data-k="${f.k}">${esc(it[f.k]||'')}</textarea>`:`<input class="inp" data-k="${f.k}" value="${esc(it[f.k]||'')}">`}</label>`).join('')
   +(pics.length?`<div class="cms-ba">${pics.map(f=>{const url=it[f.k+'_url'];return `<div class="cms-f" data-pic><span>${f.l}</span>
-   <div class="cms-imgprev">${url?`<img src="${esc(url)}" alt="${f.l}">`:'<span class="small">কোনো ছবি নেই</span>'}</div>
+   <div class="cms-imgprev">${url?`<img src="${esc(url)}" alt="${f.l}">`:'<span class="small">No image</span>'}</div>
    <input type="hidden" data-k="${f.k}" value="${esc(url?it[f.k]:'')}">
-   <div class="btns"><label class="btn sm" style="cursor:pointer">${url?'ছবি বদলান':'ছবি দিন'}<input type="file" accept="image/jpeg,image/png,image/webp" data-casepic hidden></label>${url?'<button type="button" class="btn ghost sm rbac-del" data-casepicdel>সরান</button>':''}</div></div>`}).join('')}</div>`:'');
+   <div class="btns"><label class="btn sm" style="cursor:pointer">${url?'Change Image':'Add Image'}<input type="file" accept="image/jpeg,image/png,image/webp" data-casepic hidden></label>${url?'<button type="button" class="btn ghost sm rbac-del" data-casepicdel>Remove</button>':''}</div></div>`}).join('')}</div>`:'');
 }
 /* Main site service card: picture on the left, words on the right, a live preview of the heading on top.
    Shares the list plumbing (data-cmsrow, data-k) with the other list editors. */
@@ -30,12 +30,12 @@ function cmsSvcCard(it={},n=1){
   <div class="cms-svc-body">
    <div class="cms-svc-pic" data-pic>
     <div class="cms-svc-img${url?' has-img':''}">
-     ${url?`<img src="${esc(url)}" alt="${esc(it.tab||'')}">`:'<div class="cms-svc-empty"><i>🖼</i><span>ছবি নেই</span><small>সাইটের ডিফল্ট ছবি দেখাবে</small></div>'}
-     <label class="cms-svc-up">${url?'ছবি বদলান':'ছবি দিন'}<input type="file" accept="image/jpeg,image/png,image/webp" data-casepic hidden></label>
+     ${url?`<img src="${esc(url)}" alt="${esc(it.tab||'')}">`:'<div class="cms-svc-empty"><i>🖼</i><span>No image</span><small>The site default image will be shown</small></div>'}
+     <label class="cms-svc-up">${url?'Change Image':'Add Image'}<input type="file" accept="image/jpeg,image/png,image/webp" data-casepic hidden></label>
      ${url?'<button type="button" class="cms-svc-rm" data-casepicdel title="Remove picture" aria-label="Remove picture">✕</button>':''}
     </div>
     <input type="hidden" data-k="img" value="${esc(url?it.img:'')}">
-    <p class="cms-svc-hint">JPG, PNG বা WEBP · সর্বোচ্চ 6MB · দিলেই সেভ হয়</p>
+    <p class="cms-svc-hint">JPG, PNG or WEBP · Max 6MB · Saves on upload</p>
    </div>
    <div class="cms-svc-fields">
     <label class="cms-svc-f"><span>Tab Name</span><input class="inp" data-k="tab" maxlength="80" value="${esc(it.tab||'')}" placeholder="e.g. Content Marketing"></label>
@@ -43,7 +43,7 @@ function cmsSvcCard(it={},n=1){
      <label class="cms-svc-f"><span>Heading · white part</span><input class="inp" data-k="h1" maxlength="80" value="${esc(it.h1||'')}" placeholder="Content"></label>
      <label class="cms-svc-f"><span>Heading · blue part</span><input class="inp cms-svc-blue" data-k="h2" maxlength="80" value="${esc(it.h2||'')}" placeholder="Marketing"></label>
     </div>
-    <label class="cms-svc-f"><span>Description <i class="cms-svc-count">${desc.length}/600</i></span><textarea class="inp" rows="4" maxlength="600" data-k="desc" placeholder="এই সার্ভিসে কী কী থাকে, ২-৩ লাইনে লিখুন">${esc(desc)}</textarea></label>
+    <label class="cms-svc-f"><span>Description <i class="cms-svc-count">${desc.length}/600</i></span><textarea class="inp" rows="4" maxlength="600" data-k="desc" placeholder="Describe what this service includes in 2-3 lines">${esc(desc)}</textarea></label>
    </div>
   </div>
  </div>`;
@@ -90,7 +90,7 @@ function renderCms(){
    +`<div class="cms-grid2">${cmsField('cm-sl1','Headline Line 1 (white)',SI.hero_line1)+cmsField('cm-sl2','Headline Line 2 (blue)',SI.hero_line2)}</div>`
    +cmsField('cm-ssub','Subtitle (separate words with ·)',SI.hero_subtitle)
    +`<div class="cms-grid2">${cmsField('cm-sc1','Primary Button',SI.hero_cta1)+cmsField('cm-sc2','WhatsApp Button',SI.hero_cta2)}</div>`
-   +`<h4 style="margin:24px 0 4px">Site Images</h4><p class="small">এই ৪টা ছবি হিরো স্লাইডার, সার্ভিস, পোর্টফোলিও আর Stats অংশে ব্যবহার হয়। স্লাইডারের আরেকটা ছবি আসে Landing Page → Hero & Image থেকে।</p>`
+   +`<h4 style="margin:24px 0 4px">Site Images</h4><p class="small">These 4 images are used in the hero slider, Services, Portfolio and Stats sections. The slider's other image comes from Landing Page → Hero &amp; Image.</p>`
    +`<div class="cms-cardgrid">${[0,1,2,3].map(i=>`<div class="cms-card">
     <div class="cms-imgprev">${cImgs[i]?`<img src="${esc(cImgs[i])}" alt="Image ${i+1}">`:`<span class="small">Image ${i+1} · No image</span>`}</div>
     <div class="small" style="margin:8px 0 4px"><b>Image ${i+1}</b></div>
@@ -103,26 +103,26 @@ function renderCms(){
  }else if(cmsTab==='sabout'){
   body=`<div class="cms-grid2">${cmsField('cm-aey','Small Label',SI.about_eyebrow)+cmsField('cm-abt','Button',SI.about_btn)}</div>`
    +`<div class="cms-grid2">${cmsField('cm-ati','Headline',SI.about_title)+cmsField('cm-ahl','Highlighted Words (blue, after the headline)',SI.about_highlight)}</div>`
-   +`<div class="q"><label for="cm-atx">Text (একটা ফাঁকা লাইন দিলে নতুন প্যারাগ্রাফ)</label><textarea class="inp" id="cm-atx" rows="6">${esc(SI.about_text||'')}</textarea></div>`
-   +`<div style="margin:20px 0">${cmsImageBox('about','About Image (ডান দিকের ছবি)',IM.about)}</div>`
+   +`<div class="q"><label for="cm-atx">Text (leave a blank line to start a new paragraph)</label><textarea class="inp" id="cm-atx" rows="6">${esc(SI.about_text||'')}</textarea></div>`
+   +`<div style="margin:20px 0">${cmsImageBox('about','About Image (right side)',IM.about)}</div>`
    +`<button type="button" class="btn" data-cmssave="site_about">Save About</button>`;
  }else if(cmsTab==='ssvc'){
   const tags=SI.service_tags||[],list=SI.site_services||[];
   body=`<div class="cms-svc-top">
    <div class="cms-svc-topcard">${cmsField('cm-sst','Section Heading',SI.services_title)}</div>
-   <div class="cms-svc-topcard"><div class="q"><label>Tags <span class="small">· প্রতিটা সার্ভিসের নিচে দেখায়</span></label><div class="cms-svc-tags">${[0,1,2].map(i=>`<input class="inp cms-svc-chip" id="cm-stg${i}" maxlength="40" value="${esc(tags[i]||'')}" placeholder="Tag ${i+1}">`).join('')}</div></div></div>
+   <div class="cms-svc-topcard"><div class="q"><label>Tags <span class="small">· Shown below each service</span></label><div class="cms-svc-tags">${[0,1,2].map(i=>`<input class="inp cms-svc-chip" id="cm-stg${i}" maxlength="40" value="${esc(tags[i]||'')}" placeholder="Tag ${i+1}">`).join('')}</div></div></div>
   </div>`
-   +`<div class="cms-svc-bar"><b>Services (${list.length})</b><span class="small">ছবি না দিলে Hero → Site Images থেকে ছবি দেখায়</span></div>`
+   +`<div class="cms-svc-bar"><b>Services (${list.length})</b><span class="small">Without an image, one from Hero → Site Images is shown</span></div>`
    +`<div class="cms-list cms-svc-list" id="cl-ssvc">${list.map((it,i)=>cmsSvcCard(it,i+1)).join('')}</div>`
    +`<div class="cms-svc-actions"><button type="button" class="btn ghost" data-svcadd>+ Add Service</button><button type="button" class="btn" data-cmssave="site_services">Save Services</button></div>`;
  }else if(cmsTab==='sport'){
-  const urls=SI.portfolio_image_urls||[],paths=SI.portfolio_images||[],names=['Left (বড়)','Middle 1','Middle 2','Middle 3','Middle 4','Right (বড়)'];
-  body=`<div class="q"><label for="cm-pft">Box Headline (নতুন লাইনে ভাঙতে Enter দিন)</label><textarea class="inp" id="cm-pft" rows="2">${esc(SI.portfolio_title||'')}</textarea></div>`
+  const urls=SI.portfolio_image_urls||[],paths=SI.portfolio_images||[],names=['Left (large)','Middle 1','Middle 2','Middle 3','Middle 4','Right (large)'];
+  body=`<div class="q"><label for="cm-pft">Box Headline (press Enter for a new line)</label><textarea class="inp" id="cm-pft" rows="2">${esc(SI.portfolio_title||'')}</textarea></div>`
    +cmsField('cm-pfb','Button',SI.portfolio_btn)
-   +`<div class="cms-svc-bar" style="margin-top:18px"><b>Portfolio Images (৬টা)</b><span class="small">ছবি দিলেই সেভ হয়। খালি ঘরে আগের ডিফল্ট ছবি দেখায়।</span></div>`
+   +`<div class="cms-svc-bar" style="margin-top:18px"><b>Portfolio Images (6)</b><span class="small">Images save on upload. Empty slots show the default image.</span></div>`
    +`<div class="cms-pf-grid" id="pf-imgs">${names.map((n,i)=>{const url=urls[i];return `<div class="cms-pf-slot cms-svc-pic" data-pic>
-     <div class="cms-svc-img${url?' has-img':''}">${url?`<img src="${esc(url)}" alt="${n}">`:'<div class="cms-svc-empty"><i>🖼</i><span>ডিফল্ট ছবি</span></div>'}
-      <label class="cms-svc-up">${url?'ছবি বদলান':'ছবি দিন'}<input type="file" accept="image/jpeg,image/png,image/webp" data-casepic hidden></label>
+     <div class="cms-svc-img${url?' has-img':''}">${url?`<img src="${esc(url)}" alt="${n}">`:'<div class="cms-svc-empty"><i>🖼</i><span>Default image</span></div>'}
+      <label class="cms-svc-up">${url?'Change Image':'Add Image'}<input type="file" accept="image/jpeg,image/png,image/webp" data-casepic hidden></label>
       ${url?'<button type="button" class="cms-svc-rm" data-casepicdel title="Remove picture" aria-label="Remove picture">✕</button>':''}</div>
      <input type="hidden" data-k="img" value="${esc(url?(paths[i]||''):'')}"><b class="cms-pf-name">${i+1}. ${n}</b></div>`}).join('')}</div>`
    +`<div class="cms-svc-actions"><span></span><button type="button" class="btn" data-cmssave="site_portfolio">Save Portfolio</button></div>`;
@@ -140,15 +140,15 @@ function renderCms(){
    +`<div style="margin-top:12px"><button type="button" class="btn" data-cmssave="why">Save Section</button></div>`;
  }else if(cmsTab==='logos'){
   body=cmsField('cm-lgt','Strip Title',L.logos_title)
-   +`<p class="small">ব্র্যান্ডের নাম, ক্যাটাগরি আর লোগো আসে Main Site → Marketing Partners থেকে। একই ক্যাটাগরির ব্র্যান্ডগুলো একটা কার্ডে পালা করে দেখায়।</p>`
-   +`<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-cmssave="logos">Save Logo Strip</button><button type="button" class="btn ghost" data-cmstab="partners">Marketing Partners এডিট করুন</button></div>`;
+   +`<p class="small">Brand names, categories and logos come from Main Site → Marketing Partners. Brands in the same category rotate within one card.</p>`
+   +`<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-cmssave="logos">Save Logo Strip</button><button type="button" class="btn ghost" data-cmstab="partners">Edit Marketing Partners</button></div>`;
  }else if(cmsTab==='form'){
   body=cmsField('cm-fmt','Form Title',L.form_title)+cmsField('cm-fms','Subtitle',L.form_sub,true)
-   +`<p class="small">ফর্মের প্রশ্নগুলো লিড স্কোরিংয়ের সাথে যুক্ত, তাই সেগুলো এখান থেকে বদলানো যায় না।</p><button type="button" class="btn" data-cmssave="form">Save Form</button>`;
+   +`<p class="small">The form questions are tied to lead scoring, so they cannot be changed here.</p><button type="button" class="btn" data-cmssave="form">Save Form</button>`;
  }else if(cmsTab==='contact'){
   body=cmsField('cm-cot','Headline',SI.contact_title)+cmsField('cm-cox','Text',SI.contact_text,true)+cmsField('cm-cob','WhatsApp Button',SI.contact_btn)
-   +cmsField('cm-coo','Office Line (newsletter কার্ডের নিচে)',SI.contact_office)
-   +`<p class="small">WhatsApp নম্বর আসে অ্যাডমিন → ব্যবসার নম্বর থেকে। ডান দিকের কার্ডটা Newsletter tab থেকে এডিট হয়।</p><button type="button" class="btn" data-cmssave="contact">Save Contact</button>`;
+   +cmsField('cm-coo','Office Line (below the newsletter card)',SI.contact_office)
+   +`<p class="small">The WhatsApp number comes from Admin → Business Numbers. The card on the right is edited from the Newsletter tab.</p><button type="button" class="btn" data-cmssave="contact">Save Contact</button>`;
  }else if(cmsTab==='news'){
   const subs=S.subscribers||[];
   body=`<div class="cms-grid2">${cmsField('cm-nlt','Title',SI.newsletter_title)+cmsField('cm-nlb','Button',SI.newsletter_btn)}</div>`
@@ -175,13 +175,13 @@ function renderCms(){
    +`<div class="cms-grid2">${cmsField('cm-focp','Copyright Text ({year} = current year)',SI.footer_copyright)+cmsField('cm-folo','Login Link Label',SI.footer_login_label)}</div>`
    +`<div style="margin-top:12px"><button type="button" class="btn" data-cmssave="footer">Save Footer</button></div>`;
  }else if(cmsTab==='svc'){
-  body=`<p class="small">এই সার্ভিস লিস্ট শুধু ল্যান্ডিং পেজে দেখায়। মেইন সাইটের সার্ভিস এডিট হয় Main Site → Services থেকে।</p>`
+  body=`<p class="small">This service list is shown only on the landing page. Main site services are edited from Main Site → Services.</p>`
    +cmsField('cm-svl','Section Heading',L.services_title)
    +cmsListEditor('cl-svc',C.services,[{k:'title',l:'Service Name'},{k:'tagline',l:'Short Tagline (optional)'},{k:'text',l:'Description',t:1}],'+ Add Service')
    +`<div style="margin-top:12px"><button type="button" class="btn" data-cmssave="services">Save Services</button></div>`;
  }else if(cmsTab==='cases'){
   body=cmsField('cm-ct','Section Title',L.cases_title)
-   +cmsListEditor('cl-cases',L.cases,[{k:'title',l:'Client Type'},{k:'work',l:'Work Done'},{k:'result',l:'Result'},{k:'before',l:'আগে (Before)',img:1},{k:'after',l:'পরে (After)',img:1}],'+ Add Case Study')
+   +cmsListEditor('cl-cases',L.cases,[{k:'title',l:'Client Type'},{k:'work',l:'Work Done'},{k:'result',l:'Result'},{k:'before',l:'Before',img:1},{k:'after',l:'After',img:1}],'+ Add Case Study')
    +`<div style="margin-top:12px"><button type="button" class="btn" data-cmssave="cases">Save Case Studies</button></div>`;
  }else if(cmsTab==='rev'){
   body=cmsField('cm-rt','Section Title',L.reviews_title)
@@ -222,7 +222,7 @@ const saveListOf=el=>el.closest('#cl-ssvc')?saveSiteServices().then(j=>{if(j)ren
 $('#cms-panel')?.addEventListener('change',async e=>{
  const pic=e.target.closest('[data-casepic]');
  if(pic){if(!pic.files[0])return;const box=pic.closest('[data-pic]'),lb=pic.parentElement;lb.style.opacity=.5;lb.style.pointerEvents='none';
-  try{const j=await post(URLS.dash+'/cms/case-image',formOf({image:await photo(pic.files[0])}));box.querySelector('[data-k]').value=j.path;if(await saveListOf(box))toast('ছবি সেভ হয়েছে, ল্যান্ডিং পেজে দেখা যাচ্ছে')}
+  try{const j=await post(URLS.dash+'/cms/case-image',formOf({image:await photo(pic.files[0])}));box.querySelector('[data-k]').value=j.path;if(await saveListOf(box))toast('Image saved and now live on the landing page')}
   catch(x){toast(x.message);lb.style.opacity='';lb.style.pointerEvents=''}return}
  const inp=e.target.closest('[data-cmsimg]');if(!inp||!inp.files[0])return;
  const f=await photo(inp.files[0]),j=await act('/cms/hero-image',formOf({target:inp.dataset.cmsimg,image:f}));
@@ -247,8 +247,8 @@ $('#cms-panel')?.addEventListener('click',async e=>{
   list.insertAdjacentHTML('beforeend',`<div class="cms-row" data-cmsrow><div class="cms-rcols">${cmsRowFields(fields)}</div><button type="button" class="ib mdel" data-cmsdel title="Delete">✕<span>Delete</span></button></div>`);
   return;
  }
- if(d.casepicdel!=null){ask('এই ছবিটা সরাবেন?',{danger:1,ok:'হ্যাঁ, সরান'}).then(y=>{if(!y)return;b.closest('[data-pic]').querySelector('[data-k]').value='';busy(b,async()=>{if(await saveListOf(b))toast('ছবি সরানো হয়েছে')})});return}
- if(d.cmsimgdel)ask('Remove this hero image?',{danger:1,ok:'হ্যাঁ, সরান'}).then(y=>y&&busy(b,async()=>{if(await act('/cms/hero-image/remove',{target:d.cmsimgdel})){renderCms();toast('Hero image removed')}}));
+ if(d.casepicdel!=null){ask('Remove this image?',{danger:1,ok:'Yes, remove'}).then(y=>{if(!y)return;b.closest('[data-pic]').querySelector('[data-k]').value='';busy(b,async()=>{if(await saveListOf(b))toast('Image removed')})});return}
+ if(d.cmsimgdel)ask('Remove this hero image?',{danger:1,ok:'Yes, remove'}).then(y=>y&&busy(b,async()=>{if(await act('/cms/hero-image/remove',{target:d.cmsimgdel})){renderCms();toast('Hero image removed')}}));
  if(d.cmssave){
   const sec=d.cmssave,v=id=>($('#'+id)?.value||'').trim();
   const payloads={
