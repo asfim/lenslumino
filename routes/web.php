@@ -12,6 +12,7 @@ use App\Http\Controllers\Dashboard\SalesController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\MediaController;
+use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\PortalController;
 use App\Http\Controllers\QuoteController;
 use App\Services\StateBuilder;
@@ -26,6 +27,7 @@ Route::get('/p/{token}', [LandingController::class, 'show'])->where('token', '[A
 // Laravel counts all unnamed limits of a visitor together, so each one here has its own name.
 // Mobile visitors often share an address, which is why the form allows more than one person needs.
 Route::post('/leads', [LandingController::class, 'submit'])->middleware('throttle:30,1,lead-form')->name('leads.submit');
+Route::post('/newsletter', [NewsletterController::class, 'subscribe'])->middleware('throttle:10,1,newsletter')->name('newsletter.subscribe');
 
 // The one sign-in page. Each form posts to its own side: /portal/login or /dashboard/login.
 Route::get('/login', [LoginController::class, 'show'])->name('login');
@@ -160,6 +162,7 @@ Route::middleware('staff')->prefix('/dashboard')->group(function () {
             Route::post('/case-image', 'uploadCaseImage');
             Route::post('/hero-image', 'uploadHeroImage');
             Route::post('/hero-image/remove', 'removeHeroImage');
+            Route::post('/subscribers/{subscriber}/remove', 'removeSubscriber');
         });
     });
 

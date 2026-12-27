@@ -24,6 +24,6 @@
   @include('site.clients')
   @include('site.process')
   @include('site.contact')
-  <x-site-footer :cms="$cms" />
+  <x-site-footer :cms="$cms" full />
 </main>
 </x-layouts.app>

@@ -12,6 +12,7 @@ use App\Models\DollarRate;
 use App\Models\Expense;
 use App\Models\Invoice;
 use App\Models\Lead;
+use App\Models\NewsletterSubscriber;
 use App\Models\Quotation;
 use App\Models\Restriction;
 use App\Models\Setting;
@@ -19,6 +20,7 @@ use App\Models\User;
 use App\Models\VideoJob;
 use App\Models\VideoOrder;
 use Carbon\CarbonInterface;
+use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Support\Collection;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -119,6 +121,9 @@ class StateBuilder
             'cms' => $user->hasMenu('sales', 'admin') ? SiteContent::forDashboard() : null,
             'work' => $user->hasMenu('sales', 'admin') ? Setting::read('work_samples') : null,
             'partners' => $user->hasMenu('sales', 'admin') ? Setting::read('partners') : null,
+            'subscribers' => $user->hasMenu('sales', 'admin')
+                ? NewsletterSubscriber::latest('id')->get()->map(fn (NewsletterSubscriber $s) => ['id' => $s->id, 'email' => $s->email, 'at' => self::ms($s->created_at)])
+                : [],
             'sources' => $user->hasMenu('sales', 'acc')
                 ? Lead::whereNotIn('source', ['fb-ad', 'youtube', 'direct', 'manual'])->distinct()->pluck('source')
                 : [],
@@ -441,8 +446,8 @@ class StateBuilder
         }
 
         $corePermissions = ['menu.admin', 'menu.acc', 'menu.sales', 'menu.content', 'menu.design', 'portals.view', 'work.own_only', 'money.view'];
-        $definedGroups = \Database\Seeders\RolePermissionSeeder::GROUPS;
-        $labels = \Database\Seeders\RolePermissionSeeder::labels();
+        $definedGroups = RolePermissionSeeder::GROUPS;
+        $labels = RolePermissionSeeder::labels();
         $groupByPermission = [];
         foreach ($definedGroups as $group) {
             foreach (array_keys($group['items']) as $name) {

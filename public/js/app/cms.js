@@ -3,7 +3,7 @@ let cmsTab='lhero';
 /* In the order the sections appear on each page. Services is shared by both pages, so it is in both rows. */
 const CMS_GROUPS=[
  ['Landing Page (/)',[['lhero','Hero & Image'],['logos','Logo Strip'],['prob','Problems Section'],['why','Why LensLumino'],['form','Form'],['cases','Case Studies'],['proc','Process'],['svc','Services'],['rev','Client Reviews'],['faq','FAQ'],['cta','Final CTA'],['foot','Footer']]],
- ['Main Site (/site)',[['shero','Hero & Cards'],['svc','Services'],['port','Portfolio (কাজের নমুনা)'],['partners','Marketing Partners'],['sproc','Process'],['contact','Contact'],['foot','Footer']]],
+ ['Main Site (/site)',[['shero','Hero & Cards'],['svc','Services'],['port','Portfolio (কাজের নমুনা)'],['partners','Marketing Partners'],['sproc','Process'],['contact','Contact'],['news','Newsletter'],['foot','Footer']]],
 ];
 function cmsField(id,label,val,area=false,ph=''){
  return `<div class="q"><label for="${id}">${label}</label>${area?`<textarea class="inp" id="${id}" rows="2" placeholder="${esc(ph)}">${esc(val||'')}</textarea>`:`<input class="inp" id="${id}" value="${esc(val||'')}" placeholder="${esc(ph)}">`}</div>`;
@@ -92,6 +92,13 @@ function renderCms(){
    +`<div class="cms-grid2">${cmsField('cm-coct','WhatsApp Card Title',SI.contact_card_title)+cmsField('cm-cowb','WhatsApp Button',SI.contact_wa_btn)}</div>`
    +cmsField('cm-cocx','WhatsApp Card Text',SI.contact_card_text,true)+cmsField('cm-coo','Office Line',SI.contact_office)
    +`<p class="small">WhatsApp নম্বর আসে অ্যাডমিন → ব্যবসার নম্বর থেকে।</p><button type="button" class="btn" data-cmssave="contact">Save Contact</button>`;
+ }else if(cmsTab==='news'){
+  const subs=S.subscribers||[];
+  body=`<div class="cms-grid2">${cmsField('cm-nlt','Title',SI.newsletter_title)+cmsField('cm-nlb','Button',SI.newsletter_btn)}</div>`
+   +cmsField('cm-nlx','Text',SI.newsletter_text,true)+cmsField('cm-nlp','Email Box Placeholder',SI.newsletter_placeholder)
+   +`<button type="button" class="btn" data-cmssave="newsletter">Save Newsletter</button>`
+   +`<div class="rbac-top" style="margin-top:24px"><div><h4 style="margin:0">Subscribers (${subs.length})</h4><div class="small">মেইন সাইটের Contact অংশের ফর্ম থেকে আসা ইমেইল</div></div>${subs.length?'<button type="button" class="btn ghost sm" data-nlcsv>Download CSV</button>':''}</div>`
+   +(subs.length?`<div class="tw"><table class="stack"><thead><tr><th>#</th><th>Email</th><th>Subscribed</th><th></th></tr></thead><tbody>${subs.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.email)}</td><td>${x.at?new Date(x.at).toLocaleDateString('en-GB'):''}</td><td><button type="button" class="ib mdel" data-nldel="${x.id}" title="Remove">✕<span>Remove</span></button></td></tr>`).join('')}</tbody></table></div>`:'<p class="small">এখনো কেউ সাবস্ক্রাইব করেননি।</p>');
  }else if(cmsTab==='foot'){
   body=`<p class="small">ফুটার দুই পেজেই একই।</p>`+cmsField('cm-fot','Footer Text',SI.footer_text,true)+`<button type="button" class="btn" data-cmssave="footer">Save Footer</button>`;
  }else if(cmsTab==='svc'){
@@ -148,6 +155,10 @@ $('#cms-panel')?.addEventListener('change',async e=>{
 $('#cms-panel')?.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.cmstab){cmsTab=d.cmstab;renderCms();return}
+ if(d.nldel){ask('এই ইমেইলটা সাবস্ক্রাইবার লিস্ট থেকে সরাবেন?',{danger:1,ok:'হ্যাঁ, সরান'}).then(y=>y&&busy(b,async()=>{if(await act('/cms/subscribers/'+d.nldel+'/remove',{})){renderCms();toast('Subscriber removed')}}));return}
+ if(d.nlcsv!=null){const rows=[['Email','Subscribed'],...(S.subscribers||[]).map(x=>[x.email,x.at?new Date(x.at).toISOString().slice(0,10):''])];
+  const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n'),a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='newsletter-subscribers.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);return}
  if(d.cmsdel!=null){b.closest('[data-cmsrow]')?.remove();return}
  if(d.cmsadd){
   const list=$('#'+d.cmsadd),fields=JSON.parse(d.fields||'[]');if(!list)return;
@@ -169,6 +180,7 @@ $('#cms-panel')?.addEventListener('click',async e=>{
    site_work:()=>({title:v('cm-wkt'),note:v('cm-wkn')}),
    site_partners:()=>({title:v('cm-ptt')}),
    contact:()=>({title:v('cm-cot'),text:v('cm-cox'),btn:v('cm-cob'),card_title:v('cm-coct'),card_text:v('cm-cocx'),wa_btn:v('cm-cowb'),office:v('cm-coo')}),
+   newsletter:()=>({title:v('cm-nlt'),text:v('cm-nlx'),placeholder:v('cm-nlp'),btn:v('cm-nlb')}),
    footer:()=>({text:v('cm-fot')}),
    cases:()=>({title:v('cm-ct'),items:cmsCollect('cl-cases')}),
    reviews:()=>({title:v('cm-rt'),items:cmsCollect('cl-rev')}),

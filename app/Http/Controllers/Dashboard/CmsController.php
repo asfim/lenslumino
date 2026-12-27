@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Dashboard;
 
+use App\Models\NewsletterSubscriber;
 use App\Models\Setting;
 use App\Services\SiteContent;
 use Illuminate\Http\JsonResponse;
@@ -14,7 +15,7 @@ class CmsController extends DashboardController
     public function save(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'section' => 'required|in:landing_hero,site_hero,logos,problems,why,form,services,cases,process,site_process,reviews,faq,cta,site_work,site_partners,contact,footer',
+            'section' => 'required|in:landing_hero,site_hero,logos,problems,why,form,services,cases,process,site_process,reviews,faq,cta,site_work,site_partners,contact,newsletter,footer',
             'payload' => 'required|array',
         ]);
 
@@ -55,6 +56,12 @@ class CmsController extends DashboardController
                 'contact_card_text' => $this->str($p, 'card_text', 400),
                 'contact_wa_btn' => $this->str($p, 'wa_btn', 80),
                 'contact_office' => $this->str($p, 'office', 200),
+            ]),
+            'newsletter' => $content['site'] = array_replace($content['site'], [
+                'newsletter_title' => $this->str($p, 'title', 160),
+                'newsletter_text' => $this->str($p, 'text', 400),
+                'newsletter_placeholder' => $this->str($p, 'placeholder', 80),
+                'newsletter_btn' => $this->str($p, 'btn', 60),
             ]),
             'footer' => $content['site'] = array_replace($content['site'], ['footer_text' => $this->str($p, 'text', 300)]),
             'site_hero' => $content['site'] = array_replace($content['site'], [
@@ -111,6 +118,14 @@ class CmsController extends DashboardController
             $this->removeUnusedCaseImages($content['landing']['cases']);
         }
         $this->log('ওয়েবসাইট কনটেন্ট আপডেট: '.$data['section']);
+
+        return $this->state(['settings']);
+    }
+
+    public function removeSubscriber(NewsletterSubscriber $subscriber): JsonResponse
+    {
+        $subscriber->delete();
+        $this->log('নিউজলেটার থেকে ইমেইল সরানো: '.$subscriber->email);
 
         return $this->state(['settings']);
     }
