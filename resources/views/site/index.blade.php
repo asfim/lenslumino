@@ -6,7 +6,7 @@
   :state="$state"
   title="LensLumino | We Build Brands That Stand Out"
   :styles="[
-    'https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;700&family=Teko:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap',
+    'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap',
     'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css',
     'https://cdn.jsdelivr.net/npm/remixicon@4.3.0/fonts/remixicon.css',
     'https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css',

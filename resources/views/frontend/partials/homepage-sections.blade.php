@@ -34,10 +34,11 @@
 
   <!-- Persistent Hero Text Overlay -->
   <div class="hero-center-text-fixed">
-    <h1 class="hero-title-main">Creative Content Studio <br>
-      <span class="hero-title-sub">For Growing Businesses</span>
+    <span class="hero-eyebrow">Creative Content Studio</span>
+    <h1 class="hero-title-main">We Build Brands <br>
+      <span class="hero-title-sub">That Stand Out</span>
     </h1>
-    <p class="hero-subtitle">We build brands that stand out with strategy, content, design, and Meta ads. Fast turnaround and 24/7 client portal support.</p>
+    <p class="hero-subtitle">Strategy <i>·</i> Content <i>·</i> Design <i>·</i> Meta Ads</p>
     <div class="hero-btns-v4">
       <a href="#portfolio" class="btn-primary-v4">Get Started</a>
       <a href="#s-ct" class="btn-dark-v4" data-wa>
