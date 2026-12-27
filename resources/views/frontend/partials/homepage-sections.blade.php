@@ -40,7 +40,7 @@
     </h1>
     <p class="hero-subtitle">Strategy <i>·</i> Content <i>·</i> Design <i>·</i> Meta Ads</p>
     <div class="hero-btns-v4">
-      <a href="#portfolio" class="btn-primary-v4">Get Started</a>
+      <a href="#offer" class="btn-primary-v4">Get Started</a>
       <a href="#s-ct" class="btn-dark-v4" data-wa>
         <i class="fa-brands fa-whatsapp"></i> Free Audit
       </a>
@@ -145,7 +145,7 @@
         @foreach ($llServices as $i => $svc)
           <div class="services-details-slide {{ $i === 0 ? 'active' : '' }}" data-service="{{ $i }}">
             <div class="details-slide-content">
-              <h2>{{ $svc['h1'] }} <br><span class="highlight">{{ $svc['h2'] }}</span></h2>
+              <h2>{{ $svc['h1'] }} <span class="highlight">{{ $svc['h2'] }}</span></h2>
               <p>{{ $svc['desc'] }}</p>
               <div class="service-tags">
                 <span>Quality Work</span>

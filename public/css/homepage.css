@@ -64,3 +64,11 @@ body.page-home{font-family:'Inter',sans-serif!important}
 .scroll-tab-btn{transition:color .35s ease,background-color .35s ease}
 .hero-three-panel-ba .swiper-slide{padding-top:93px;box-sizing:border-box}
 .hero-three-panel-ba .panel-layout{height:100%}
+
+/* ---------- Slightly smaller Services section header ---------- */
+.scroll-services-section .service-header{margin:0 auto 14px!important;padding-top:16px!important}
+.scroll-services-section .service-header h1{font-size:clamp(24px,2.8vw,34px)!important;line-height:1.2!important;margin:0!important}
+
+/* ---------- Smaller Service detail slide heading ---------- */
+.services-details-slide .details-slide-content h2{font-size:clamp(26px,3vw,38px)!important;line-height:1.15!important;margin-bottom:14px!important}
+.services-details-slide .details-slide-content h2 .highlight{font-size:inherit!important}
