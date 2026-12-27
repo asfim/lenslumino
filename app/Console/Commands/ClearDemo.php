@@ -32,7 +32,7 @@ class ClearDemo extends Command
 
             return self::FAILURE;
         }
-        if (! User::active()->where('role', 'admin')->where('email', 'not like', '%'.DemoSeeder::EMAIL_DOMAIN)->exists()) {
+        if (! User::active()->where('role', 'admin')->where('email', 'not like', '%'.DemoSeeder::EMAIL_DOMAIN)->where('email', '!=', 'admin@example.com')->exists()) {
             $this->error('Create your own admin first: php artisan lenslumino:admin "Name" you@example.com');
 
             return self::FAILURE;
@@ -52,7 +52,7 @@ class ClearDemo extends Command
             foreach (self::TABLES as $table) {
                 DB::table($table)->delete();
             }
-            User::where('email', 'like', '%'.DemoSeeder::EMAIL_DOMAIN)->delete();
+            User::where('email', 'like', '%'.DemoSeeder::EMAIL_DOMAIN)->orWhere('email', 'admin@example.com')->delete();
             Setting::whereIn('key', ['demo', 'design_plan', 'renewals'])->delete();
         });
         Storage::delete($files);

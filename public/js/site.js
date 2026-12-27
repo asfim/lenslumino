@@ -18,6 +18,7 @@ function renderWork(){
    :`<div class="wt"><div class="th" style="--ar:${isV?'4/5':'1/1'};background:linear-gradient(160deg,${GR[i%6]},${GR[(i+1)%6]})">${media}${playBtn}</div><div class="bd"><b>${w[0]}</b><span class="small">${w[1]}</span></div></div>`;
  }).join('');
 }
+if($('#workgrid')&&$('#worktabs')){
 $('#workgrid').addEventListener('click',e=>{
  const t=e.target.closest('.wt');if(!t)return;
  const idx=[...$('#workgrid').children].indexOf(t),w=WORK[wtab]?.[idx],m=w?.[2]||'';
@@ -33,4 +34,5 @@ $('#workgrid').addEventListener('click',e=>{
 });
 $('#worktabs').addEventListener('click',e=>{const b=e.target.closest('[data-wt]');if(b){wtab=b.dataset.wt;renderWork()}});
 renderWork();
-document.addEventListener('click',e=>{const g=e.target.closest('[data-sgo]');if(g){e.preventDefault();$('#'+g.dataset.sgo).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}});
+}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-sgo]');if(g){e.preventDefault();$('#'+g.dataset.sgo)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}});

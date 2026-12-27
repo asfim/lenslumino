@@ -433,7 +433,8 @@ class SystemTest extends TestCase
         ])->assertOk();
 
         $this->get('/')->assertOk()
-            ->assertSee('ডাইনামিক মেইন সাইট');
+            ->assertSee('hero-three-panel-ba', false)
+            ->assertSee('Creative Content Studio');
     }
 
     public function test_case_studies_show_uploaded_before_and_after_pictures(): void
@@ -480,7 +481,7 @@ class SystemTest extends TestCase
         $this->get(SiteContent::landingUrl())->assertOk()->assertSeeInOrder(['প্রথম সুবিধা', 'তৃতীয় সুবিধা'])->assertDontSee('বেশিরভাগ উত্তর ১ ক্লিকে')
             ->assertSee('আমাদের ক্লায়েন্ট')->assertSee('গ্লো স্কিন')->assertSee('ফর্মের শিরোনাম')->assertSee('ফর্মের বিবরণ')
             ->assertSee('ল্যান্ডিংয়ের সার্ভিস')->assertSee('নতুন ফুটার লেখা');
-        $this->get('/')->assertOk()->assertSee('সাইটের সার্ভিস')->assertSee('পোর্টফোলিও')->assertDontSee('demo-note', false)
+        $this->get('/')->assertOk()->assertSee('id="offer"', false)->assertSee('id="portfolio"', false)->assertDontSee('demo-note', false)
             ->assertSee('পার্টনার ব্র্যান্ড')->assertSee('যোগাযোগ করুন')->assertSee('অফিস: মিরপুর')->assertSee('নতুন ফুটার লেখা');
     }
 }

@@ -21,7 +21,7 @@ class PagesTest extends TestCase
     public static function pages(): array
     {
         return [
-            'home page is the main site' => ['/', 'id="workgrid"'],
+            'home page is the main site' => ['/', 'id="offer"'],
             'login' => ['/login', 'id="ploginform"'],
             'client login' => ['/login?as=client', 'id="ploginform"'],
             'employee login' => ['/login?as=employee', 'id="loginform"'],
