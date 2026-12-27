@@ -163,7 +163,7 @@ class CmsController extends DashboardController
     public function uploadHeroImage(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'target' => 'required|in:landing,site,site1,site2,site3,site4,about',
+            'target' => 'required|in:landing,site,site1,site2,site3,site4,about,stats',
             'image' => 'required|image|mimes:jpg,jpeg,png,webp|max:6144',
         ]);
 
@@ -185,7 +185,7 @@ class CmsController extends DashboardController
 
     public function removeHeroImage(Request $request): JsonResponse
     {
-        $target = $request->validate(['target' => 'required|in:landing,site,site1,site2,site3,site4,about'])['target'];
+        $target = $request->validate(['target' => 'required|in:landing,site,site1,site2,site3,site4,about,stats'])['target'];
         $this->removeFiles($target);
         $this->log('হিরো ইমেজ মুছে ফেলা হয়েছে: '.$target);
 
@@ -198,6 +198,7 @@ class CmsController extends DashboardController
             'site' => 'site-hero',
             'site1', 'site2', 'site3', 'site4' => 'site-card-'.substr($target, 4),
             'about' => 'about',
+            'stats' => 'stats-bg',
             default => 'hero',
         };
     }

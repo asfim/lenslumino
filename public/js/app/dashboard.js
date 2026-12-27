@@ -28,7 +28,7 @@ async function pull(){
   if(nl)toast('নতুন লিড এসেছে: '+bn(nl)+'টা');else if(nv>0)toast('নতুন পেমেন্টের তথ্য এসেছে, যাচাই বাকি')}catch(e){}
 }
 const TAB_URL={
- adm:'/dashboard/admin/overview',perf:'/dashboard/admin/performance',mem:'/dashboard/admin/members','h-kpi':'/dashboard/admin/kpi','h-str':'/dashboard/admin/restrictions',intg:'/dashboard/admin/integrations',land:'/dashboard/admin/landing-page',
+ adm:'/dashboard/admin/overview',perf:'/dashboard/admin/performance',mem:'/dashboard/admin/members','h-kpi':'/dashboard/admin/kpi','h-str':'/dashboard/admin/restrictions',intg:'/dashboard/admin/integrations',land:'/dashboard/admin/landing-page',nl:'/dashboard/admin/newsletter',
  master:'/dashboard/accounts/master',sub:'/dashboard/accounts/sub',due:'/dashboard/accounts/dues',
  ov:'/dashboard/sales/overview',leads:'/dashboard/sales/leads',quo:'/dashboard/sales/quotations',inv:'/dashboard/sales/invoices',cli:'/dashboard/sales/clients',mkt:'/dashboard/sales/marketing',set:'/dashboard/sales/settings',port:'/dashboard/sales/portfolio',
  'c-ov':'/dashboard/content/overview','c-trk':'/dashboard/content/tracking','c-up':'/dashboard/content/upload','c-plan':'/dashboard/content/roadmap','c-cal':'/dashboard/content/calendar','c-kpi':'/dashboard/content/kpi',
@@ -44,12 +44,12 @@ function renderDash(){
  const g0=NAV.find(g=>g.items.some(x=>x[0]===tab));if(g0)openG.add(g0.k);
  renderSide();ss.set('ll-ui',tab);
  const u=TAB_URL[tab];if(u&&location.pathname==='/dashboard')history.replaceState({tab},'',u);
- const gset=['g-ov','g-up','g-plan','g-kpi'],cset=['c-ov','c-trk','c-up','c-plan','c-cal','c-kpi'],fset=['rep','adm','perf','mem','intg','master','sub','mkt','due','h-kpi','h-str'],real=['ov','leads','set','quo','inv','cli','port','lp'],v=tab==='land'?'lp':gset.includes(tab)?'gd':cset.includes(tab)?'cd':fset.includes(tab)?'fd':real.includes(tab)?tab:'ph';
- ['ov','leads','set','quo','inv','cli','gd','cd','fd','ph','port','lp'].forEach(t=>$('#t-'+t).classList.toggle('hidden',t!==v));
- if(v==='ov')renderOv();if(v==='leads')renderLeads();if(v==='set'){renderSet();if(typeof renderCms==='function')renderCms()}if(v==='quo')renderQuo();if(v==='inv')renderInv();if(v==='cli')renderCli();if(v==='ph')renderPh();if(v==='gd')renderDesign();if(v==='cd')renderContent();if(v==='fd')renderFin();if(v==='lp')renderLp();
+ const gset=['g-ov','g-up','g-plan','g-kpi'],cset=['c-ov','c-trk','c-up','c-plan','c-cal','c-kpi'],fset=['rep','adm','perf','mem','intg','master','sub','mkt','due','h-kpi','h-str'],real=['ov','leads','set','quo','inv','cli','port','lp','nl'],v=tab==='land'?'lp':gset.includes(tab)?'gd':cset.includes(tab)?'cd':fset.includes(tab)?'fd':real.includes(tab)?tab:'ph';
+ ['ov','leads','set','quo','inv','cli','gd','cd','fd','ph','port','lp','nl'].forEach(t=>$('#t-'+t).classList.toggle('hidden',t!==v));
+ if(v==='ov')renderOv();if(v==='leads')renderLeads();if(v==='set'){renderSet();if(typeof renderCms==='function')renderCms()}if(v==='quo')renderQuo();if(v==='inv')renderInv();if(v==='cli')renderCli();if(v==='ph')renderPh();if(v==='gd')renderDesign();if(v==='cd')renderContent();if(v==='fd')renderFin();if(v==='lp')renderLp();if(v==='nl'&&typeof renderNl==='function')renderNl();
 }
 const NAV=[
- {k:'admin',n:'Admin',c:'#15179e',ic:'<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/>',items:[['adm','Business Overview'],['perf','Team Performance'],['mem','Members & Permissions'],['h-kpi','KPI & Targets'],['h-str','Restrictions & Strikes'],['intg','Integrations (API)'],['land','Landing Page']]},
+ {k:'admin',n:'Admin',c:'#15179e',ic:'<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/>',items:[['adm','Business Overview'],['perf','Team Performance'],['mem','Members & Permissions'],['h-kpi','KPI & Targets'],['h-str','Restrictions & Strikes'],['intg','Integrations (API)'],['land','Landing Page'],['nl','Newsletter']]},
  {k:'acc',n:'Accounts',c:'#0f9f8f',ic:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/>',items:[['master','Master Account'],['sub','Sub Account'],['due','Dues & Installments']]},
  {k:'sales',n:'Sales & CRM',c:'#2955d7',ic:'<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/>',items:[['ov','Overview'],['leads','Lead List'],['quo','Quotations'],['inv','Invoices & Payments'],['cli','Clients & Portal'],['mkt','Marketing Spend'],['set','Landing & Lead Settings']]},
  {k:'content',n:'Content',c:'#e8590c',ic:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/>',items:[['c-ov','Overview & Leaderboard'],['c-trk','Video Tracking'],['c-up','Upload Work'],['c-plan','3-Day Roadmap'],['c-cal','Delivery Calendar'],['c-kpi','KPI & Time']]},
@@ -59,7 +59,7 @@ const NAV=[
  {k:'guide',n:'System Guide',admin:1,c:'#5f3dc4',ic:'<path d="M4 4h11a3 3 0 013 3v13H7a3 3 0 01-3-3z"/><path d="M18 20H7a3 3 0 01-3-3M8 8h6M8 12h6"/>',items:[['guide','Full System Guide']]}
 ];
 const TAB_PERM={
- adm:'admin.overview',perf:'admin.performance',mem:'admin.members.view','h-kpi':'admin.kpi.view','h-str':'admin.discipline.view',intg:'admin.settings.view',land:'admin.landing',
+ adm:'admin.overview',perf:'admin.performance',mem:'admin.members.view','h-kpi':'admin.kpi.view','h-str':'admin.discipline.view',intg:'admin.settings.view',land:'admin.landing',nl:'admin.landing',
  master:'acc.master.view',sub:'acc.sub.view',due:'acc.dues.view',
  ov:'menu.sales',leads:'sales.leads.view',quo:'sales.quotations.view',inv:'sales.invoices.view',cli:'sales.clients.view',mkt:'sales.marketing.view',set:'sales.cms.view',port:'sales.cms.view',
  'c-ov':'content.overview','c-trk':'content.tracking.view','c-up':'content.upload.create','c-plan':'content.roadmap.view','c-cal':'content.calendar.view','c-kpi':'content.kpi.view',

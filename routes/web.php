@@ -91,6 +91,7 @@ Route::middleware('staff')->prefix('/dashboard')->group(function () {
         'admin/restrictions' => 'h-str',
         'admin/integrations' => 'intg',
         'admin/landing-page' => 'land',
+        'admin/newsletter' => 'nl',
         'accounts/master' => 'master',
         'accounts/sub' => 'sub',
         'accounts/dues' => 'due',

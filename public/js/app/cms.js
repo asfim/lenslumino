@@ -90,7 +90,6 @@ function renderCms(){
    +`<div class="cms-grid2">${cmsField('cm-sl1','Headline Line 1 (white)',SI.hero_line1)+cmsField('cm-sl2','Headline Line 2 (blue)',SI.hero_line2)}</div>`
    +cmsField('cm-ssub','Subtitle (separate words with ·)',SI.hero_subtitle)
    +`<div class="cms-grid2">${cmsField('cm-sc1','Primary Button',SI.hero_cta1)+cmsField('cm-sc2','WhatsApp Button',SI.hero_cta2)}</div>`
-   +`<button type="button" class="btn" data-cmssave="site_hero">Save Hero</button>`
    +`<h4 style="margin:24px 0 4px">Site Images</h4><p class="small">এই ৪টা ছবি হিরো স্লাইডার, সার্ভিস, পোর্টফোলিও আর Stats অংশে ব্যবহার হয়। স্লাইডারের আরেকটা ছবি আসে Landing Page → Hero & Image থেকে।</p>`
    +`<div class="cms-cardgrid">${[0,1,2,3].map(i=>`<div class="cms-card">
     <div class="cms-imgprev">${cImgs[i]?`<img src="${esc(cImgs[i])}" alt="Image ${i+1}">`:`<span class="small">Image ${i+1} · No image</span>`}</div>
@@ -99,7 +98,8 @@ function renderCms(){
      <label class="btn sm" style="cursor:pointer;flex:1">Upload<input type="file" accept="image/jpeg,image/png,image/webp" data-cmsimg="site${i+1}" hidden></label>
      ${cImgs[i]?`<button type="button" class="btn ghost sm rbac-del" data-cmsimgdel="site${i+1}">Remove</button>`:''}
     </div>
-   </div>`).join('')}</div>`;
+   </div>`).join('')}</div>`
+   +`<button type="button" class="btn" style="margin-top:18px" data-cmssave="site_hero">Save Hero</button>`;
  }else if(cmsTab==='sabout'){
   body=`<div class="cms-grid2">${cmsField('cm-aey','Small Label',SI.about_eyebrow)+cmsField('cm-abt','Button',SI.about_btn)}</div>`
    +`<div class="cms-grid2">${cmsField('cm-ati','Headline',SI.about_title)+cmsField('cm-ahl','Highlighted Words (blue, after the headline)',SI.about_highlight)}</div>`
@@ -127,7 +127,7 @@ function renderCms(){
      <input type="hidden" data-k="img" value="${esc(url?(paths[i]||''):'')}"><b class="cms-pf-name">${i+1}. ${n}</b></div>`}).join('')}</div>`
    +`<div class="cms-svc-actions"><span></span><button type="button" class="btn" data-cmssave="site_portfolio">Save Portfolio</button></div>`;
  }else if(cmsTab==='sstats'){
-  body=`<p class="small">সর্বোচ্চ ৪টা। ব্যাকগ্রাউন্ডের ছবি Hero → Site Images-এর Image 4।</p>`
+  body=`<div style="margin-bottom:20px">${cmsImageBox('stats','Stats Background Image',IM.stats)}</div><p class="small">Up to 4 stats. Without a background image, Hero → Site Images → Image 4 is shown.</p>`
    +cmsListEditor('cl-sstats',SI.stats,[{k:'number',l:'Number (e.g. 24h)'},{k:'label',l:'Label'}],'+ Add Stat')
    +`<div style="margin-top:12px"><button type="button" class="btn" data-cmssave="site_stats">Save Stats</button></div>`;
  }else if(cmsTab==='prob'){
@@ -154,8 +154,8 @@ function renderCms(){
   body=`<div class="cms-grid2">${cmsField('cm-nlt','Title',SI.newsletter_title)+cmsField('cm-nlb','Button',SI.newsletter_btn)}</div>`
    +cmsField('cm-nlx','Text',SI.newsletter_text,true)+cmsField('cm-nlp','Email Box Placeholder',SI.newsletter_placeholder)
    +`<button type="button" class="btn" data-cmssave="newsletter">Save Newsletter</button>`
-   +`<div class="rbac-top" style="margin-top:24px"><div><h4 style="margin:0">Subscribers (${subs.length})</h4><div class="small">মেইন সাইটের Contact অংশের ফর্ম থেকে আসা ইমেইল</div></div>${subs.length?'<button type="button" class="btn ghost sm" data-nlcsv>Download CSV</button>':''}</div>`
-   +(subs.length?`<div class="tw"><table class="stack"><thead><tr><th>#</th><th>Email</th><th>Subscribed</th><th></th></tr></thead><tbody>${subs.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.email)}</td><td>${x.at?new Date(x.at).toLocaleDateString('en-GB'):''}</td><td><button type="button" class="ib mdel" data-nldel="${x.id}" title="Remove">✕<span>Remove</span></button></td></tr>`).join('')}</tbody></table></div>`:'<p class="small">এখনো কেউ সাবস্ক্রাইব করেননি।</p>');
+   +`<div class="rbac-top" style="margin-top:24px"><div><h4 style="margin:0">Subscribers (${subs.length})</h4><div class="small">Emails submitted through the newsletter form in the Contact section of the main website</div></div>${subs.length?'<button type="button" class="btn ghost sm" data-nlcsv>Download CSV</button>':''}</div>`
+   +(subs.length?`<div class="tw"><table class="stack"><thead><tr><th>#</th><th>Email</th><th>Subscribed</th><th></th></tr></thead><tbody>${subs.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.email)}</td><td>${x.at?new Date(x.at).toLocaleDateString('en-GB'):''}</td><td><button type="button" class="ib mdel" data-nldel="${x.id}" title="Remove">✕<span>Remove</span></button></td></tr>`).join('')}</tbody></table></div>`:'<p class="small">No subscribers yet.</p>');
  }else if(cmsTab==='foot'){
   body=`<p class="small">Everything in the main site footer is controlled here. The Services column syncs automatically from Main Site → Services, and Office comes from Main Site → Contact.</p>`
    +`<h4 style="margin:14px 0 8px">Brand Column</h4>`
@@ -207,7 +207,7 @@ function renderCms(){
  }
  box.innerHTML=`<div class="rbac-top"><div><h3 style="margin:0">Website &amp; Landing Page Content (Dynamic CMS)</h3><div class="small">Changes saved here go live immediately on Landing Page (/) and Main Website (/site)</div></div>
   <div style="display:flex;gap:8px"><a class="btn ghost sm" href="${URLS.landing}" target="_blank" rel="noopener">View Landing ↗</a><a class="btn ghost sm" href="${URLS.site}" target="_blank" rel="noopener">View Site ↗</a></div></div>
-  ${CMS_GROUPS.map(([g,tabs])=>`<div class="cms-group"><div class="cms-glabel">${g}</div><div class="tabs cms-tabs">${tabs.map(([k,n],i)=>`<button type="button" class="${cmsTab===k?'on':''}" data-cmstab="${k}"><i>${i+1}</i>${n}</button>`).join('')}</div></div>`).join('')}
+  ${CMS_GROUPS.map(([g,tabs])=>`<div class="cms-group"><div class="cms-glabel">${g}</div><div class="tabs cms-tabs">${tabs.map(([k,n],i)=>`<button type="button" class="${cmsTab===k?'on':''}" data-cmstab="${k}"><i>${i+1}</i>${n}${k==='news'&&(S.subscribers||[]).length?` (${S.subscribers.length})`:''}</button>`).join('')}</div></div>`).join('')}
   <div class="cms-body">${body}</div>`;
  if(cmsTab==='partners'&&typeof renderPartners==='function')renderPartners();
 }
@@ -236,7 +236,7 @@ $('#cms-panel')?.addEventListener('input',e=>{
 $('#cms-panel')?.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.cmstab){cmsTab=d.cmstab;renderCms();return}
- if(d.nldel){ask('এই ইমেইলটা সাবস্ক্রাইবার লিস্ট থেকে সরাবেন?',{danger:1,ok:'হ্যাঁ, সরান'}).then(y=>y&&busy(b,async()=>{if(await act('/cms/subscribers/'+d.nldel+'/remove',{})){renderCms();toast('Subscriber removed')}}));return}
+ if(d.nldel){ask('Remove this email from the subscriber list?',{danger:1,ok:'Yes, Remove'}).then(y=>y&&busy(b,async()=>{if(await act('/cms/subscribers/'+d.nldel+'/remove',{})){renderCms();toast('Subscriber removed')}}));return}
  if(d.nlcsv!=null){const rows=[['Email','Subscribed'],...(S.subscribers||[]).map(x=>[x.email,x.at?new Date(x.at).toISOString().slice(0,10):''])];
   const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n'),a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='newsletter-subscribers.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);return}
@@ -291,4 +291,38 @@ $('#cms-panel')?.addEventListener('click',async e=>{
   };
   busy(b,async()=>{if(await act('/cms',{section:sec,payload:payloads[sec]()})){renderCms();toast('Website content saved')}});
  }
+});
+
+/* ---------- Dedicated Newsletter Subscribers Page (Admin -> Newsletter) ---------- */
+let nlQuery='';
+function downloadNlCsv(){
+ const rows=[['Email','Subscribed'],...(S.subscribers||[]).map(x=>[x.email,x.at?new Date(x.at).toISOString().slice(0,10):''])];
+ const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n'),a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='newsletter-subscribers.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function renderNl(){
+ const box=$('#t-nl');if(!box)return;
+ const all=S.subscribers||[];
+ const q=nlQuery.trim().toLowerCase();
+ const list=q?all.filter(x=>(x.email||'').toLowerCase().includes(q)):all;
+ const week=Date.now()-7*864e5,recent=all.filter(x=>x.at&&x.at>=week).length;
+ box.innerHTML=`<div class="dh"><div><div class="small">Admin</div><h1>Newsletter Subscribers</h1><div class="small">Emails submitted through the newsletter form on the main website</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost sm" data-nl-cms>Edit Newsletter Text</button>${all.length?'<button type="button" class="btn sm" data-nl-csv>Download CSV</button>':''}</div></div>
+  <div class="kpis" style="margin-bottom:18px">
+   <div class="kpi"><div class="l">Total Subscribers</div><div class="v">${all.length}</div></div>
+   <div class="kpi"><div class="l">Last 7 Days</div><div class="v">${recent}</div></div>
+  </div>
+  <div class="panel">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+    <h3 style="margin:0">Subscriber List (${list.length})</h3>
+    <input class="inp" id="nl-search" type="search" placeholder="Search email..." value="${esc(nlQuery)}" style="max-width:280px">
+   </div>
+   ${list.length?`<div class="tw"><table class="stack"><thead><tr><th>#</th><th>Email</th><th>Subscribed</th><th></th></tr></thead><tbody>${list.map((x,i)=>`<tr><td>${i+1}</td><td><a href="mailto:${esc(x.email)}" style="color:inherit;text-decoration:none">${esc(x.email)}</a></td><td>${x.at?new Date(x.at).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}):'—'}</td><td><button type="button" class="ib mdel" data-nl-del="${x.id}" title="Remove">✕<span>Remove</span></button></td></tr>`).join('')}</tbody></table></div>`:`<p class="small" style="margin:16px 0">${q?'No matching email found.':'No subscribers yet. When someone submits their email on the website, it will appear here.'}</p>`}
+  </div>`;
+}
+$('#t-nl')?.addEventListener('input',e=>{if(e.target.id==='nl-search'){nlQuery=e.target.value;const pos=e.target.selectionStart;renderNl();const el=$('#nl-search');if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch{}}}});
+$('#t-nl')?.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.nlCsv!=null){downloadNlCsv();return}
+ if(b.dataset.nlCms!=null){cmsTab='news';tab='set';renderDash();if(TAB_URL.set)history.pushState({tab:'set'},'',TAB_URL.set);return}
+ if(b.dataset.nlDel){ask('Remove this email from the subscriber list?',{danger:1,ok:'Yes, Remove'}).then(y=>y&&busy(b,async()=>{if(await act('/cms/subscribers/'+b.dataset.nlDel+'/remove',{})){renderNl();toast('Subscriber removed')}}));}
 });

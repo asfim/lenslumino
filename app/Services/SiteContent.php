@@ -187,6 +187,7 @@ class SiteContent
             'site' => 'site-hero',
             'site1', 'site2', 'site3', 'site4' => 'site-card-'.substr($target, 4),
             'about' => 'about',
+            'stats' => 'stats-bg',
             default => 'hero',
         };
         foreach (['webp', 'png', 'jpg', 'jpeg'] as $ext) {
@@ -245,6 +246,7 @@ class SiteContent
             'images' => [
                 'landing' => self::heroImageUrl('landing'),
                 'about' => self::heroImageUrl('about'),
+                'stats' => self::heroImageUrl('stats'),
                 'site_cards' => [
                     self::heroImageUrl('site1'),
                     self::heroImageUrl('site2'),

@@ -7,6 +7,7 @@
   $img4 = $siteImage('site4', 'site-card-4.jpg');
   $imgHero = $siteImage('landing', 'hero.jpg');
   $imgAbout = \App\Services\SiteContent::heroImageUrl('about') ?? $imgHero;
+  $imgStats = \App\Services\SiteContent::heroImageUrl('stats') ?? $img4;
   $serviceImages = [$img1, $img3, $img2, $imgHero, $img4];
   $llServices = $sh['site_services'] ?? [];
 @endphp
@@ -169,7 +170,7 @@
   </div>
 </section>
 
-<section class="parallax-band" id="stats" style="background-image: url('{{ $img4 }}');">
+<section class="parallax-band" id="stats" style="background-image: url('{{ $imgStats }}');">
   <div class="parallax-stats">
     @foreach ($sh['stats'] ?? [] as $stat)
       <div class="stat-item">
