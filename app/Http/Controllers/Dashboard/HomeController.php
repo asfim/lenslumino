@@ -29,12 +29,12 @@ class HomeController extends DashboardController
         $key = 'staff-login:'.strtolower($data['email']).'|'.$request->ip();
 
         if (RateLimiter::tooManyAttempts($key, 5)) {
-            return back()->withInput(['email' => $data['email']])->withErrors(['email' => 'অনেকবার ভুল হয়েছে। এক মিনিট পর আবার চেষ্টা করুন']);
+            return back()->withInput(['email' => $data['email']])->withErrors(['email' => 'Too many failed attempts. Try again in a minute']);
         }
         if (! Auth::attempt(['email' => $data['email'], 'password' => $data['password'], 'active' => true], true)) {
             RateLimiter::hit($key);
 
-            return back()->withInput(['email' => $data['email']])->withErrors(['email' => 'ইমেইল বা পাসওয়ার্ড মেলেনি']);
+            return back()->withInput(['email' => $data['email']])->withErrors(['email' => 'Email or password is incorrect']);
         }
 
         RateLimiter::clear($key);
@@ -62,10 +62,10 @@ class HomeController extends DashboardController
     public function password(Request $request): JsonResponse
     {
         $data = $request->validate(['current' => 'required|string', 'password' => ['required', 'string', 'max:255', Password::min(8)]]);
-        abort_unless(Hash::check($data['current'], $this->user()->password), 422, 'এখনকার পাসওয়ার্ড মেলেনি');
+        abort_unless(Hash::check($data['current'], $this->user()->password), 422, 'Your current password is incorrect');
 
         $this->user()->update(['password' => $data['password']]);
-        $this->log('নিজের পাসওয়ার্ড বদলেছেন');
+        $this->log('Changed their password');
 
         return response()->json(['ok' => true]);
     }
@@ -77,10 +77,10 @@ class HomeController extends DashboardController
             'current' => 'required|string',
             'email' => 'required|email|max:255|unique:users,email,'.$user->id,
         ]);
-        abort_unless(Hash::check($data['current'], $user->password), 422, 'এখনকার পাসওয়ার্ড মেলেনি');
+        abort_unless(Hash::check($data['current'], $user->password), 422, 'Your current password is incorrect');
 
         $user->update(['email' => $data['email']]);
-        $this->log('নিজের ইমেইল বদলেছেন');
+        $this->log('Changed their email');
 
         return response()->json(['ok' => true, 'email' => $data['email']]);
     }
@@ -90,7 +90,7 @@ class HomeController extends DashboardController
     {
         abort_unless($this->user()->hasMenu('sales', 'admin'), 403);
         $data = $request->validate(['what' => 'required|in:overview,leads', 'count' => 'nullable|integer|min:0']);
-        $this->log($data['what'] === 'leads' ? 'লিড লিস্ট এক্সপোর্ট: '.($data['count'] ?? 0).'টা' : 'ওভারভিউ এক্সপোর্ট (Excel)');
+        $this->log($data['what'] === 'leads' ? 'Lead list exported: '.($data['count'] ?? 0).' leads' : 'Overview exported (Excel)');
 
         return $this->state([]);
     }

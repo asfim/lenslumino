@@ -16,10 +16,13 @@ use App\Models\VideoStage;
 use App\Support\Bangla;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Traits\Localizable;
 
 /** Design and video work: creating it from a package, moving it along, and measuring progress. */
 class Production
 {
+    use Localizable;
+
     /** Create the design order and video cards a package calls for. Safe to call twice. */
     public function onboard(Client $client): string
     {
@@ -36,7 +39,7 @@ class Production
                 'onboarded_at' => now(),
             ]);
             $this->rebuildPlan();
-            $made[] = Bangla::digits($designs).'টি ডিজাইন';
+            $made[] = Bangla::digits($designs).' designs';
         }
 
         if (($videos = $count('video')) && ! $client->videoOrder()->exists()) {
@@ -47,14 +50,14 @@ class Production
             ]);
             foreach (range(1, $videos) as $i) {
                 // No stage yet: the first deadline starts when a cinematographer picks the card up.
-                $order->jobs()->create(['title' => $name.' · ভিডিও '.Bangla::digits($i)]);
+                $order->jobs()->create(['title' => $this->withLocale('bn', fn () => $name.' · ভিডিও '.Bangla::digits($i))]);
             }
-            $made[] = Bangla::digits($videos).'টি ভিডিও কার্ড';
+            $made[] = Bangla::digits($videos).' video cards';
         }
 
         $summary = implode(', ', $made);
         if ($summary !== '') {
-            AuditLog::record("$name অনবোর্ড: $summary নিজে থেকে তৈরি", '');
+            AuditLog::record("$name onboarded: $summary created automatically", '');
         }
 
         return $summary;
@@ -97,13 +100,13 @@ class Production
             return null;
         }
         if ($client->quotation->cancelled_at) {
-            return 'এই ক্লায়েন্টের প্যাকেজ বাতিল হয়েছে';
+            return "This client's package has been cancelled";
         }
         if ($client->quotation->locked) {
-            return 'পেমেন্ট বাকি থাকায় এই ক্লায়েন্টের কাজ লক করা আছে। অ্যাডমিনকে জানান';
+            return "This client's work is locked because a payment is due. Let the admin know";
         }
         if (! $user->isAdmin() && $this->suspended($client)) {
-            return '২য় কিস্তি বাকি, তাই এই ক্লায়েন্টের ডেলিভারি সাময়িক স্থগিত';
+            return "The 2nd installment is due, so this client's deliveries are paused";
         }
 
         return null;
@@ -117,8 +120,8 @@ class Production
 
         if ($second?->status === Invoice::NOT_SENT && $this->progress($client)['percent'] >= 50) {
             $second->update(['status' => Invoice::SENT, 'issued_at' => now(), 'due_at' => now()->addDays(3)]);
-            $client->lead->timeline('৫০% কাজ শেষ: ২য় কিস্তির ইনভয়েস '.Bangla::money($second->amount).' চালু হয়েছে');
-            AuditLog::record($client->code.': ৫০% কাজ শেষ, ২য় কিস্তির ইনভয়েস নিজে থেকে চালু', '');
+            $client->lead->timeline('50% of work done: 2nd installment invoice of '.Bangla::money($second->amount).' issued');
+            AuditLog::record($client->code.': 50% of work done, 2nd installment invoice issued automatically', '');
         }
     }
 
@@ -291,7 +294,7 @@ class Production
             }
             Restriction::create([
                 'member_id' => $stage->member_id,
-                'reason' => 'ডেডলাইন মিস: '.$stage->job->title.' · '.VideoJob::STAGES[$stage->stage],
+                'reason' => 'Missed deadline: '.$stage->job->title.' · '.VideoJob::STAGES[$stage->stage],
                 'automatic' => true,
                 'at' => $stage->due_at,
             ]);

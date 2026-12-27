@@ -24,7 +24,7 @@ class AdminController extends DashboardController
     {
         $member = User::create($this->memberInput($request));
         $member->syncAccessFromLegacyColumns();
-        $this->log($member->name.' মেম্বার হিসেবে যোগ হয়েছে');
+        $this->log($member->name.' added as a member');
 
         return $this->state(self::EVERYTHING);
     }
@@ -32,7 +32,7 @@ class AdminController extends DashboardController
     public function updateMember(Request $request, User $member, Production $production): JsonResponse
     {
         $data = $this->memberInput($request, $member);
-        abort_if($member->is($this->user()) && $data['role'] !== 'admin', 422, 'নিজের অ্যাডমিন রোল নিজে সরানো যাবে না');
+        abort_if($member->is($this->user()) && $data['role'] !== 'admin', 422, 'You cannot remove your own admin role');
 
         DB::transaction(function () use ($member, $data, $production) {
             $lostPosition = $member->department === 'content'
@@ -42,7 +42,7 @@ class AdminController extends DashboardController
             if ($lostPosition) {
                 $production->reassignFrom($member);
             }
-            $this->log($member->name.'-এর তথ্য ও পারমিশন বদলানো হয়েছে');
+            $this->log($member->name."'s details and permissions updated");
         });
 
         return $this->state(self::EVERYTHING);
@@ -51,12 +51,12 @@ class AdminController extends DashboardController
     /** They can no longer sign in, but every record keeps their name. */
     public function removeMember(User $member, Production $production): JsonResponse
     {
-        abort_if($member->is($this->user()), 422, 'নিজের অ্যাকাউন্ট নিজে মোছা যাবে না');
+        abort_if($member->is($this->user()), 422, 'You cannot delete your own account');
 
         DB::transaction(function () use ($member, $production) {
             $member->forceFill(['active' => false, 'remember_token' => null])->save();
             $production->reassignFrom($member);
-            $this->log($member->name.' মেম্বার তালিকা থেকে বাদ');
+            $this->log($member->name.' removed from the member list');
         });
 
         return $this->state(self::EVERYTHING);
@@ -81,7 +81,7 @@ class AdminController extends DashboardController
         ]);
         // The admin menu holds salaries and permissions, so it only comes with the admin role.
         $menus = array_values(array_diff($data['menus'] ?? [], ['admin']));
-        abort_if($data['role'] !== 'admin' && $menus === [], 422, 'অন্তত একটি মেনু বাছুন');
+        abort_if($data['role'] !== 'admin' && $menus === [], 422, 'Select at least one menu');
 
         $fields = [
             'menus' => $menus,
@@ -104,8 +104,8 @@ class AdminController extends DashboardController
     {
         $data = $request->validate(['key' => 'required|in:d,c,cm,cam,camd,sw', 'value' => 'required|integer|between:1,1000']);
         Setting::write('kpi', [$data['key'] => (int) $data['value']] + Setting::read('kpi'));
-        $names = ['d' => 'ডিজাইনার', 'c' => 'এডিটর', 'cm' => 'এডিটর মিনিমাম', 'cam' => 'সিনেমাটোগ্রাফার', 'camd' => 'শুটের দিন', 'sw' => 'স্ক্রিপ্ট রাইটার'];
-        $this->log('KPI টার্গেট: '.$names[$data['key']].' '.Bangla::digits($data['value']).' করা হয়েছে');
+        $names = ['d' => 'Designer', 'c' => 'Editor', 'cm' => 'Editor minimum', 'cam' => 'Cinematographer', 'camd' => 'Shoot days', 'sw' => 'Script writer'];
+        $this->log('KPI target: '.$names[$data['key']].' set to '.Bangla::digits($data['value']));
 
         return $this->state(['fin']);
     }
@@ -114,7 +114,7 @@ class AdminController extends DashboardController
     {
         $data = $request->validate(['amt' => 'required|integer|between:1,1000000000', 'rw' => 'nullable|string|max:200']);
         Setting::write('target', ['amt' => (int) $data['amt'], 'rw' => $data['rw'] ?? '']);
-        $this->log('মাসিক সেল লক্ষ্য '.Bangla::money($data['amt']).' ঠিক করা হয়েছে');
+        $this->log('Monthly sales target set to '.Bangla::money($data['amt']));
 
         return $this->state(['sales']);
     }
@@ -123,7 +123,7 @@ class AdminController extends DashboardController
     {
         $days = $request->validate(['days' => 'required|array|size:4', 'days.*' => 'required|integer|between:1,30'])['days'];
         Setting::write('stage_days', array_map('intval', array_values($days)));
-        $this->log('কনটেন্টের ধাপের সময় '.Bangla::digits(implode(' / ', $days)).' দিন করা হয়েছে');
+        $this->log('Content stage durations set to '.Bangla::digits(implode(' / ', $days)).' days');
 
         return $this->state(['content']);
     }
@@ -135,7 +135,7 @@ class AdminController extends DashboardController
             'pun' => 'required|array|size:3', 'pun.*' => 'required|string|max:160',
         ]);
         Setting::write('discipline', ['per' => (int) $data['per'], 'max' => (int) $data['max'], 'pun' => array_values($data['pun'])]);
-        $this->log('রেস্ট্রিকশনের নিয়ম বদলানো হয়েছে');
+        $this->log('Restriction rules updated');
 
         return $this->state(['disc']);
     }
@@ -145,7 +145,7 @@ class AdminController extends DashboardController
         $data = $request->validate(['member' => 'required|integer', 'why' => 'required|string|max:400']);
         $member = User::active()->whereIn('department', ['design', 'content'])->findOrFail($data['member']);
         Restriction::create(['member_id' => $member->id, 'reason' => $data['why'], 'at' => now()]);
-        $this->log($member->name.'-কে রেস্ট্রিকশন দেওয়া হয়েছে: '.$data['why']);
+        $this->log($member->name.' restricted: '.$data['why']);
 
         return $this->state(['disc']);
     }
@@ -153,7 +153,7 @@ class AdminController extends DashboardController
     public function liftRestriction(Request $request, Restriction $restriction): JsonResponse
     {
         $why = $request->validate(['why' => 'required|string|max:300'])['why'];
-        $this->log($restriction->member->name.'-এর রেস্ট্রিকশন মুছে ফেলা হয়েছে ('.$restriction->reason.') · কারণ: '.$why);
+        $this->log('Restriction removed for '.$restriction->member->name.' ('.$restriction->reason.') · Reason: '.$why);
         $restriction->delete();
 
         return $this->state(['disc']);
@@ -169,7 +169,7 @@ class AdminController extends DashboardController
             'email' => 'nullable|email|max:120', 'address' => 'nullable|string|max:200',
         ]);
         Setting::write('company', array_map(fn ($value) => $value ?? '', $data));
-        $this->log('ব্যবসার নম্বর ও ঠিকানা বদলানো হয়েছে');
+        $this->log('Business phone and address updated');
 
         return $this->state(['settings']);
     }
@@ -183,7 +183,7 @@ class AdminController extends DashboardController
             'services.*.2' => 'required|in:post,ad,motion,video,other',
         ])['services'];
         Setting::write('services', array_map(fn (array $row) => [$row[0], (int) $row[1], $row[2]], array_values($rows)));
-        $this->log('সার্ভিস ও দামের তালিকা বদলানো হয়েছে');
+        $this->log('Services and price list updated');
 
         return $this->state(['settings']);
     }
@@ -213,7 +213,7 @@ class AdminController extends DashboardController
             }
         }
         Setting::write('work_samples', $workData);
-        $this->log('পোর্টফোলিওর কাজের নমুনা আপডেট হয়েছে');
+        $this->log('Portfolio samples updated');
 
         return response()->json(['ok' => true, 'work' => $workData]);
     }
@@ -250,7 +250,7 @@ class AdminController extends DashboardController
     public function newLandingLink(): JsonResponse
     {
         SiteContent::newLandingToken();
-        $this->log('ল্যান্ডিং পেজের নতুন লিংক তৈরি হয়েছে, আগের লিংক বন্ধ');
+        $this->log('New landing page link created, old link disabled');
 
         return response()->json(['url' => SiteContent::landingUrl()]);
     }
@@ -260,7 +260,7 @@ class AdminController extends DashboardController
     {
         $offer = $request->validate(['offer' => 'required|in:default,audit,content,call'])['offer'];
         Setting::write('offer', $offer);
-        $this->log('ল্যান্ডিং পেজের অফার বদলানো হয়েছে: '.$offer);
+        $this->log('Landing page offer updated: '.$offer);
 
         return $this->state(['settings']);
     }

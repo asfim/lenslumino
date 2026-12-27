@@ -18,7 +18,7 @@ abstract class DashboardController extends Controller
 
     protected function adminOnly(): void
     {
-        abort_unless($this->user()->isAdmin(), 403, 'এটা শুধু অ্যাডমিন করতে পারবেন');
+        abort_unless($this->user()->isAdmin(), 403, 'Only an admin can do this');
     }
 
     protected function state(array $parts, array $extra = []): JsonResponse

@@ -132,7 +132,7 @@ class CmsController extends DashboardController
         if (in_array($data['section'], ['cases', 'site_services', 'site_portfolio'], true)) {
             $this->removeUnusedListImages($content);
         }
-        $this->log('ওয়েবসাইট কনটেন্ট আপডেট: '.$data['section']);
+        $this->log('Website content updated: '.$data['section']);
 
         return $this->state(['settings']);
     }
@@ -140,7 +140,7 @@ class CmsController extends DashboardController
     public function removeSubscriber(NewsletterSubscriber $subscriber): JsonResponse
     {
         $subscriber->delete();
-        $this->log('নিউজলেটার থেকে ইমেইল সরানো: '.$subscriber->email);
+        $this->log('Email removed from newsletter: '.$subscriber->email);
 
         return $this->state(['settings']);
     }
@@ -178,7 +178,7 @@ class CmsController extends DashboardController
         }
         $prefix = $this->prefixFor($data['target']);
         $request->file('image')->move($dir, "$prefix.$ext");
-        $this->log('হিরো ইমেজ আপলোড: '.$data['target']);
+        $this->log('Hero image uploaded: '.$data['target']);
 
         return $this->state(['settings']);
     }
@@ -187,7 +187,7 @@ class CmsController extends DashboardController
     {
         $target = $request->validate(['target' => 'required|in:landing,site,site1,site2,site3,site4,about,stats'])['target'];
         $this->removeFiles($target);
-        $this->log('হিরো ইমেজ মুছে ফেলা হয়েছে: '.$target);
+        $this->log('Hero image deleted: '.$target);
 
         return $this->state(['settings']);
     }

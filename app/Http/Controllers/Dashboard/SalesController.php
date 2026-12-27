@@ -13,10 +13,13 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Traits\Localizable;
 
-/** Quotations, invoices and client cards. */
+/** Quotations, invoices and client cards. Messages meant for the client stay in Bengali. */
 class SalesController extends DashboardController
 {
+    use Localizable;
+
     private const AFTER_PAYMENT = ['leads', 'sales', 'fin', 'design', 'content'];
 
     public function __construct(private SalesFlow $flow) {}
@@ -52,7 +55,7 @@ class SalesController extends DashboardController
             $quotation = Quotation::lockForUpdate()->findOrFail($quotation->id);
             $booked = $quotation->status === Quotation::CONFIRMED;
             abort_if($booked && ($quotation->cancelled_at || $quotation->pay_later_at || ! $quotation->invoice(1)?->isOpen()), 422,
-                'অ্যাডভান্সের টাকা এসে গেছে বা কাজ শুরু হয়েছে, তাই কোটেশন আর বদলানো যাবে না');
+                'The advance has been paid or work has started, so the quotation can no longer be changed');
 
             $quotation->update($fields);
             $quotation->items()->delete();
@@ -60,7 +63,7 @@ class SalesController extends DashboardController
             if ($booked) {
                 $this->flow->rebalance($quotation);
             }
-            $this->log('কোটেশন এডিট: '.$quotation->number().' · '.Bangla::money($quotation->load('items')->total()));
+            $this->log('Quotation edited: '.$quotation->number().' · '.Bangla::money($quotation->load('items')->total()));
         });
 
         return $this->state(['sales'], ['id' => $quotation->id]);
@@ -70,7 +73,7 @@ class SalesController extends DashboardController
     public function sendQuotation(Request $request, Quotation $quotation): JsonResponse
     {
         $this->authorizeQuotation($quotation);
-        abort_if($quotation->status === Quotation::CONFIRMED, 422, 'এই কোটেশন আগেই কনফার্ম হয়েছে');
+        abort_if($quotation->status === Quotation::CONFIRMED, 422, 'This quotation is already confirmed');
         $message = $request->validate(['msg' => 'required|string|max:4000'])['msg'];
         $lead = $quotation->lead;
 
@@ -79,7 +82,7 @@ class SalesController extends DashboardController
             if ($lead->status < Lead::PROPOSED) {
                 $lead->update(['status' => Lead::PROPOSED]);
             }
-            $lead->timeline('কোটেশন WhatsApp-এ পাঠানো: '.$quotation->number());
+            $lead->timeline('Quotation sent on WhatsApp: '.$quotation->number());
         });
 
         return $this->state(['leads', 'sales'], ['whatsapp' => $this->whatsapp($lead->phone, $message)]);
@@ -98,17 +101,17 @@ class SalesController extends DashboardController
     public function sendInvoice(Invoice $invoice): JsonResponse
     {
         $quotation = $this->authorizeQuotation($invoice->quotation);
-        abort_if($invoice->status < Invoice::NOT_SENT, 422, 'এই ইনভয়েস বাতিল হয়েছে');
+        abort_if($invoice->status < Invoice::NOT_SENT, 422, 'This invoice has been cancelled');
 
         if ($invoice->status === Invoice::NOT_SENT) {
             $invoice->update(['status' => Invoice::SENT, 'issued_at' => now(), 'due_at' => $invoice->due_at ?? now()->addDays(3)]);
-            $this->log($invoice->number().' পাঠানো হয়েছে · '.$quotation->lead->business);
+            $this->log($invoice->number().' sent · '.$quotation->lead->business);
         }
-        $text = "আসসালামু আলাইকুম, {$quotation->lead->name}।\n"
+        $text = $this->withLocale('bn', fn () => "আসসালামু আলাইকুম, {$quotation->lead->name}।\n"
             .($invoice->status === Invoice::PAID ? 'আপনার পেমেন্টের রিসিট: ' : 'LensLumino-এর ইনভয়েস: ').$invoice->number()."\n"
             .'টাকা: '.Bangla::money($invoice->amount)
             .($invoice->isOpen() && $invoice->due_at ? "\nশেষ তারিখ: ".Bangla::date($invoice->due_at) : '')
-            ."\n\n".$quotation->publicUrl();
+            ."\n\n".$quotation->publicUrl());
 
         return $this->state(['sales'], ['whatsapp' => $this->whatsapp($quotation->lead->phone, $text)]);
     }
@@ -116,11 +119,11 @@ class SalesController extends DashboardController
     public function remind(Invoice $invoice): JsonResponse
     {
         $quotation = $this->authorizeQuotation($invoice->quotation);
-        abort_unless($invoice->isOpen(), 422, 'এই ইনভয়েসে বকেয়া নেই');
-        $this->log('বকেয়া রিমাইন্ডার: '.$quotation->lead->business.' · '.$invoice->number());
-        $text = "আসসালামু আলাইকুম, {$quotation->lead->name}।\n{$invoice->number()}-এর ".Bangla::money($invoice->amount)
+        abort_unless($invoice->isOpen(), 422, 'This invoice has nothing outstanding');
+        $this->log('Payment reminder: '.$quotation->lead->business.' · '.$invoice->number());
+        $text = $this->withLocale('bn', fn () => "আসসালামু আলাইকুম, {$quotation->lead->name}।\n{$invoice->number()}-এর ".Bangla::money($invoice->amount)
             .' এখনো বাকি আছে'.($invoice->due_at ? ' (শেষ তারিখ '.Bangla::date($invoice->due_at).')' : '').'। সুবিধামতো নিচের লিংক থেকে পরিশোধ করে TrxID দিন।'
-            ."\n\n".$quotation->publicUrl();
+            ."\n\n".$quotation->publicUrl());
 
         return $this->state([], ['whatsapp' => $this->whatsapp($quotation->lead->phone, $text)]);
     }
@@ -134,10 +137,10 @@ class SalesController extends DashboardController
             $invoice = Invoice::lockForUpdate()->findOrFail($invoice->id);
             $other = $quotation->invoice($invoice->installment === 1 ? 2 : 1);
             $total = $quotation->total();
-            abort_if($invoice->status < Invoice::NOT_SENT || $invoice->status >= Invoice::CHECKING, 422, 'এই ইনভয়েস আর বদলানো যাবে না');
-            abort_if($data['amt'] > $total, 422, 'প্যাকেজের মোটের চেয়ে বেশি দেওয়া যাবে না');
+            abort_if($invoice->status < Invoice::NOT_SENT || $invoice->status >= Invoice::CHECKING, 422, 'This invoice can no longer be changed');
+            abort_if($data['amt'] > $total, 422, 'The amount cannot exceed the package total');
             abort_if($other->status >= Invoice::CHECKING && $data['amt'] !== $total - $other->amount, 422,
-                'অন্য কিস্তির পেমেন্ট এসে গেছে, তাই মোট ঠিক রাখতে এই টাকা '.Bangla::money($total - $other->amount).' হতে হবে');
+                'The other installment is already paid, so this amount must be '.Bangla::money($total - $other->amount).' to keep the total correct');
 
             $invoice->update([
                 'amount' => $data['amt'],
@@ -147,7 +150,7 @@ class SalesController extends DashboardController
             if ($other->status < Invoice::CHECKING) {
                 $other->update(['amount' => $total - $data['amt']]);
             }
-            $this->log('ইনভয়েস এডিট: '.$invoice->number().' · '.Bangla::money($data['amt']));
+            $this->log('Invoice edited: '.$invoice->number().' · '.Bangla::money($data['amt']));
         });
 
         return $this->state(['sales']);
@@ -158,7 +161,7 @@ class SalesController extends DashboardController
     {
         $this->authorizeQuotation($invoice->quotation);
         $data = $request->validate(['pm' => 'required|integer|between:0,3', 'trx' => ['nullable', 'string', 'max:60', 'regex:/^[A-Za-z0-9 ._\/-]+$/']]);
-        abort_if($data['pm'] < 2 && mb_strlen(trim($data['trx'] ?? '')) < 6, 422, 'বিকাশ বা নগদের TrxID দিন (কমপক্ষে ৬ অক্ষর)');
+        abort_if($data['pm'] < 2 && mb_strlen(trim($data['trx'] ?? '')) < 6, 422, 'Enter the bKash or Nagad TrxID (at least 6 characters)');
         $this->flow->reportPayment($invoice, (int) $data['pm'], $data['trx'] ?? '', null);
 
         return $this->state(['leads', 'sales']);
@@ -175,9 +178,9 @@ class SalesController extends DashboardController
     public function writeOff(Invoice $invoice): JsonResponse
     {
         $this->adminOnly();
-        abort_unless($invoice->isOpen(), 422, 'শুধু বাকি থাকা ইনভয়েস রাইট-অফ করা যায়');
+        abort_unless($invoice->isOpen(), 422, 'Only unpaid invoices can be written off');
         $invoice->update(['status' => Invoice::WRITTEN_OFF, 'written_off_at' => now()]);
-        $this->log('রাইট-অফ: '.$invoice->client->code.' · '.Bangla::money($invoice->amount));
+        $this->log('Write-off: '.$invoice->client->code.' · '.Bangla::money($invoice->amount));
 
         return $this->state(['sales']);
     }
@@ -188,7 +191,7 @@ class SalesController extends DashboardController
     public function welcome(Client $client): JsonResponse
     {
         $this->authorizeClient($client);
-        abort_unless($client->portalOpen(), 422, 'অ্যাডভান্স কনফার্ম হলে পোর্টাল চালু হবে');
+        abort_unless($client->portalOpen(), 422, 'The portal opens once the advance is confirmed');
         if ($client->password === null) {
             $this->issuePassword($client);
         }
@@ -199,9 +202,9 @@ class SalesController extends DashboardController
     public function resetPassword(Client $client): JsonResponse
     {
         $this->authorizeClient($client);
-        abort_unless($client->portalOpen(), 422, 'এই ক্লায়েন্টের পোর্টাল চালু নেই');
+        abort_unless($client->portalOpen(), 422, "This client's portal is not active");
         $this->issuePassword($client);
-        $this->log($client->code.': পোর্টালের নতুন পাসওয়ার্ড তৈরি করা হয়েছে');
+        $this->log($client->code.': new portal password generated');
 
         return $this->loginDetails($client);
     }
@@ -217,9 +220,9 @@ class SalesController extends DashboardController
     public function lock(Quotation $quotation): JsonResponse
     {
         $this->adminOnly();
-        abort_unless($quotation->pay_later_at && ! $quotation->cancelled_at, 422, 'শুধু পে-লেটার ক্লায়েন্টের কাজ লক করা যায়');
+        abort_unless($quotation->pay_later_at && ! $quotation->cancelled_at, 422, 'Only pay-later clients can have their work locked');
         $quotation->update(['locked' => ! $quotation->locked]);
-        $this->log($quotation->lead->business.': কাজ '.($quotation->locked ? 'লক করা হয়েছে' : 'লক খোলা হয়েছে'));
+        $this->log($quotation->lead->business.': work '.($quotation->locked ? 'locked' : 'unlocked'));
 
         return $this->state(['sales']);
     }
@@ -239,11 +242,11 @@ class SalesController extends DashboardController
 
         if ($client = Client::findByCode($key)) {
             $client->update(['renewal_contacted_at' => now()]);
-            $client->lead->timeline('রিনিউ নিয়ে যোগাযোগ করা হয়েছে ('.$this->user()->name.')');
+            $client->lead->timeline('Contacted about renewal ('.$this->user()->name.')');
         } else {
             Setting::write('renewals', Setting::read('renewals') + [$key => now()->getTimestampMs()]);
         }
-        $this->log('রিনিউ ফলো-আপ: '.($client?->lead->business ?? $key));
+        $this->log('Renewal follow-up: '.($client?->lead->business ?? $key));
 
         return $this->state(['leads', 'sales']);
     }
@@ -265,7 +268,7 @@ class SalesController extends DashboardController
             'service' => $item['n'], 'qty' => $item['q'], 'price' => $item['p'], 'kind' => $kinds[$item['n']] ?? 'other',
         ], $data['items']);
         $sum = array_sum(array_map(fn (array $item) => $item['qty'] * $item['price'], $items));
-        abort_if($sum - $data['disc'] <= 0, 422, 'মোট টাকা শূন্যের বেশি হতে হবে, ডিসকাউন্ট মিলিয়ে দেখুন');
+        abort_if($sum - $data['disc'] <= 0, 422, 'The total must be more than zero, check the discount');
 
         return [['discount' => $data['disc'], 'delivery_days' => $data['dl']], $items];
     }
@@ -274,7 +277,7 @@ class SalesController extends DashboardController
     private function authorizeQuotation(Quotation $quotation): Quotation
     {
         $user = $this->user();
-        abort_if($user->seesOnlyOwn() && $quotation->member_id !== null && $quotation->member_id !== $user->id, 403, 'এটা অন্য সেলস মেম্বারের কাজ');
+        abort_if($user->seesOnlyOwn() && $quotation->member_id !== null && $quotation->member_id !== $user->id, 403, 'This belongs to another sales member');
 
         return $quotation;
     }

@@ -33,7 +33,7 @@ class DesignController extends DashboardController
         ]);
         $user = $this->user();
         $member = $user->seesOnlyOwn() ? $user : User::active()->where('department', 'design')->find($data['member'] ?? 0);
-        abort_unless($member?->department === 'design', 422, 'কে ডিজাইন করেছেন বাছুন');
+        abort_unless($member?->department === 'design', 422, 'Select who made the design');
 
         $paths = ['file' => $request->file('file')->store('designs'), 'thumb' => $request->file('thumb')?->store('designs/thumbs')];
         try {
@@ -41,16 +41,16 @@ class DesignController extends DashboardController
                 $order = DesignOrder::lockForUpdate()->findOrFail($data['order']);
                 $round = (int) $data['round'];
                 if ($round === 0) {
-                    $blocked = $order->closed ? 'এই ক্লায়েন্টের প্যাকেজ বাতিল হয়েছে' : $this->production->blockedReason($order->client, $user);
+                    $blocked = $order->closed ? "This client's package has been cancelled" : $this->production->blockedReason($order->client, $user);
                     abort_if($blocked !== null, 422, (string) $blocked);
-                    abort_if($order->done >= $order->total, 422, 'এই ক্লায়েন্টের প্যাকেজের সব ডিজাইন দেওয়া হয়ে গেছে। কারেকশন হলে রাউন্ড বাছুন');
+                    abort_if($order->done >= $order->total, 422, "All designs in this client's package are done. For a correction, choose a round");
                 }
                 $category = (int) $data['category'];
                 $title = (($data['title'] ?? '') ?: $order->name.' · '.DesignJob::CATEGORIES[$category]).self::ROUNDS[$round];
                 $this->production->recordDesign($order, $paths + [
                     'member_id' => $member->id, 'category' => $category, 'round' => $round, 'title' => $title,
                 ]);
-                $this->log('ডিজাইন আপলোড: '.$title.' · '.$member->name);
+                $this->log('Design uploaded: '.$title.' · '.$member->name);
             });
         } catch (\Throwable $e) {
             Storage::delete(array_filter($paths));
@@ -83,7 +83,7 @@ class DesignController extends DashboardController
         $data = $request->validate(['order' => 'required|integer', 'from' => 'required|integer|between:0,2', 'to' => 'required|integer|between:0,2']);
         $plan = $this->production->plan();
         $at = array_search((int) $data['order'], array_column($plan[$data['from']], 'o'), true);
-        abort_if($at === false, 409, 'রোডম্যাপ বদলে গেছে, আবার দেখুন');
+        abort_if($at === false, 409, 'The roadmap has changed, please check again');
 
         [$row] = array_splice($plan[$data['from']], $at, 1);
         $existing = array_search($row['o'], array_column($plan[$data['to']], 'o'), true);
@@ -99,6 +99,6 @@ class DesignController extends DashboardController
 
     private function managePlan(): void
     {
-        abort_if($this->user()->seesOnlyOwn(), 403, 'রোডম্যাপ শুধু ডিজাইন হেড বা অ্যাডমিন বদলাতে পারবেন');
+        abort_if($this->user()->seesOnlyOwn(), 403, 'Only the design head or an admin can change the roadmap');
     }
 }

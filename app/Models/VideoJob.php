@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** One video card. It moves promoter → script → shoot → edit → delivered. */
 class VideoJob extends Model
 {
-    public const STAGES = ['প্রোমোটার সিলেকশন', 'স্ক্রিপ্ট', 'শুটিং', 'এডিটিং'];
+    public const STAGES = ['Promoter selection', 'Script', 'Shooting', 'Editing'];
 
     /** The position responsible for each stage. */
     public const STAGE_POSITIONS = ['cam', 'sw', 'cam', 'ed'];

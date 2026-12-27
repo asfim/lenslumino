@@ -28,17 +28,17 @@ class FinanceController extends DashboardController
         ]);
         $amount = Bangla::money($data['amount']);
         [$note, $log] = match ($data['type']) {
-            'loan' => [$data['note'].'-এর কাছ থেকে লোন', "মাস্টার অ্যাকাউন্টে $amount লোন যোগ · {$data['note']}"],
-            'invest' => [$data['note'].'-এর বিনিয়োগ', "মাস্টার অ্যাকাউন্টে $amount বিনিয়োগ যোগ · {$data['note']}"],
-            'repay' => [$data['note'].'-কে লোন পরিশোধ', "লোন পরিশোধ $amount · {$data['note']}"],
-            'transfer' => [$data['note'], "সাব অ্যাকাউন্টে $amount ট্রান্সফার · {$data['note']}"],
+            'loan' => ['Loan from '.$data['note'], "Loan of $amount added to the master account · {$data['note']}"],
+            'invest' => ['Investment from '.$data['note'], "Investment of $amount added to the master account · {$data['note']}"],
+            'repay' => ['Loan repaid to '.$data['note'], "Loan repayment of $amount · {$data['note']}"],
+            'transfer' => [$data['note'], "Transferred $amount to the sub account · {$data['note']}"],
         };
 
         DB::transaction(function () use ($data, $note, $log) {
             if ($data['type'] === 'repay') {
                 $due = (int) AccountTxn::where('type', 'loan')->lockForUpdate()->sum('amount')
                     - (int) AccountTxn::where('type', 'repay')->sum('amount');
-                abort_if($data['amount'] > $due, 422, 'লোন বাকি '.Bangla::money($due).', এর বেশি পরিশোধ লেখা যাবে না');
+                abort_if($data['amount'] > $due, 422, 'The outstanding loan is '.Bangla::money($due).', you cannot repay more than that');
             }
             AccountTxn::create([
                 'type' => $data['type'], 'amount' => $data['amount'], 'note' => $note, 'user_id' => $this->user()->id, 'at' => now(),
@@ -65,7 +65,7 @@ class FinanceController extends DashboardController
             'receipt' => $request->file('receipt')?->store('receipts'),
             'user_id' => $this->user()->id, 'at' => now(),
         ]);
-        $this->log('সাব অ্যাকাউন্টে '.Bangla::money($data['amount']).' খরচ · '.$data['category'].' · '.$data['project']);
+        $this->log('Sub account expense of '.Bangla::money($data['amount']).' · '.$data['category'].' · '.$data['project']);
 
         return $this->state(['fin']);
     }
@@ -92,7 +92,7 @@ class FinanceController extends DashboardController
             'note' => ($data['note'] ?? '') ?: $data['category'],
             'receipt' => $receipt,
         ]);
-        $this->log('খরচ আপডেট: '.Bangla::money($data['amount']).' · '.$data['category'].' · '.$data['project']);
+        $this->log('Expense updated: '.Bangla::money($data['amount']).' · '.$data['category'].' · '.$data['project']);
 
         return $this->state(['fin']);
     }
@@ -102,7 +102,7 @@ class FinanceController extends DashboardController
         $amt = Bangla::money($expense->amount);
         $cat = $expense->category;
         $expense->delete();
-        $this->log('খরচ মুছে ফেলা হয়েছে: '.$amt.' · '.$cat);
+        $this->log('Expense deleted: '.$amt.' · '.$cat);
 
         return $this->state(['fin']);
     }
@@ -116,14 +116,14 @@ class FinanceController extends DashboardController
             Setting::firstOrCreate(['key' => 'payroll_lock'], ['value' => true]);
             Setting::whereKey('payroll_lock')->lockForUpdate()->first();
             ['tot' => $total, 'done' => $done] = StateBuilder::payroll();
-            abort_if($done >= $total, 422, 'এই মাসের বেতন আগেই খরচে তোলা হয়েছে');
-            abort_if($amount > $total - $done, 422, 'এই মাসে আর '.Bangla::money($total - $done).' বেতন বাকি, এর বেশি তোলা যাবে না');
+            abort_if($done >= $total, 422, "This month's salary has already been recorded as an expense");
+            abort_if($amount > $total - $done, 422, 'Only '.Bangla::money($total - $done).' of salary is left this month, you cannot record more');
 
             Expense::create([
-                'amount' => $amount, 'category' => Expense::SALARY, 'note' => now()->format('m/Y').' মাসের বেতন',
+                'amount' => $amount, 'category' => Expense::SALARY, 'note' => 'Salary for '.now()->format('m/Y'),
                 'project' => 'LensLumino', 'wallet' => 'ব্যাংক', 'user_id' => $this->user()->id, 'at' => now(),
             ]);
-            $this->log('বেতন '.Bangla::money($amount).' সাব অ্যাকাউন্টে খরচ হিসেবে উঠেছে');
+            $this->log('Salary of '.Bangla::money($amount).' recorded as a sub account expense');
         });
 
         return $this->state(['fin']);
@@ -139,7 +139,7 @@ class FinanceController extends DashboardController
         Setting::write('projects', array_values(array_unique($data['projects'])));
         Setting::write('wallets', array_values(array_unique($data['wallets'])));
         Setting::write('sub_warning', (int) ($data['warn'] ?? 0));
-        $this->log('প্রজেক্ট ও অ্যাকাউন্টের তালিকা বদলানো হয়েছে');
+        $this->log('Project and account lists updated');
 
         return $this->state(['fin']);
     }
@@ -157,7 +157,7 @@ class FinanceController extends DashboardController
             foreach ($entries as $ad) {
                 $ad->update(['rate' => $rate, 'amount' => AdSpend::toBdt($ad->usd, $rate, $ad->fee_percent)]);
             }
-            $this->log($data['day'].' তারিখের ডলার রেট ৳'.$rate.' সেট · '.$entries->count().'টি এন্ট্রি নতুন রেটে');
+            $this->log('Dollar rate for '.$data['day'].' set to ৳'.$rate.' · '.$entries->count().' entries moved to the new rate');
 
             return $entries->count();
         });
@@ -170,7 +170,7 @@ class FinanceController extends DashboardController
         $data = $this->adInput($request);
         AdSpend::create($data + ['user_id' => $this->user()->id]);
         Setting::write('card_fee', $data['fee_percent']);
-        $this->log('Meta অ্যাড খরচ $'.$data['usd'].' ('.Bangla::money($data['amount']).') যোগ · '.$data['campaign']);
+        $this->log('Meta ad spend $'.$data['usd'].' ('.Bangla::money($data['amount']).') added · '.$data['campaign']);
 
         return $this->state(['fin']);
     }
@@ -180,7 +180,7 @@ class FinanceController extends DashboardController
         $this->guardPastDay($ad->day->toDateString());
         $data = $this->adInput($request);
         $ad->update($data);
-        $this->log('Meta অ্যাড খরচ বদলানো হয়েছে: $'.$data['usd'].' ('.Bangla::money($data['amount']).') · '.$data['campaign']);
+        $this->log('Meta ad spend updated: $'.$data['usd'].' ('.Bangla::money($data['amount']).') · '.$data['campaign']);
 
         return $this->state(['fin']);
     }
@@ -209,6 +209,6 @@ class FinanceController extends DashboardController
     /** Earlier days are locked for everyone except admins. */
     private function guardPastDay(string $day): void
     {
-        abort_if(! $this->user()->isAdmin() && Carbon::parse($day)->lt(today()), 403, 'আগের দিনের এন্ট্রি লক। ভুল হলে অ্যাডমিনকে বলুন');
+        abort_if(! $this->user()->isAdmin() && Carbon::parse($day)->lt(today()), 403, "Previous days' entries are locked. Ask the admin if something is wrong");
     }
 }

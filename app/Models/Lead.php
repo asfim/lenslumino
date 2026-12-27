@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Lead extends Model
 {
-    public const STATUSES = ['নতুন', 'কল করা হয়েছে', 'আগ্রহী', 'প্রপোজাল পাঠানো', 'সেল হয়েছে', 'হারানো'];
+    public const STATUSES = ['New', 'Called', 'Interested', 'Proposal sent', 'Sold', 'Lost'];
 
     public const PROPOSED = 3;
 

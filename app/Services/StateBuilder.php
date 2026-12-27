@@ -33,9 +33,9 @@ class StateBuilder
 {
     public const PARTS = ['team', 'settings', 'leads', 'sales', 'fin', 'design', 'content', 'disc', 'rbac'];
 
-    public const DEPARTMENT_LABELS = ['sales' => 'সেলস', 'design' => 'গ্রাফিক ডিজাইন', 'content' => 'কনটেন্ট', 'acc' => 'অ্যাকাউন্টস'];
+    public const DEPARTMENT_LABELS = ['sales' => 'Sales', 'design' => 'Graphic Design', 'content' => 'Content', 'acc' => 'Accounts'];
 
-    private const ROLE_LABELS = ['admin' => 'অ্যাডমিন', 'head' => 'ডিপার্টমেন্ট হেড', 'member' => 'মেম্বার'];
+    private const ROLE_LABELS = ['admin' => 'Admin', 'head' => 'Department Head', 'member' => 'Member'];
 
     private const VIEW_ROLES = ['sales' => 'sales', 'design' => 'designer', 'content' => 'content', 'acc' => 'acc'];
 
@@ -78,7 +78,7 @@ class StateBuilder
 
     private function name(?int $id): string
     {
-        return $id ? ($this->members()->firstWhere('id', $id)->name ?? '') : 'অ্যাডমিন';
+        return $id ? ($this->members()->firstWhere('id', $id)->name ?? '') : 'Admin';
     }
 
     private function team(User $user): array
@@ -475,7 +475,7 @@ class StateBuilder
         if ($custom->isNotEmpty()) {
             $groups->push([
                 'key' => 'custom',
-                'label' => 'কাস্টম পারমিশন',
+                'label' => 'Custom permissions',
                 'color' => '#475467',
                 'permissions' => $custom,
             ]);

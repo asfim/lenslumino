@@ -30,7 +30,7 @@ class RolePermissionController extends DashboardController
         $role = Role::create(['name' => $data['name'], 'guard_name' => 'web']);
         $role->syncPermissions($data['permissions'] ?? []);
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
-        $this->log('রোল তৈরি (Spatie): '.$role->name);
+        $this->log('Role created (Spatie): '.$role->name);
 
         return $this->state(['rbac', 'team', 'fin']);
     }
@@ -54,18 +54,18 @@ class RolePermissionController extends DashboardController
 
         $role->syncPermissions($permissions);
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
-        $this->log('রোল আপডেট (Spatie): '.$role->name);
+        $this->log('Role updated (Spatie): '.$role->name);
 
         return $this->state(['rbac', 'team', 'fin']);
     }
 
     public function destroyRole(Role $role): JsonResponse
     {
-        abort_if(in_array($role->name, self::CORE_ROLES, true), 422, 'মূল রোল (admin, head, member) মোছা যাবে না');
+        abort_if(in_array($role->name, self::CORE_ROLES, true), 422, 'Core roles (admin, head, member) cannot be deleted');
         $name = $role->name;
         $role->delete();
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
-        $this->log('রোল মুছে ফেলা হয়েছে (Spatie): '.$name);
+        $this->log('Role deleted (Spatie): '.$name);
 
         return $this->state(['rbac', 'team', 'fin']);
     }
@@ -78,14 +78,14 @@ class RolePermissionController extends DashboardController
 
         $permission = Permission::create(['name' => $data['name'], 'guard_name' => 'web']);
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
-        $this->log('পারমিশন তৈরি (Spatie): '.$permission->name);
+        $this->log('Permission created (Spatie): '.$permission->name);
 
         return $this->state(['rbac', 'team', 'fin']);
     }
 
     public function updatePermission(Request $request, Permission $permission): JsonResponse
     {
-        abort_if(in_array($permission->name, self::CORE_PERMISSIONS, true), 422, 'মূল পারমিশনের নাম বদলানো যাবে না');
+        abort_if(in_array($permission->name, self::CORE_PERMISSIONS, true), 422, 'Core permissions cannot be renamed');
         $data = $request->validate([
             'name' => ['required', 'string', 'max:80', 'regex:/^[a-z0-9._-]+$/', Rule::unique('permissions', 'name')->where('guard_name', 'web')->ignore($permission->id)],
         ]);
@@ -93,18 +93,18 @@ class RolePermissionController extends DashboardController
         $old = $permission->name;
         $permission->update(['name' => $data['name']]);
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
-        $this->log("পারমিশন এডিট (Spatie): $old → {$permission->name}");
+        $this->log("Permission edited (Spatie): $old → {$permission->name}");
 
         return $this->state(['rbac', 'team', 'fin']);
     }
 
     public function destroyPermission(Permission $permission): JsonResponse
     {
-        abort_if(in_array($permission->name, self::CORE_PERMISSIONS, true), 422, 'মূল পারমিশন মোছা যাবে না');
+        abort_if(in_array($permission->name, self::CORE_PERMISSIONS, true), 422, 'Core permissions cannot be deleted');
         $name = $permission->name;
         $permission->delete();
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
-        $this->log('পারমিশন মুছে ফেলা হয়েছে (Spatie): '.$name);
+        $this->log('Permission deleted (Spatie): '.$name);
 
         return $this->state(['rbac', 'team', 'fin']);
     }

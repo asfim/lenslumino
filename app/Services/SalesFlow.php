@@ -49,9 +49,9 @@ class SalesFlow
 
             $this->moveLead($quotation->lead, Lead::PROPOSED);
             $quotation->lead->timeline($by === 'client'
-                ? 'বুকিং: ক্লায়েন্ট লিংক থেকে কোটেশন কনফার্ম করেছেন, ক্লায়েন্ট কোড '.$client->code
-                : 'বুকিং: কোটেশন কনফার্ম, ক্লায়েন্ট কোড '.$client->code.'। অ্যাডভান্স এলে সেল গোনা হবে');
-            AuditLog::record('বুকিং: '.$quotation->lead->business.' · '.Bangla::money($total), $by === 'client' ? 'ক্লায়েন্ট' : null);
+                ? 'Booking: the client confirmed the quotation from the link, client code '.$client->code
+                : 'Booking: quotation confirmed, client code '.$client->code.'. The sale counts once the advance arrives');
+            AuditLog::record('Booking: '.$quotation->lead->business.' · '.Bangla::money($total), $by === 'client' ? 'Client' : null);
 
             return $client;
         });
@@ -62,30 +62,30 @@ class SalesFlow
     {
         return DB::transaction(function () use ($invoice, $method, $trxId, $screenshot) {
             $invoice = Invoice::lockForUpdate()->findOrFail($invoice->id);
-            abort_unless($invoice->isOpen(), 422, 'এই ইনভয়েসে এখন পেমেন্ট জমা দেওয়া যাবে না');
+            abort_unless($invoice->isOpen(), 422, app()->isLocale('en') ? 'A payment cannot be submitted for this invoice now' : 'এই ইনভয়েসে এখন পেমেন্ট জমা দেওয়া যাবে না');
 
             $trxId = strtoupper(trim($trxId));
             abort_if(
                 $trxId !== '' && Invoice::where('trx_id', $trxId)->whereKeyNot($invoice->id)->whereIn('status', [Invoice::CHECKING, Invoice::PAID])->exists(),
-                422, 'এই TrxID আগেই আরেকটা পেমেন্টে ব্যবহার হয়েছে। নম্বরটা মিলিয়ে দেখুন'
+                422, app()->isLocale('en') ? 'This TrxID was already used for another payment. Please check the number' : 'এই TrxID আগেই আরেকটা পেমেন্টে ব্যবহার হয়েছে। নম্বরটা মিলিয়ে দেখুন'
             );
 
             $invoice->update([
                 'status' => Invoice::CHECKING, 'method' => $method, 'trx_id' => $trxId ?: null,
                 'screenshot' => $screenshot ?? $invoice->screenshot,
             ]);
-            $invoice->quotation->lead->timeline('পেমেন্টের তথ্য জমা হয়েছে: '.$invoice->number().($trxId ? ' · TrxID '.$trxId : ''));
+            $invoice->quotation->lead->timeline('Payment details submitted: '.$invoice->number().($trxId ? ' · TrxID '.$trxId : ''));
 
             return $invoice;
         });
     }
 
-    /** "টাকা পেয়েছি". For the advance this is the moment a booking becomes a sale. */
+    /** "Payment received". For the advance this is the moment a booking becomes a sale. */
     public function confirmPayment(Invoice $invoice, User $user): string
     {
         return DB::transaction(function () use ($invoice, $user) {
             $invoice = Invoice::lockForUpdate()->findOrFail($invoice->id);
-            abort_unless($invoice->status === Invoice::CHECKING, 422, 'এই ইনভয়েসে যাচাই করার মতো পেমেন্ট নেই');
+            abort_unless($invoice->status === Invoice::CHECKING, 422, 'This invoice has no payment to verify');
 
             $invoice->update(['status' => Invoice::PAID, 'paid_at' => now(), 'confirmed_by' => $user->id]);
             $quotation = $invoice->quotation;
@@ -93,20 +93,20 @@ class SalesFlow
 
             if ($quotation->locked) {
                 $quotation->update(['locked' => false]);
-                AuditLog::record($client->code.': পেমেন্ট আসায় কাজের লক নিজে থেকে খুলে গেছে', '');
+                AuditLog::record($client->code.': work unlocked automatically after payment', '');
             }
 
             $isAdvance = $invoice->installment === 1;
-            AuditLog::record($client->code.': '.($isAdvance ? 'অ্যাডভান্স' : '২য় কিস্তি').' '.Bangla::money($invoice->amount).' পাওয়া গেছে');
+            AuditLog::record($client->code.': '.($isAdvance ? 'Advance' : '2nd installment').' of '.Bangla::money($invoice->amount).' received');
 
             if (! $isAdvance) {
-                $quotation->lead->timeline('২য় কিস্তি '.Bangla::money($invoice->amount).' পাওয়া গেছে');
+                $quotation->lead->timeline('2nd installment of '.Bangla::money($invoice->amount).' received');
 
                 return '';
             }
 
             $this->moveLead($quotation->lead, Lead::SOLD);
-            $quotation->lead->timeline('অ্যাডভান্স '.Bangla::money($invoice->amount).' পাওয়া গেছে, সেলস কনফার্ম করেছেন: সেল গোনা হলো');
+            $quotation->lead->timeline('Advance of '.Bangla::money($invoice->amount).' received and confirmed by sales: sale counted');
 
             return $this->production->onboard($client);
         });
@@ -118,7 +118,7 @@ class SalesFlow
         return DB::transaction(function () use ($quotation) {
             $quotation = Quotation::lockForUpdate()->findOrFail($quotation->id);
             $first = $quotation->invoice(1);
-            abort_if($quotation->status !== Quotation::CONFIRMED || $quotation->cancelled_at || $quotation->pay_later_at || ! $first || $first->status === Invoice::PAID, 422, 'এই ক্লায়েন্টে পে-লেটার চালু করা যাবে না');
+            abort_if($quotation->status !== Quotation::CONFIRMED || $quotation->cancelled_at || $quotation->pay_later_at || ! $first || $first->status === Invoice::PAID, 422, 'Pay later cannot be enabled for this client');
 
             $quotation->update(['pay_later_at' => now(), 'locked' => false]);
             $first->update([
@@ -127,8 +127,8 @@ class SalesFlow
                 'due_at' => now()->addDays(30),
             ]);
             $this->moveLead($quotation->lead, Lead::SOLD);
-            $quotation->lead->timeline('পে-লেটার (ট্রাস্টেড ক্লায়েন্ট): কাজ আগে শুরু, ইনভয়েসের শেষ তারিখ '.Bangla::date($first->due_at));
-            AuditLog::record('পে-লেটার চালু: '.$quotation->lead->business);
+            $quotation->lead->timeline('Pay later (trusted client): work starts first, invoice due '.Bangla::date($first->due_at));
+            AuditLog::record('Pay later enabled: '.$quotation->lead->business);
 
             return $this->production->onboard($quotation->client);
         });
@@ -138,10 +138,10 @@ class SalesFlow
     {
         DB::transaction(function () use ($quotation, $reason, $refund) {
             $quotation = Quotation::lockForUpdate()->findOrFail($quotation->id);
-            abort_if($quotation->cancelled_at !== null || $quotation->status !== Quotation::CONFIRMED, 422, 'এই প্যাকেজ আগেই বাতিল হয়েছে বা এখনো কনফার্ম হয়নি');
+            abort_if($quotation->cancelled_at !== null || $quotation->status !== Quotation::CONFIRMED, 422, 'This package is already cancelled or not yet confirmed');
 
             $paid = (int) $quotation->invoices->where('status', Invoice::PAID)->sum('amount');
-            abort_if($refund > $paid, 422, 'পরিশোধ হয়েছে '.Bangla::money($paid).', এর বেশি ফেরত দেওয়া যাবে না');
+            abort_if($refund > $paid, 422, 'Only '.Bangla::money($paid).' has been paid, you cannot refund more than that');
             $writeOff = $quotation->total() - $paid;
 
             $quotation->update([
@@ -158,9 +158,9 @@ class SalesFlow
                 ]);
             }
             $lead->update(['status' => Lead::LOST, 'lost_reason' => $reason]);
-            $detail = $reason.($refund ? ' · রিফান্ড '.Bangla::money($refund) : '').' · রাইট-অফ '.Bangla::money($writeOff);
-            $lead->timeline('ক্যানসেল: '.$detail);
-            AuditLog::record('ক্যানসেল: '.$lead->business.' · '.$detail);
+            $detail = $reason.($refund ? ' · Refund '.Bangla::money($refund) : '').' · Write-off '.Bangla::money($writeOff);
+            $lead->timeline('Cancelled: '.$detail);
+            AuditLog::record('Cancelled: '.$lead->business.' · '.$detail);
 
             $this->production->close($quotation->client);
         });

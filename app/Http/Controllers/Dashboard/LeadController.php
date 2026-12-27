@@ -48,9 +48,9 @@ class LeadController extends DashboardController
                 'source' => 'manual', 'manual_source' => $source, 'status' => $data['st'],
                 'owner_id' => $owner?->id, 'arrived_at' => now(),
             ]);
-            $lead->timeline("$user->name হাতে যোগ করেছেন ($source)");
+            $lead->timeline("Added manually by $user->name ($source)");
             if ($owner) {
-                $lead->timeline($owner->name.'-কে অ্যাসাইন করা হয়েছে');
+                $lead->timeline('Assigned to '.$owner->name);
             }
             if (! empty($data['note'])) {
                 $lead->note($data['note'], $user->name);
@@ -63,13 +63,13 @@ class LeadController extends DashboardController
     public function assign(Request $request, Lead $lead): JsonResponse
     {
         $owner = $this->salesMember($request->validate(['owner' => 'nullable|integer'])['owner'] ?? null);
-        $old = $lead->owner?->name ?? 'কেউ না';
+        $old = $lead->owner?->name ?? 'nobody';
 
         if ($lead->owner_id !== $owner?->id) {
             $lead->update(['owner_id' => $owner?->id]);
             $by = ' ('.$this->user()->name.')';
-            $lead->timeline(($owner ? $owner->name.'-কে অ্যাসাইন করা হয়েছে' : 'অ্যাসাইন সরানো হয়েছে').$by);
-            $this->log("লিড অ্যাসাইন: $lead->business · $old থেকে ".($owner?->name ?? 'কেউ না'));
+            $lead->timeline(($owner ? 'Assigned to '.$owner->name : 'Unassigned').$by);
+            $this->log("Lead reassigned: $lead->business · from $old to ".($owner?->name ?? 'nobody'));
         }
 
         return $this->state(['leads']);
@@ -80,12 +80,12 @@ class LeadController extends DashboardController
         $status = (int) $request->validate(['st' => 'required|integer|between:0,5'])['st'];
         $sold = $lead->quotations()->where('status', Quotation::CONFIRMED)->whereNull('cancelled_at')->exists();
 
-        abort_if($status === Lead::SOLD && $lead->status !== Lead::SOLD, 422, 'অ্যাডভান্স পেমেন্ট কনফার্ম হলে "সেল হয়েছে" নিজে থেকে বসে, হাতে দেওয়া যায় না');
-        abort_if($lead->status === Lead::SOLD && $status !== Lead::SOLD && $sold, 422, 'এই লিডে সেল হয়ে গেছে। বাতিল করতে হলে ক্লায়েন্ট কার্ড থেকে ক্যানসেল করুন');
+        abort_if($status === Lead::SOLD && $lead->status !== Lead::SOLD, 422, '"Sold" is set automatically when the advance payment is confirmed and cannot be set manually');
+        abort_if($lead->status === Lead::SOLD && $status !== Lead::SOLD && $sold, 422, 'This lead is already sold. To cancel it, use Cancel on the client card');
 
         if ($status !== $lead->status) {
             $lead->update(['status' => $status, 'lost_reason' => $status === Lead::LOST ? $lead->lost_reason : null]);
-            $lead->timeline('স্ট্যাটাস: '.Lead::STATUSES[$status]);
+            $lead->timeline('Status: '.Lead::STATUSES[$status]);
         }
 
         return $this->state(['leads']);
@@ -96,7 +96,7 @@ class LeadController extends DashboardController
         $date = $request->validate(['date' => 'nullable|date_format:Y-m-d'])['date'] ?? null;
         $at = $date ? Carbon::parse($date)->setTime(10, 0) : null;
         $lead->update(['follow_up_at' => $at]);
-        $lead->timeline($at ? 'পরের ফলো-আপ: '.Bangla::date($at) : 'ফলো-আপের তারিখ সরানো হয়েছে');
+        $lead->timeline($at ? 'Next follow-up: '.Bangla::date($at) : 'Follow-up date removed');
 
         return $this->state(['leads']);
     }
@@ -104,9 +104,9 @@ class LeadController extends DashboardController
     public function lost(Request $request, Lead $lead): JsonResponse
     {
         $reason = $request->validate(['reason' => 'required|string|max:160'])['reason'];
-        abort_unless($lead->status === Lead::LOST, 422, 'আগে স্ট্যাটাস "হারানো" করুন');
+        abort_unless($lead->status === Lead::LOST, 422, 'Set the status to "Lost" first');
         $lead->update(['lost_reason' => $reason]);
-        $lead->timeline('হারানোর কারণ: '.$reason);
+        $lead->timeline('Lost reason: '.$reason);
 
         return $this->state(['leads']);
     }
@@ -114,7 +114,7 @@ class LeadController extends DashboardController
     public function note(Request $request, Lead $lead): JsonResponse
     {
         $lead->note($request->validate(['x' => 'required|string|max:2000'])['x'], $this->user()->name);
-        $lead->timeline('নোট যোগ হয়েছে');
+        $lead->timeline('Note added');
 
         return $this->state(['leads']);
     }
@@ -137,8 +137,8 @@ class LeadController extends DashboardController
                 }
             }
         }
-        abort_unless(isset($columns['name'], $columns['phone']), 422, 'প্রথম সারিতে "নাম" আর "ফোন" কলাম থাকতে হবে');
-        abort_if(count($rows) > 3000, 422, 'একবারে সর্বোচ্চ ৩০০০ সারি আমদানি করা যায়');
+        abort_unless(isset($columns['name'], $columns['phone']), 422, 'The first row must have "Name" and "Phone" columns');
+        abort_if(count($rows) > 3000, 422, 'You can import at most 3000 rows at a time');
 
         $owner = $this->user()->seesOnlyOwn() ? $this->user() : null;
         $known = Lead::pluck('phone')->flip();
@@ -168,20 +168,20 @@ class LeadController extends DashboardController
                     'name' => $cell('name', 120), 'phone' => $phone, 'business' => $cell('biz', 160) ?: $cell('name', 120), 'link' => $cell('link', 255),
                     'source' => 'manual', 'manual_source' => 'ফাইল আমদানি', 'owner_id' => $owner?->id, 'arrived_at' => now(),
                 ]);
-                $lead->timeline('ফাইল থেকে আমদানি ('.$this->user()->name.')');
+                $lead->timeline('Imported from file ('.$this->user()->name.')');
                 if ($cell('note', 2000) !== '') {
                     $lead->note($cell('note', 2000), $this->user()->name);
                 }
                 $added++;
             }
         });
-        $this->log("ফাইল থেকে লিড আমদানি: {$added}টা");
+        $this->log("Leads imported from file: {$added}");
 
         return $this->state(['leads'], compact('added', 'duplicate', 'invalid'));
     }
 
     private function salesMember(?int $id): ?User
     {
-        return $id === null ? null : User::active()->where('department', 'sales')->find($id) ?? abort(422, 'এই মেম্বারকে অ্যাসাইন করা যাবে না');
+        return $id === null ? null : User::active()->where('department', 'sales')->find($id) ?? abort(422, 'This member cannot be assigned');
     }
 }

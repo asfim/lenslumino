@@ -10,7 +10,7 @@ class RequireMenu
 {
     public function handle(Request $request, Closure $next, string ...$menus)
     {
-        abort_unless($request->user()->hasMenu(...$menus), 403, 'এই কাজের অনুমতি আপনার নেই');
+        abort_unless($request->user()->hasMenu(...$menus), 403, "You don't have permission to do this");
 
         return $next($request);
     }
