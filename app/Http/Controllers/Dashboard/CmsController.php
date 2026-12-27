@@ -15,7 +15,7 @@ class CmsController extends DashboardController
     public function save(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'section' => 'required|in:landing_hero,site_hero,logos,problems,why,form,services,cases,process,site_process,reviews,faq,cta,site_work,site_partners,contact,newsletter,footer',
+            'section' => 'required|in:landing_hero,site_hero,site_about,site_services,site_portfolio,site_stats,logos,problems,why,form,services,cases,process,site_process,reviews,faq,cta,site_partners,contact,newsletter,footer',
             'payload' => 'required|array',
         ]);
 
@@ -23,7 +23,6 @@ class CmsController extends DashboardController
         $p = $data['payload'];
         if ($data['section'] === 'services') {
             $content['landing']['services_title'] = $this->str($p, 'landing_title', 160);
-            $content['site']['services_title'] = $this->str($p, 'site_title', 160);
         }
 
         match ($data['section']) {
@@ -43,18 +42,11 @@ class CmsController extends DashboardController
                 'form_title' => $this->str($p, 'title', 160),
                 'form_sub' => $this->str($p, 'sub', 300),
             ]),
-            'site_work' => $content['site'] = array_replace($content['site'], [
-                'work_title' => $this->str($p, 'title', 160),
-                'work_note' => $this->str($p, 'note', 300),
-            ]),
             'site_partners' => $content['site'] = array_replace($content['site'], ['partners_title' => $this->str($p, 'title', 160)]),
             'contact' => $content['site'] = array_replace($content['site'], [
                 'contact_title' => $this->str($p, 'title', 160),
                 'contact_text' => $this->str($p, 'text', 500),
                 'contact_btn' => $this->str($p, 'btn', 80),
-                'contact_card_title' => $this->str($p, 'card_title', 160),
-                'contact_card_text' => $this->str($p, 'card_text', 400),
-                'contact_wa_btn' => $this->str($p, 'wa_btn', 80),
                 'contact_office' => $this->str($p, 'office', 200),
             ]),
             'newsletter' => $content['site'] = array_replace($content['site'], [
@@ -65,15 +57,34 @@ class CmsController extends DashboardController
             ]),
             'footer' => $content['site'] = array_replace($content['site'], ['footer_text' => $this->str($p, 'text', 300)]),
             'site_hero' => $content['site'] = array_replace($content['site'], [
-                'hero_tag' => $this->str($p, 'hero_tag', 160),
-                'hero_title' => $this->str($p, 'hero_title', 200),
-                'hero_sub1' => $this->str($p, 'hero_sub1', 400),
-                'hero_sub2' => $this->str($p, 'hero_sub2', 400),
-                'hero_btn1' => $this->str($p, 'hero_btn1', 80),
-                'hero_btn2' => $this->str($p, 'hero_btn2', 80),
-                'hero_cards' => is_array($p['hero_cards'] ?? null)
-                    ? array_map(fn ($v) => mb_substr(trim((string) $v), 0, 40), array_slice(array_values($p['hero_cards']), 0, 4))
-                    : ($content['site']['hero_cards'] ?? ['রিলস', 'প্রোডাক্ট ফটো', 'ডিজাইন', 'অ্যাড']),
+                'hero_eyebrow' => $this->str($p, 'eyebrow', 80),
+                'hero_line1' => $this->str($p, 'line1', 80),
+                'hero_line2' => $this->str($p, 'line2', 80),
+                'hero_subtitle' => $this->str($p, 'subtitle', 200),
+                'hero_cta1' => $this->str($p, 'cta1', 40),
+                'hero_cta2' => $this->str($p, 'cta2', 40),
+            ]),
+            'site_about' => $content['site'] = array_replace($content['site'], [
+                'about_eyebrow' => $this->str($p, 'eyebrow', 80),
+                'about_title' => $this->str($p, 'title', 160),
+                'about_highlight' => $this->str($p, 'highlight', 80),
+                'about_text' => $this->str($p, 'text', 2000),
+                'about_btn' => $this->str($p, 'btn', 60),
+            ]),
+            'site_services' => $content['site'] = array_replace($content['site'], [
+                'services_title' => $this->str($p, 'title', 160),
+                'site_services' => $this->rows($p['items'] ?? [], ['tab' => 80, 'h1' => 80, 'h2' => 80, 'desc' => 600]),
+                'service_tags' => array_values(array_filter(array_map(
+                    fn ($tag) => mb_substr(trim((string) $tag), 0, 40),
+                    array_slice(is_array($p['tags'] ?? null) ? $p['tags'] : [], 0, 3),
+                ))),
+            ]),
+            'site_portfolio' => $content['site'] = array_replace($content['site'], [
+                'portfolio_title' => $this->str($p, 'title', 200),
+                'portfolio_btn' => $this->str($p, 'btn', 60),
+            ]),
+            'site_stats' => $content['site'] = array_replace($content['site'], [
+                'stats' => array_slice($this->rows($p['items'] ?? [], ['number' => 20, 'label' => 80]), 0, 4),
             ]),
             'problems' => $content['landing'] = array_replace($content['landing'], [
                 'problems_title' => $this->str($p, 'title', 160),

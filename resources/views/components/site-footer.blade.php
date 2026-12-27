@@ -23,11 +23,9 @@
       <div>
         <h4 class="llf-title">Services</h4>
         <ul class="llf-links">
-          <li><a href="#offer">Content Marketing</a></li>
-          <li><a href="#offer">Branding &amp; Graphic Design</a></li>
-          <li><a href="#offer">Social Media Management</a></li>
-          <li><a href="#offer">Business Growth Consultancy</a></li>
-          <li><a href="#offer">Meta Ads Service</a></li>
+          @foreach ($site['site_services'] ?? [] as $service)
+            <li><a href="#offer">{{ $service['tab'] }}</a></li>
+          @endforeach
         </ul>
       </div>
       <div>

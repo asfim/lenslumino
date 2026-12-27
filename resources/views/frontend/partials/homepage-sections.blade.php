@@ -1,48 +1,59 @@
+@php
+  $sh = $cms['site'] ?? \App\Services\SiteContent::defaults()['site'];
+  $siteImage = fn (string $target, string $file) => \App\Services\SiteContent::heroImageUrl($target) ?? asset("images/$file");
+  $img1 = $siteImage('site1', 'site-card-1.jpg');
+  $img2 = $siteImage('site2', 'site-card-2.jpg');
+  $img3 = $siteImage('site3', 'site-card-3.jpg');
+  $img4 = $siteImage('site4', 'site-card-4.jpg');
+  $imgHero = $siteImage('landing', 'hero.jpg');
+  $serviceImages = [$img1, $img3, $img2, $imgHero, $img4];
+  $llServices = $sh['site_services'] ?? [];
+@endphp
 <section class="hero-three-panel-ba swiper" id="home">
   <div class="swiper-wrapper">
     <div class="swiper-slide">
       <div class="panel-layout">
-        <div class="side-panel left" style="background-image: url('{{ asset('images/hero.jpg') }}');"></div>
+        <div class="side-panel left" style="background-image: url('{{ $imgHero }}');"></div>
         <div class="center-panel-ba">
-          <img class="slider-image" src="{{ asset('images/site-card-1.jpg') }}" alt="LensLumino Content Production">
+          <img class="slider-image" src="{{ $img1 }}" alt="LensLumino Content Production">
           <div class="hero-slider-overlay"></div>
         </div>
-        <div class="side-panel right" style="background-image: url('{{ asset('images/site-card-2.jpg') }}');"></div>
+        <div class="side-panel right" style="background-image: url('{{ $img2 }}');"></div>
       </div>
     </div>
     <div class="swiper-slide">
       <div class="panel-layout">
-        <div class="side-panel left" style="background-image: url('{{ asset('images/site-card-3.jpg') }}');"></div>
+        <div class="side-panel left" style="background-image: url('{{ $img3 }}');"></div>
         <div class="center-panel-ba">
-          <img class="slider-image" src="{{ asset('images/hero.jpg') }}" alt="LensLumino Creative Studio">
+          <img class="slider-image" src="{{ $imgHero }}" alt="LensLumino Creative Studio">
           <div class="hero-slider-overlay"></div>
         </div>
-        <div class="side-panel right" style="background-image: url('{{ asset('images/site-card-4.jpg') }}');"></div>
+        <div class="side-panel right" style="background-image: url('{{ $img4 }}');"></div>
       </div>
     </div>
     <div class="swiper-slide">
       <div class="panel-layout">
-        <div class="side-panel left" style="background-image: url('{{ asset('images/site-card-2.jpg') }}');"></div>
+        <div class="side-panel left" style="background-image: url('{{ $img2 }}');"></div>
         <div class="center-panel-ba">
-          <img class="slider-image" src="{{ asset('images/site-card-3.jpg') }}" alt="LensLumino Branding & Design">
+          <img class="slider-image" src="{{ $img3 }}" alt="LensLumino Branding & Design">
           <div class="hero-slider-overlay"></div>
         </div>
-        <div class="side-panel right" style="background-image: url('{{ asset('images/site-card-1.jpg') }}');"></div>
+        <div class="side-panel right" style="background-image: url('{{ $img1 }}');"></div>
       </div>
     </div>
   </div>
 
   <!-- Persistent Hero Text Overlay -->
   <div class="hero-center-text-fixed">
-    <span class="hero-eyebrow">Creative Content Studio</span>
-    <h1 class="hero-title-main">We Build Brands <br>
-      <span class="hero-title-sub">That Stand Out</span>
+    @if (filled($sh['hero_eyebrow']))<span class="hero-eyebrow">{{ $sh['hero_eyebrow'] }}</span>@endif
+    <h1 class="hero-title-main">{{ $sh['hero_line1'] }} <br>
+      <span class="hero-title-sub">{{ $sh['hero_line2'] }}</span>
     </h1>
-    <p class="hero-subtitle">Strategy <i>·</i> Content <i>·</i> Design <i>·</i> Meta Ads</p>
+    @if (filled($sh['hero_subtitle']))<p class="hero-subtitle">{!! collect(explode('·', $sh['hero_subtitle']))->map(fn ($part) => e(trim($part)))->filter()->implode(' <i>·</i> ') !!}</p>@endif
     <div class="hero-btns-v4">
-      <a href="#offer" class="btn-primary-v4">Get Started</a>
+      <a href="#offer" class="btn-primary-v4">{{ $sh['hero_cta1'] }}</a>
       <a href="#s-ct" class="btn-dark-v4" data-wa>
-        <i class="fa-brands fa-whatsapp"></i> Free Audit
+        <i class="fa-brands fa-whatsapp"></i> {{ $sh['hero_cta2'] }}
       </a>
     </div>
   </div>
@@ -53,11 +64,10 @@
 
 <section class="intro about-section" id="about">
   <div class="about-content">
-    <span class="about-eyebrow">ABOUT LENSLUMINO</span>
-    <h1>We Build Brands That <span>Stand Out</span></h1>
-    <p>LensLumino is a creative content marketing and business growth agency helping online brands, student consultancies, travel agencies, visa processing firms, and real estate businesses win attention and drive real sales.<br /><br />
-    We deliver scripting, video production, branding, graphic design, social media management, and Meta ads — all under one dedicated team. Simply share your goals and our experts handle the rest to make your brand stand out.</p>
-    <a href="#s-ct" class="btn-mini" data-wa>Get Started Free <i class="fa-solid fa-arrow-right-long"></i></a>
+    <span class="about-eyebrow">{{ $sh['about_eyebrow'] }}</span>
+    <h1>{{ $sh['about_title'] }} @if (filled($sh['about_highlight']))<span>{{ $sh['about_highlight'] }}</span>@endif</h1>
+    <p>{!! nl2br(e($sh['about_text'])) !!}</p>
+    <a href="#s-ct" class="btn-mini" data-wa>{{ $sh['about_btn'] }} <i class="fa-solid fa-arrow-right-long"></i></a>
   </div>
 
   <div class="about-media">
@@ -66,54 +76,15 @@
       <div class="frame-corners top-right"></div>
       <div class="frame-corners bottom-left"></div>
       <div class="frame-corners bottom-right"></div>
-      <img src="{{ asset('images/hero.jpg') }}" alt="LensLumino Team">
+      <img src="{{ $imgHero }}" alt="LensLumino Team">
     </div>
   </div>
 </section>
 
-@php
-  $llServices = [
-    [
-      'tab' => 'Content Marketing',
-      'h1' => 'Content',
-      'h2' => 'Marketing',
-      'desc' => 'Complete scripting, shooting, and editing. Sales, Review, Story-based, and OVC content, reels, and product photography built to convert viewers into buyers.',
-      'img' => 'images/site-card-1.jpg',
-    ],
-    [
-      'tab' => 'Branding & Graphic Design',
-      'h1' => 'Branding &',
-      'h2' => 'Graphic Design',
-      'desc' => 'Logos, brand colors and identity systems, social media posts, cover designs, and scroll-stopping ad creatives tailored for your audience.',
-      'img' => 'images/site-card-3.jpg',
-    ],
-    [
-      'tab' => 'Social Media Management',
-      'h1' => 'Social Media',
-      'h2' => 'Management',
-      'desc' => 'Strategic content calendars, consistent posting, persuasive captions, and complete page setup focused on growing reach and genuine engagement.',
-      'img' => 'images/site-card-2.jpg',
-    ],
-    [
-      'tab' => 'Business Growth Consultancy',
-      'h1' => 'Business Growth',
-      'h2' => 'Consultancy',
-      'desc' => 'In-depth business audits, content audits, growth roadmaps, and full-funnel marketing plans designed around your revenue targets.',
-      'img' => 'images/hero.jpg',
-    ],
-    [
-      'tab' => 'Meta Ads Service',
-      'h1' => 'Meta Ads',
-      'h2' => 'Service',
-      'desc' => 'Facebook and Instagram ad setup, precision targeting, budget optimization, and transparent performance reporting that tracks every taka spent.',
-      'img' => 'images/site-card-4.jpg',
-    ],
-  ];
-@endphp
 
 <section class="scroll-services-section" id="offer" style="--service-count: {{ count($llServices) }}">
   <div class="service-header" style="margin-left: 20px; margin-bottom: 20px; text-align: center;">
-    <h1 style="color:blue">Our Awesome Creative Services</h1>
+    <h1 style="color:blue">{{ $sh['services_title'] }}</h1>
   </div>
   <div class="scroll-services-sticky">
     <!-- Tab Bar -->
@@ -135,7 +106,7 @@
               <div class="frame-corners top-right"></div>
               <div class="frame-corners bottom-left"></div>
               <div class="frame-corners bottom-right"></div>
-              <img src="{{ asset($svc['img']) }}" alt="{{ $svc['tab'] }}">
+              <img src="{{ $serviceImages[$i % count($serviceImages)] }}" alt="{{ $svc['tab'] }}">
             </div>
           </div>
         @endforeach
@@ -147,11 +118,13 @@
             <div class="details-slide-content">
               <h2>{{ $svc['h1'] }} <span class="highlight">{{ $svc['h2'] }}</span></h2>
               <p>{{ $svc['desc'] }}</p>
-              <div class="service-tags">
-                <span>Quality Work</span>
-                <span>Professional</span>
-                <span>24/7 Support</span>
-              </div>
+              @if (! empty($sh['service_tags']))
+                <div class="service-tags">
+                  @foreach ($sh['service_tags'] as $tag)
+                    <span>{{ $tag }}</span>
+                  @endforeach
+                </div>
+              @endif
             </div>
           </div>
         @endforeach
@@ -164,45 +137,39 @@
   <div class="portfolio-container">
     <div class="portfolio-left">
       <div class="portfolio-item side-item reveal">
-        <img src="{{ asset('images/site-card-1.jpg') }}" alt="Reels & Video Production">
+        <img src="{{ $img1 }}" alt="Reels & Video Production">
       </div>
     </div>
 
     <div class="portfolio-main">
       <div class="portfolio-grid-inner">
-        <div class="portfolio-item reveal"><img src="{{ asset('images/site-card-2.jpg') }}" alt="Product Photography"></div>
-        <div class="portfolio-item reveal"><img src="{{ asset('images/site-card-3.jpg') }}" alt="Branding & Graphic Design"></div>
-        <div class="portfolio-item reveal"><img src="{{ asset('images/hero.jpg') }}" alt="Studio Production"></div>
-        <div class="portfolio-item reveal"><img src="{{ asset('images/site-card-4.jpg') }}" alt="Meta Ads Creatives"></div>
+        <div class="portfolio-item reveal"><img src="{{ $img2 }}" alt="Product Photography"></div>
+        <div class="portfolio-item reveal"><img src="{{ $img3 }}" alt="Branding & Graphic Design"></div>
+        <div class="portfolio-item reveal"><img src="{{ $imgHero }}" alt="Studio Production"></div>
+        <div class="portfolio-item reveal"><img src="{{ $img4 }}" alt="Meta Ads Creatives"></div>
       </div>
 
       <div class="portfolio-cta-box">
-        <h2>Need Custom Content &amp;<br>Growth Solutions?</h2>
-        <a href="#s-ct" class="btn-dark" data-wa>Get Custom Quote <i class="fa-solid fa-arrow-right-long"></i></a>
+        <h2>{!! nl2br(e($sh['portfolio_title'])) !!}</h2>
+        <a href="#s-ct" class="btn-dark" data-wa>{{ $sh['portfolio_btn'] }} <i class="fa-solid fa-arrow-right-long"></i></a>
       </div>
     </div>
 
     <div class="portfolio-right">
       <div class="portfolio-item side-item reveal">
-        <img src="{{ asset('images/site-card-3.jpg') }}" alt="Creative Brand Design">
+        <img src="{{ $img3 }}" alt="Creative Brand Design">
       </div>
     </div>
   </div>
 </section>
 
-<section class="parallax-band" id="stats" style="background-image: url('{{ asset('images/site-card-4.jpg') }}');">
+<section class="parallax-band" id="stats" style="background-image: url('{{ $img4 }}');">
   <div class="parallax-stats">
-    <div class="stat-item">
-      <div class="stat-number">5</div>
-      <div class="stat-label">Core Creative Services</div>
-    </div>
-    <div class="stat-item">
-      <div class="stat-number">24h</div>
-      <div class="stat-label">Average Turnaround</div>
-    </div>
-    <div class="stat-item">
-      <div class="stat-number">99.8%</div>
-      <div class="stat-label">Client Satisfaction Rate</div>
-    </div>
+    @foreach ($sh['stats'] ?? [] as $stat)
+      <div class="stat-item">
+        <div class="stat-number">{{ $stat['number'] }}</div>
+        <div class="stat-label">{{ $stat['label'] }}</div>
+      </div>
+    @endforeach
   </div>
 </section>

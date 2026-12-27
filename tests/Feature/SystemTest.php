@@ -423,18 +423,38 @@ class SystemTest extends TestCase
         $this->actingAs($this->admin)->postJson('/dashboard/cms', [
             'section' => 'site_hero',
             'payload' => [
-                'hero_tag' => 'সাইট ট্যাগ',
-                'hero_title' => 'ডাইনামিক মেইন সাইট',
-                'hero_sub1' => 'সাব ১',
-                'hero_sub2' => 'সাব ২',
-                'hero_btn1' => 'কাজ দেখুন',
-                'hero_btn2' => 'যোগাযোগ',
+                'eyebrow' => 'Video Studio',
+                'line1' => 'Dynamic Main',
+                'line2' => 'Site Headline',
+                'subtitle' => 'Reels · Ads',
+                'cta1' => 'Start Now',
+                'cta2' => 'Talk to Us',
             ],
         ])->assertOk();
 
         $this->get('/')->assertOk()
             ->assertSee('hero-three-panel-ba', false)
-            ->assertSee('Creative Content Studio');
+            ->assertSeeInOrder(['Video Studio', 'Dynamic Main', 'Site Headline', 'Reels <i>·</i> Ads', 'Start Now', 'Talk to Us'], false)
+            ->assertDontSee('Creative Content Studio');
+    }
+
+    public function test_main_site_about_services_portfolio_and_stats_come_from_the_cms(): void
+    {
+        $save = fn (string $section, array $payload) => $this->actingAs($this->admin)->postJson('/dashboard/cms', ['section' => $section, 'payload' => $payload])->assertOk();
+        $save('site_about', ['eyebrow' => 'Who We Are', 'title' => 'Stories That', 'highlight' => 'Sell', 'text' => "First paragraph.\n\nSecond <b>paragraph</b>.", 'btn' => 'Say Hello']);
+        $save('site_services', ['title' => 'What We Do', 'items' => [['tab' => 'Reels Lab', 'h1' => 'Reels', 'h2' => 'Lab', 'desc' => 'Short videos that sell.']], 'tags' => ['Fast', '', 'Honest']]);
+        $save('site_portfolio', ['title' => "Want Work\nLike This?", 'btn' => 'Ask for a Quote']);
+        $save('site_stats', ['items' => [['number' => '120+', 'label' => 'Brands Served']]]);
+        $save('site_process', ['title' => 'Our Steps', 'sub' => '', 'items' => [['title' => 'Say Hi', 'text' => 'We talk first.']]]);
+
+        $this->get('/')->assertOk()
+            ->assertSee('Who We Are')->assertSee('Stories That')->assertSee('<span>Sell</span>', false)
+            ->assertSee('First paragraph.<br />', false)->assertSee('Second &lt;b&gt;paragraph&lt;/b&gt;.', false)->assertSee('Say Hello')
+            ->assertSee('What We Do')->assertSee('Reels Lab')->assertSee('Short videos that sell.')->assertSeeInOrder(['<span>Fast</span>', '<span>Honest</span>'], false)
+            ->assertDontSee('Meta Ads Service')
+            ->assertSee('Want Work<br />', false)->assertSee('Ask for a Quote')
+            ->assertSee('120+')->assertSee('Brands Served')->assertDontSee('Client Satisfaction Rate')
+            ->assertSee('Our Steps')->assertSee('We talk first.')->assertDontSee('Advance Payment');
     }
 
     public function test_case_studies_show_uploaded_before_and_after_pictures(): void
@@ -472,7 +492,6 @@ class SystemTest extends TestCase
         $save('logos', ['title' => 'আমাদের ক্লায়েন্ট']);
         $save('form', ['title' => 'ফর্মের শিরোনাম', 'sub' => 'ফর্মের বিবরণ']);
         $save('services', ['landing_title' => 'ল্যান্ডিংয়ের সার্ভিস', 'site_title' => 'সাইটের সার্ভিস', 'items' => [['title' => 'রিলস', 'tagline' => '', 'text' => 'ভিডিও']]]);
-        $save('site_work', ['title' => 'পোর্টফোলিও', 'note' => '']);
         $save('site_partners', ['title' => 'পার্টনার ব্র্যান্ড']);
         $save('contact', ['title' => 'যোগাযোগ করুন', 'text' => 'লেখা', 'btn' => 'ফর্মে যান', 'card_title' => 'কার্ড', 'card_text' => 'কার্ডের লেখা', 'wa_btn' => 'চ্যাট', 'office' => 'অফিস: মিরপুর']);
         $save('footer', ['text' => 'নতুন ফুটার লেখা']);

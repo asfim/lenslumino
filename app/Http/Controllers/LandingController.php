@@ -31,7 +31,6 @@ class LandingController extends Controller
         return view('site.index', [
             'state' => [
                 'company' => Setting::read('company'),
-                'work' => Setting::read('work_samples'),
             ],
             'partners' => $this->partners(),
             'cms' => SiteContent::all(),
