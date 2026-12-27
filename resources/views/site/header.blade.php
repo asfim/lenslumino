@@ -1,13 +1,21 @@
 <header class="top snav">
   <a href="{{ route('site') }}" title="LensLumino" style="text-decoration:none"><div class="logo"><x-logo white /><span class="sis">Sister Concern of Buzzblu Group</span></div></a>
-  <nav class="mnav"><a href="#" data-sgo="s-svc">সার্ভিস</a><a href="#" data-sgo="s-work">আমাদের কাজ</a><a href="#" data-sgo="s-cl">ক্লায়েন্ট</a><a href="#" data-sgo="s-pk">কীভাবে কাজ করি</a><a href="#" data-sgo="s-ct">যোগাযোগ</a></nav>
+  <nav class="mnav">
+    <a href="#home">Home</a>
+    <a href="#about">About</a>
+    <a href="#offer">Services</a>
+    <a href="#portfolio">Portfolio</a>
+    <a href="#s-cl">Clients</a>
+    <a href="#s-pk">Process</a>
+    <a href="#s-ct">Contact</a>
+  </nav>
   <div style="display:flex;gap:8px;align-items:center">
     @auth('web')
-    <a href="{{ route('dashboard') }}" class="btn sm">ড্যাশবোর্ড</a>
+    <a href="{{ route('dashboard') }}" class="btn sm">Dashboard</a>
     @elseauth('client')
-    <a href="{{ route('portal') }}" class="btn sm">আমার পোর্টাল</a>
+    <a href="{{ route('portal') }}" class="btn sm">Client Portal</a>
     @else
-    <a href="{{ route('login') }}" class="btn sm">লগইন</a>
+    <a href="{{ route('login') }}" class="btn sm">Login</a>
     @endauth
   </div>
 </header>

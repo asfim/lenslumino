@@ -12,17 +12,17 @@
       <div class="card">
         <h3>{{ $case['title'] }}</h3>
         @if (filled($case['work'] ?? ''))
-          <p class="small" style="margin:0">কাজ: {{ $case['work'] }}</p>
+          <p class="small" style="margin:0">Work: {{ $case['work'] }}</p>
         @endif
         @if ($before || $after)
           <div class="ba">
-            @foreach (['bf' => ['আগে', $before], 'af' => ['পরে', $after]] as $class => [$label, $url])
+            @foreach (['bf' => ['Before', $before], 'af' => ['After', $after]] as $class => [$label, $url])
               <div class="{{ $class }}"><span>{{ $label }}</span>@if ($url)<img src="{{ $url }}" alt="{{ $case['title'] }}: {{ $label }}" loading="lazy">@endif</div>
             @endforeach
           </div>
         @endif
         @if (filled($case['result'] ?? ''))
-          <p style="margin:0"><b>ফলাফল:</b> <span class="small">{{ $case['result'] }}</span></p>
+          <p style="margin:0"><b>Result:</b> <span class="small">{{ $case['result'] }}</span></p>
         @endif
       </div>
     @endforeach

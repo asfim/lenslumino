@@ -2,7 +2,7 @@
     $ld = $cms['landing'] ?? \App\Services\SiteContent::defaults()['landing'];
     // The brands from Marketing Partners, one flipping card per category.
     $logoGroups = collect($partners ?? [])
-        ->groupBy(fn (array $partner) => trim((string) ($partner[1] ?? '')) ?: 'অন্যান্য')
+        ->groupBy(fn (array $partner) => trim((string) ($partner[1] ?? '')) ?: 'Others')
         ->map(fn ($brands, $category) => [$category, $brands->map(fn (array $brand) => [$brand[0], $brand[2] ?? ''])->values()])
         ->values()->take(6);
 @endphp

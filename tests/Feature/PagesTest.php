@@ -66,9 +66,9 @@ class PagesTest extends TestCase
 
     public function test_site_header_offers_the_dashboard_to_a_signed_in_member(): void
     {
-        $this->get('/')->assertSee(route('login'), false)->assertDontSee('ড্যাশবোর্ড');
+        $this->get('/')->assertSee(route('login'), false)->assertDontSee('Dashboard');
         $this->actingAs(User::factory()->create(['menus' => ['sales'], 'active' => true]))
-            ->get('/')->assertSee('ড্যাশবোর্ড')->assertSee('href="'.route('dashboard').'"', false);
+            ->get('/')->assertSee('Dashboard')->assertSee('href="'.route('dashboard').'"', false);
     }
 
     public function test_landing_page_opens_only_through_its_private_link(): void

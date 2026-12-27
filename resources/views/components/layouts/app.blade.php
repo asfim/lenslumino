@@ -1,4 +1,4 @@
-@props(['page', 'title', 'scripts' => [], 'styles' => [], 'noindex' => false, 'state' => null, 'bodyClass' => '', 'theme' => null, 'lang' => 'bn'])
+@props(['page', 'title', 'scripts' => [], 'styles' => [], 'noindex' => false, 'state' => null, 'bodyClass' => '', 'theme' => null, 'lang' => 'en'])
 @php
     $asset = fn (string $file) => asset($file).'?v='.filemtime(public_path($file));
     $urls = [

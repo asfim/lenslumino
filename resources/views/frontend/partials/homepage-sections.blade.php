@@ -190,17 +190,19 @@
   </div>
 </section>
 
-<section class="stats" id="stats">
-  <div class="stat-item">
-    <div class="stat-number">5</div>
-    <div class="stat-label">Core Creative Services</div>
-  </div>
-  <div class="stat-item">
-    <div class="stat-number">24h</div>
-    <div class="stat-label">Average Turnaround</div>
-  </div>
-  <div class="stat-item">
-    <div class="stat-number">99.8%</div>
-    <div class="stat-label">Client Satisfaction Rate</div>
+<section class="parallax-band" id="stats" style="background-image: url('{{ asset('images/site-card-4.jpg') }}');">
+  <div class="parallax-stats">
+    <div class="stat-item">
+      <div class="stat-number">5</div>
+      <div class="stat-label">Core Creative Services</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number">24h</div>
+      <div class="stat-label">Average Turnaround</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number">99.8%</div>
+      <div class="stat-label">Client Satisfaction Rate</div>
+    </div>
   </div>
 </section>

@@ -54,7 +54,7 @@ class SystemTest extends TestCase
     {
         $id = $this->actingAs($this->sales)->postJson('/dashboard/quotations', $extra + [
             'lid' => $lead->id, 'disc' => 0, 'dl' => 30,
-            'items' => [['n' => 'রেগুলার পোস্ট ডিজাইন', 'q' => 4, 'p' => 500], ['n' => 'প্রমোশনাল কনটেন্ট / রিল', 'q' => 2, 'p' => 3000]],
+            'items' => [['n' => 'Regular Post Design', 'q' => 4, 'p' => 500], ['n' => 'Promotional Content / Reel', 'q' => 2, 'p' => 3000]],
         ])->assertOk()->json('id');
 
         return Quotation::find($id);

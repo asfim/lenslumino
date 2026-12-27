@@ -1,6 +1,6 @@
 @php
   $sh = $cms['site'] ?? \App\Services\SiteContent::defaults()['site'];
-  $labels = $sh['hero_cards'] ?? ['রিলস', 'প্রোডাক্ট ফটো', 'ডিজাইন', 'অ্যাড'];
+  $labels = $sh['hero_cards'] ?? ['Reels', 'Product Photo', 'Design', 'Meta Ads'];
   $cards = collect([1, 2, 3, 4])->map(fn (int $n) => [
     'cls' => "p$n",
     'label' => $labels[$n - 1] ?? '',

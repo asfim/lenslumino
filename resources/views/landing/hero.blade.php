@@ -15,13 +15,13 @@
     </div>
     @if ($heroImageUrl)
       <figure class="hero-media">
-        <img src="{{ $heroImageUrl }}" alt="LensLumino ক্রিয়েটিভ প্রোডাকশন ও কনটেন্ট মার্কেটিং" loading="eager">
+        <img src="{{ $heroImageUrl }}" alt="LensLumino Creative Production & Content Marketing" loading="eager">
         @if (!empty($lh['hero_caption']))
           <figcaption>{{ $lh['hero_caption'] }}</figcaption>
         @endif
       </figure>
     @else
-      <svg class="art" viewBox="0 0 400 360" role="img" aria-label="ক্যামেরা লেন্স ও আলোর ইলাস্ট্রেশন">
+      <svg class="art" viewBox="0 0 400 360" role="img" aria-label="Camera lens and light illustration">
         <defs>
           <radialGradient id="gl" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#3b6cf0"/><stop offset="1" stop-color="#0b0d5c"/></radialGradient>
           <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4b63d8"/><stop offset="1" stop-color="#0e1078"/></linearGradient>
