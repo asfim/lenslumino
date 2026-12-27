@@ -1,6 +1,6 @@
 <header class="top snav">
   <a href="{{ route('site') }}" title="LensLumino" style="text-decoration:none"><div class="logo"><x-logo white /><span class="sis">Sister Concern of Buzzblu Group</span></div></a>
-  <nav class="mnav">
+  <nav class="mnav" id="site-nav">
     <a href="#home">Home</a>
     <a href="#about">About</a>
     <a href="#offer">Services</a>
@@ -17,5 +17,6 @@
     @else
     <a href="{{ route('login') }}" class="btn sm">Login</a>
     @endauth
+    <button type="button" class="snav-toggle" id="site-nav-toggle" aria-controls="site-nav" aria-expanded="false" aria-label="Open menu"><span></span><span></span><span></span></button>
   </div>
 </header>

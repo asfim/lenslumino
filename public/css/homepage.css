@@ -172,3 +172,123 @@ footer.llf{position:relative;overflow:hidden;padding:80px max(5vw,20px) 0;border
 .nl-msg.is-err{color:#ffc2c2!important}
 #s-ct .card p.nl-office{margin-top:6px!important}
 @media(max-width:480px){.nl-row{flex-direction:column;border-radius:18px}.nl-row button{width:100%}}
+/* ---------- Mobile & tablet ---------- */
+.snav-toggle{display:none;width:44px;height:44px;border:1px solid rgba(255,255,255,.35);border-radius:12px;background:rgba(255,255,255,.08);cursor:pointer;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
+.snav-toggle span{display:block;width:20px;height:2px;border-radius:2px;background:#fff;transition:transform .25s ease,opacity .25s ease}
+header.nav-open .snav-toggle span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+header.nav-open .snav-toggle span:nth-child(2){opacity:0}
+header.nav-open .snav-toggle span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+#s-cl h2{font-family:var(--font-body);font-weight:700;letter-spacing:-.3px}
+#s-cl .pitem span{font-family:var(--font-body);font-weight:600}
+@media(max-width:820px){
+  .snav-toggle{display:inline-flex}
+  body.page-home header.top.snav{flex-wrap:wrap}
+  body.page-home header.top.snav .mnav{display:none;order:3;width:100%;flex-direction:column;gap:2px;margin-top:10px;padding:8px;border-radius:14px;background:rgba(8,10,70,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  body.page-home header.top.snav.nav-open .mnav{display:flex}
+  body.page-home header.top.snav .mnav a{padding:12px 14px;font-size:16px;font-family:var(--font-body)}
+}
+@media(max-width:768px){
+  .hero-center-text-fixed .hero-subtitle{font-size:11px!important;letter-spacing:2px!important;line-height:1.8;margin-bottom:22px!important}
+  .hero-btns-v4 .btn-primary-v4,.hero-btns-v4 .btn-dark-v4{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:12px 22px!important;font-size:13px!important;border-radius:12px}
+  .services-scroll-content{height:560px;grid-template-rows:230px 1fr}
+  .media-frame img{object-fit:cover;padding:0}
+  .details-slide-content{padding:22px 20px;max-width:none;gap:12px}
+  .details-slide-content h2{font-size:30px}
+  .details-slide-content p{font-size:14px;max-height:none;overflow:visible}
+  .service-tags{flex-wrap:wrap}
+  #s-cl{padding:56px 18px}
+  #s-cl h2{font-size:26px}
+  #s-pk .in{padding:0 18px}
+  #s-pk h2+p{font-size:14px}
+  #s-ct .ctrow>div:first-child .btn{font-size:13px;letter-spacing:.3px;padding:15px 18px;line-height:1.3}
+  #s-ct .ctrow h2{font-size:28px}
+  .portfolio-cta-box h2{font-size:30px;line-height:1}
+}
+@media(max-width:560px){
+  .llf-grid{grid-template-columns:1fr 1fr;gap:30px 20px}
+  .llf-brand,.llf-grid>div:last-child{grid-column:1/-1}
+  .llf-links a,.llf-links span{font-size:13px}
+  .parallax-stats{display:grid;grid-template-columns:1fr 1fr;gap:26px 12px}
+  .parallax-stats .stat-item:last-child:nth-child(odd){grid-column:1/-1}
+  .parallax-stats .stat-number{font-size:52px}
+  .parallax-stats .stat-label{font-size:11px;letter-spacing:1px}
+}
+@media(max-width:768px){
+  .services-scroll-content{height:min(560px,calc(100svh - 190px));grid-template-rows:42% 1fr}
+  .services-scroll-media-container{height:auto}
+  .services-scroll-details-container{height:auto}
+  .services-details-slide{align-items:flex-start}
+}
+/* Fixed background that also works on phones: the picture sits in a fixed layer and the band clips it. */
+.parallax-band,.parallax-band[style]{background-attachment:scroll;clip-path:inset(0);-webkit-clip-path:inset(0)}
+.parallax-band::after{content:"";position:fixed;inset:0;z-index:0;background-image:inherit;background-size:cover;background-position:center;background-repeat:no-repeat;pointer-events:none}
+.parallax-band::before{z-index:1}
+.parallax-stats{z-index:2}
+@media(hover:none),(max-width:768px){.parallax-band{background-attachment:scroll}}
+@media(max-width:560px){
+  .parallax-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:40px 12px}
+  .parallax-stats .stat-item:last-child:nth-child(odd){grid-column:auto}
+  .parallax-stats .stat-number{font-size:clamp(30px,10vw,42px);-webkit-text-stroke:1.5px #fff}
+  .parallax-stats .stat-label{font-size:9.5px;letter-spacing:.5px;line-height:1.35}
+}
+/* ---------- Smart header ---------- */
+body.page-home header.top.snav{display:flex;align-items:center;justify-content:space-between;gap:16px;transition:transform .35s ease,padding .3s ease,box-shadow .3s ease,background .3s ease}
+body.page-home header.top.snav.is-scrolled{padding-top:8px!important;padding-bottom:8px!important;box-shadow:0 10px 30px -12px rgba(8,10,70,.55)}
+body.page-home header.top.snav .logo .sis{font-family:var(--font-body);font-size:11px;letter-spacing:.4px}
+body.page-home header.top.snav .mnav a{position:relative;font-family:var(--font-body);font-weight:500;transition:background .2s ease,color .2s ease}
+body.page-home header.top.snav .mnav a.is-active{color:#fff;background:rgba(255,255,255,.14)}
+@media(min-width:821px){
+  body.page-home header.top.snav .mnav a.is-active{background:none}
+  body.page-home header.top.snav .mnav a::after{content:"";position:absolute;left:12px;right:12px;bottom:3px;height:2px;border-radius:2px;background:#fff;transform:scaleX(0);transition:transform .25s ease}
+  body.page-home header.top.snav .mnav a:hover::after,body.page-home header.top.snav .mnav a.is-active::after{transform:scaleX(1)}
+  body.page-home header.top.snav .mnav a:hover{background:none}
+}
+@media(max-width:820px){
+  body.page-home header.top.snav{padding:10px 16px!important;gap:10px}
+  body.page-home header.top.snav img.lg{height:26px}
+  body.page-home header.top.snav .logo .sis{font-size:9.5px}
+  body.page-home header.top.snav .btn.sm{padding:9px 14px;font-size:13px;border-radius:10px}
+  body.page-home header.top.snav .snav-toggle{width:40px;height:40px}
+  body.page-home header.top.snav .mnav{max-height:calc(100svh - 90px);overflow-y:auto;animation:snavIn .22s ease}
+  body.page-home header.top.snav .mnav a{border-radius:10px}
+  body.page-home header.top.snav .mnav a+a{border-top:1px solid rgba(255,255,255,.08)}
+}
+@media(max-width:360px){body.page-home header.top.snav .logo .sis{display:none}}
+@keyframes snavIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){body.page-home header.top.snav,body.page-home header.top.snav .mnav{transition:none;animation:none}}
+@media(max-width:768px){#s-ct .ctrow>div:first-child .btn{white-space:nowrap;font-size:clamp(10.5px,3.2vw,13px);letter-spacing:0;padding:15px 12px}}
+/* Services picture: always shown whole, whatever its shape, over a blurred copy of itself. */
+.media-frame{isolation:isolate;background:#0b0d2a}
+.media-frame::before{content:"";position:absolute;inset:-20px;z-index:-1;background-image:var(--media-bg);background-size:cover;background-position:center;filter:blur(18px) brightness(.55);transform:scale(1.1)}
+.media-frame img{position:relative;object-fit:contain!important;padding:0!important}
+@media(max-width:768px){.media-frame img{object-fit:contain!important}}
+/* About: bigger picture, bolder label */
+.intro.about-section{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+.about-media{justify-content:center}
+.intro-frame{max-width:680px;padding:18px}
+.intro-frame img{aspect-ratio:5/4;height:auto;object-fit:cover;border-radius:18px;border:0;box-shadow:0 30px 60px -28px rgba(21,23,158,.45)}
+.about-eyebrow{display:inline-flex;align-items:center;gap:12px;font-family:var(--font-body)!important;font-size:14px!important;font-weight:800!important;letter-spacing:3px;color:#2955d7!important}
+.about-eyebrow::before{content:"";width:32px;height:3px;border-radius:3px;background:linear-gradient(90deg,#15179e,#2955d7)}
+@media(max-width:992px){.intro.about-section{grid-template-columns:1fr}.intro-frame{max-width:620px}}
+@media(max-width:768px){
+  .intro.about-section{padding:72px 18px;gap:36px}
+  .intro-frame{max-width:100%;padding:12px}
+  .intro-frame img{aspect-ratio:4/3;border-radius:14px}
+  .about-eyebrow{font-size:12px!important;letter-spacing:2.5px}
+  .about-eyebrow::before{width:24px}
+}
+/* Services on phones: larger text that scrolls inside the card instead of being cut off. */
+@media(max-width:768px){
+  .services-details-slide{align-items:stretch}
+  .details-slide-content{height:100%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:22px 20px 26px;scrollbar-width:thin;scrollbar-color:#2955d7 transparent}
+  .details-slide-content::-webkit-scrollbar{width:4px}
+  .details-slide-content::-webkit-scrollbar-thumb{background:#2955d7;border-radius:4px}
+  .details-slide-content h2{font-size:34px;line-height:1}
+  .details-slide-content p{font-size:16px;line-height:1.7}
+  .service-tags span{font-size:12px}
+}
+/* About picture: always shown whole, whatever its shape, over a blurred copy of itself. */
+.about-imgwrap{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:5/4;border-radius:18px;background:#0b0d2a;box-shadow:0 30px 60px -28px rgba(21,23,158,.45)}
+.about-imgwrap::before{content:"";position:absolute;inset:-24px;z-index:-1;background-image:var(--media-bg);background-size:cover;background-position:center;filter:blur(20px) brightness(.6);transform:scale(1.1)}
+.intro-frame .about-imgwrap img{width:100%;height:100%;aspect-ratio:auto;object-fit:contain;border-radius:0;box-shadow:none;border:0}
+@media(max-width:768px){.about-imgwrap{aspect-ratio:4/3;border-radius:14px}}

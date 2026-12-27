@@ -14,3 +14,15 @@ form.addEventListener("submit",async e=>{e.preventDefault();const email=input.va
 btn.disabled=!0;try{const r=await fetch(form.action,{method:"POST",headers:{Accept:"application/json"},body:new FormData(form)});
 if(r.ok){say("Thanks for subscribing! You're on the list.",!0);form.reset()}else if(r.status===422){say("Please enter a valid email address.",!1)}else if(r.status===429){say("Too many attempts. Please try again in a minute.",!1)}else{say("Something went wrong. Please try again.",!1)}}
 catch{say("Connection problem. Please try again.",!1)}finally{btn.disabled=!1}})})();
+(()=>{const btn=document.getElementById("site-nav-toggle"),nav=document.getElementById("site-nav"),head=btn?.closest("header");if(!btn||!nav||!head)return;
+const set=open=>{head.classList.toggle("nav-open",open);btn.setAttribute("aria-expanded",open?"true":"false");btn.setAttribute("aria-label",open?"Close menu":"Open menu")};
+btn.addEventListener("click",()=>set(!head.classList.contains("nav-open")));nav.addEventListener("click",e=>{if(e.target.closest("a"))set(!1)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")set(!1)});document.addEventListener("click",e=>{if(!head.contains(e.target))set(!1)})})();
+(()=>{const head=document.querySelector("body.page-home header.top.snav");if(!head)return;let ticking=!1;
+const update=()=>{ticking=!1;head.classList.toggle("is-scrolled",scrollY>40);
+};
+addEventListener("scroll",()=>{if(!ticking){ticking=!0;requestAnimationFrame(update)}},{passive:!0});update();
+const links=[...head.querySelectorAll('.mnav a[href^="#"]')],map=new Map;links.forEach(a=>{const s=document.querySelector(a.getAttribute("href"));if(s)map.set(s,a)});
+if(!map.size||!("IntersectionObserver"in window))return;const seen=new Map;
+const io=new IntersectionObserver(es=>{es.forEach(e=>seen.set(e.target,e.isIntersecting?e.intersectionRect.height:0));let best=null,h=0;seen.forEach((v,k)=>{if(v>h){h=v;best=k}});links.forEach(a=>a.classList.toggle("is-active",!!best&&map.get(best)===a))},{threshold:[0,.1,.25,.5,.75,1]});
+map.forEach((a,s)=>io.observe(s))})();

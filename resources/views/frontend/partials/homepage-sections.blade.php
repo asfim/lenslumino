@@ -6,6 +6,7 @@
   $img3 = $siteImage('site3', 'site-card-3.jpg');
   $img4 = $siteImage('site4', 'site-card-4.jpg');
   $imgHero = $siteImage('landing', 'hero.jpg');
+  $imgAbout = \App\Services\SiteContent::heroImageUrl('about') ?? $imgHero;
   $serviceImages = [$img1, $img3, $img2, $imgHero, $img4];
   $llServices = $sh['site_services'] ?? [];
 @endphp
@@ -76,7 +77,7 @@
       <div class="frame-corners top-right"></div>
       <div class="frame-corners bottom-left"></div>
       <div class="frame-corners bottom-right"></div>
-      <img src="{{ $imgHero }}" alt="LensLumino Team">
+      <div class="about-imgwrap" style="--media-bg: url('{{ $imgAbout }}')"><img src="{{ $imgAbout }}" alt="LensLumino Team"></div>
     </div>
   </div>
 </section>
@@ -101,7 +102,7 @@
       <div class="services-scroll-media-container">
         @foreach ($llServices as $i => $svc)
           <div class="services-media-slide {{ $i === 0 ? 'active' : '' }}" data-service="{{ $i }}">
-            <div class="media-frame">
+            <div class="media-frame" style="--media-bg: url('{{ $serviceImages[$i % count($serviceImages)] }}')">
               <div class="frame-corners top-left"></div>
               <div class="frame-corners top-right"></div>
               <div class="frame-corners bottom-left"></div>

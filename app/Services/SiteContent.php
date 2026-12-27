@@ -160,6 +160,7 @@ class SiteContent
         $prefix = match ($target) {
             'site' => 'site-hero',
             'site1', 'site2', 'site3', 'site4' => 'site-card-'.substr($target, 4),
+            'about' => 'about',
             default => 'hero',
         };
         foreach (['webp', 'png', 'jpg', 'jpeg'] as $ext) {
@@ -200,6 +201,7 @@ class SiteContent
         return $content + [
             'images' => [
                 'landing' => self::heroImageUrl('landing'),
+                'about' => self::heroImageUrl('about'),
                 'site_cards' => [
                     self::heroImageUrl('site1'),
                     self::heroImageUrl('site2'),

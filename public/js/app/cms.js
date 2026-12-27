@@ -73,6 +73,7 @@ function renderCms(){
   body=`<div class="cms-grid2">${cmsField('cm-aey','Small Label',SI.about_eyebrow)+cmsField('cm-abt','Button',SI.about_btn)}</div>`
    +`<div class="cms-grid2">${cmsField('cm-ati','Headline',SI.about_title)+cmsField('cm-ahl','Highlighted Words (blue, after the headline)',SI.about_highlight)}</div>`
    +`<div class="q"><label for="cm-atx">Text (একটা ফাঁকা লাইন দিলে নতুন প্যারাগ্রাফ)</label><textarea class="inp" id="cm-atx" rows="6">${esc(SI.about_text||'')}</textarea></div>`
+   +`<div style="margin:20px 0">${cmsImageBox('about','About Image (ডান দিকের ছবি)',IM.about)}</div>`
    +`<button type="button" class="btn" data-cmssave="site_about">Save About</button>`;
  }else if(cmsTab==='ssvc'){
   const tags=SI.service_tags||[];
