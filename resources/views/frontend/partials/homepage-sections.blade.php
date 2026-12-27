@@ -54,7 +54,7 @@
 <section class="intro about-section" id="about">
   <div class="about-content">
     <span class="about-eyebrow">ABOUT LENSLUMINO</span>
-    <h1>Creative Content &amp; Growth Studio for Brands &amp; Businesses</h1>
+    <h1>We Build Brands That <span>Stand Out</span></h1>
     <p>LensLumino is a creative content marketing and business growth agency helping online brands, student consultancies, travel agencies, visa processing firms, and real estate businesses win attention and drive real sales.<br /><br />
     We deliver scripting, video production, branding, graphic design, social media management, and Meta ads — all under one dedicated team. Simply share your goals and our experts handle the rest to make your brand stand out.</p>
     <a href="#s-ct" class="btn-mini" data-wa>Get Started Free <i class="fa-solid fa-arrow-right-long"></i></a>
@@ -152,7 +152,6 @@
                 <span>Professional</span>
                 <span>24/7 Support</span>
               </div>
-              <a href="#s-ct" class="btn-primary-v4" data-wa>EXPLORE MORE <i class="fa-solid fa-arrow-right-long"></i></a>
             </div>
           </div>
         @endforeach

@@ -72,3 +72,30 @@ body.page-home{font-family:'Inter',sans-serif!important}
 /* ---------- Smaller Service detail slide heading ---------- */
 .services-details-slide .details-slide-content h2{font-size:clamp(26px,3vw,38px)!important;line-height:1.15!important;margin-bottom:14px!important}
 .services-details-slide .details-slide-content h2 .highlight{font-size:inherit!important}
+
+/* ---------- Compact, punchy About section headline ---------- */
+.about-section .about-content h1{
+  font-size:clamp(28px,3.2vw,42px)!important;
+  line-height:1.15!important;
+  font-weight:800!important;
+  text-transform:none!important;
+  color:#111322!important;
+  letter-spacing:-0.025em!important;
+  margin:10px 0 16px!important;
+}
+.about-section .about-content h1 span{color:#2955d7!important}
+
+/* ---------- Move portfolio CTA box lower cleanly ---------- */
+@media(min-width:961px){
+  .portfolio-section{padding-bottom:190px!important}
+  .portfolio-cta-box{bottom:-140px!important;padding:48px 36px!important}
+}
+.portfolio-cta-box h2{font-size:clamp(24px,2.4vw,32px)!important;line-height:1.18!important;margin-bottom:24px!important}
+.services-scroll-content{box-shadow:0 10px 20px -10px rgba(0,0,0,.35)}
+.scroll-tab-btn{flex:1 0 auto;font-family:var(--font-body);font-size:13px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+.scroll-tab-btn.active{font-weight:600}
+@media(max-width:1024px){.scroll-tab-btn{font-size:12px}}
+@media(max-width:768px){.scroll-tab-btn{font-size:11px;letter-spacing:.5px}}
+.scroll-tab-btn,.scroll-tab-btn.active{font-weight:400}
+.scroll-tab-btn{font-family:"Times New Roman",Times,serif}
+.scroll-tab-btn,.scroll-tab-btn.active{font-weight:700}
