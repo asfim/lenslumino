@@ -102,12 +102,13 @@
       <div class="services-scroll-media-container">
         @foreach ($llServices as $i => $svc)
           <div class="services-media-slide {{ $i === 0 ? 'active' : '' }}" data-service="{{ $i }}">
-            <div class="media-frame" style="--media-bg: url('{{ $serviceImages[$i % count($serviceImages)] }}')">
+            @php $svcImg = \App\Services\SiteContent::caseImageUrl($svc['img'] ?? null) ?? $serviceImages[$i % count($serviceImages)]; @endphp
+            <div class="media-frame" style="--media-bg: url('{{ $svcImg }}')">
               <div class="frame-corners top-left"></div>
               <div class="frame-corners top-right"></div>
               <div class="frame-corners bottom-left"></div>
               <div class="frame-corners bottom-right"></div>
-              <img src="{{ $serviceImages[$i % count($serviceImages)] }}" alt="{{ $svc['tab'] }}">
+              <img src="{{ $svcImg }}" alt="{{ $svc['tab'] }}">
             </div>
           </div>
         @endforeach
@@ -134,20 +135,24 @@
   </div>
 </section>
 
+@php
+  $portfolioDefaults = [$img1, $img2, $img3, $imgHero, $img4, $img3];
+  $portfolioAlts = ['Reels & Video Production', 'Product Photography', 'Branding & Graphic Design', 'Studio Production', 'Meta Ads Creatives', 'Creative Brand Design'];
+  $portfolio = collect(range(0, 5))->map(fn (int $n) => \App\Services\SiteContent::caseImageUrl($sh['portfolio_images'][$n] ?? null) ?? $portfolioDefaults[$n]);
+@endphp
 <section class="portfolio-section" id="portfolio">
   <div class="portfolio-container">
     <div class="portfolio-left">
       <div class="portfolio-item side-item reveal">
-        <img src="{{ $img1 }}" alt="Reels & Video Production">
+        <img src="{{ $portfolio[0] }}" alt="{{ $portfolioAlts[0] }}">
       </div>
     </div>
 
     <div class="portfolio-main">
       <div class="portfolio-grid-inner">
-        <div class="portfolio-item reveal"><img src="{{ $img2 }}" alt="Product Photography"></div>
-        <div class="portfolio-item reveal"><img src="{{ $img3 }}" alt="Branding & Graphic Design"></div>
-        <div class="portfolio-item reveal"><img src="{{ $imgHero }}" alt="Studio Production"></div>
-        <div class="portfolio-item reveal"><img src="{{ $img4 }}" alt="Meta Ads Creatives"></div>
+        @foreach (range(1, 4) as $n)
+          <div class="portfolio-item reveal"><img src="{{ $portfolio[$n] }}" alt="{{ $portfolioAlts[$n] }}"></div>
+        @endforeach
       </div>
 
       <div class="portfolio-cta-box">
@@ -158,7 +163,7 @@
 
     <div class="portfolio-right">
       <div class="portfolio-item side-item reveal">
-        <img src="{{ $img3 }}" alt="Creative Brand Design">
+        <img src="{{ $portfolio[5] }}" alt="{{ $portfolioAlts[5] }}">
       </div>
     </div>
   </div>

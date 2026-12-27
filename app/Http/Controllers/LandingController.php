@@ -21,7 +21,7 @@ class LandingController extends Controller
 
         return view('landing.index', [
             'state' => ['offer' => Setting::read('offer'), 'company' => Setting::read('company')],
-            'partners' => $this->partners(),
+            'partners' => SiteContent::partners(),
             'cms' => SiteContent::all(),
         ]);
     }
@@ -32,19 +32,9 @@ class LandingController extends Controller
             'state' => [
                 'company' => Setting::read('company'),
             ],
-            'partners' => $this->partners(),
+            'partners' => SiteContent::partners(),
             'cms' => SiteContent::all(),
         ]);
-    }
-
-    /**
-     * The saved Marketing Partners, or the sample brands until someone saves the list.
-     *
-     * @return list<array{0: string, 1: string, 2: string}>
-     */
-    private function partners(): array
-    {
-        return Setting::read('partners') ?? array_map(fn ($p) => [$p[0], $p[1], ''], config('lenslumino.partners'));
     }
 
     public function submit(Request $request): JsonResponse

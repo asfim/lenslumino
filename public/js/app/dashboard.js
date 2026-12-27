@@ -183,16 +183,23 @@ document.addEventListener('click',e=>{
 
 function renderPartners(){
  const el=$('#partners-panel');if(!el)return;
- const P=S.partners||[['GlowUp Skin','Skincare',''],['Velvet Wear','Fashion',''],['Urban Bite','Food & Cafe',''],['TechNest BD','Gadgets',''],['PureAura','Beauty',''],['CraftHome','Home Decor',''],['FitFuel','Health',''],['StyleCraft','Clothing','']];
- el.innerHTML=`<div class="dh"><div><div class="small">মার্কেটিং পার্টনার</div><h1>Marketing Partner of (${P.length})</h1></div><button class="btn sm" id="pt-add">+ নতুন পার্টনার যোগ করুন</button></div>`
-  +`<div class="scroll"><table><thead><tr><th>লোগো</th><th>নাম</th><th>ক্যাটাগরি</th><th>অ্যাকশন</th></tr></thead><tbody>${P.map((x,i)=>`<tr><td>${x[2]?`<img src="${esc(x[2])}" style="width:34px;height:34px;object-fit:contain;border-radius:6px">`:'—'}</td><td><b>${esc(x[0])}</b></td><td>${esc(x[1]||'—')}</td><td><div style="display:flex;gap:6px"><button class="btn ghost sm" data-pted="${i}">এডিট</button><button class="btn ghost sm" style="color:#b42318" data-ptdel="${i}">ডিলিট</button></div></td></tr>`).join('')}</tbody></table></div>`;
- const saveP=async(list,fd,msg)=>{if(!fd){fd=new FormData();fd.append('partners',JSON.stringify(list))}const r=await act('/partners',fd);if(r&&r.partners){S.partners=r.partners;renderPartners();toast(msg)}return r};
- $('#pt-add').onclick=()=>fm('নতুন পার্টনার যোগ করুন',[{id:'n',l:'পার্টনারের নাম'},{id:'c',l:'ক্যাটাগরি (ঐচ্ছিক)',opt:1},{id:'u',l:'লোগো লিংক (ঐচ্ছিক)',opt:1},{id:'f',l:'অথবা লোগো আপলোড (ঐচ্ছিক)',file:'image/*',opt:1}],async v=>{const list=JSON.parse(JSON.stringify(P));list.unshift([v.n,v.c||'',v.u||'']);const fd=new FormData();fd.append('partners',JSON.stringify(list));fd.append('idx','0');if(v.f&&v.f.files&&v.f.files[0])fd.append('logo',v.f.files[0]);return saveP(list,fd,'পার্টনার যোগ হয়েছে')},'পার্টনার যোগ হয়েছে');
+ const P=S.partners||[];
+ el.innerHTML=`<div class="dh"><div><div class="small">Marketing Partners</div><h1>Partners (${P.length})</h1></div><button class="btn sm" id="pt-add">+ Add Partner</button></div>`
+  +(P.length?`<div class="scroll"><table><thead><tr><th>Logo</th><th>Name</th><th>Category</th><th>Actions</th></tr></thead><tbody>${P.map((x,i)=>`<tr><td>${x[2]?`<img src="${esc(x[2])}" alt="" style="width:34px;height:34px;object-fit:contain;border-radius:6px">`:'—'}</td><td><b>${esc(x[0])}</b></td><td>${esc(x[1]||'—')}</td><td><div style="display:flex;gap:6px"><button type="button" class="btn ghost sm" data-pted="${i}">Edit</button><button type="button" class="btn ghost sm" style="color:#b42318" data-ptdel="${i}">Delete</button></div></td></tr>`).join('')}</tbody></table></div>`:'<p class="small">No partners yet. Add the first one.</p>');
+ $('#pt-add').onclick=()=>partnerForm(-1);
+}
+/* Add (i = -1) or edit one partner. The whole list is saved; an uploaded logo belongs to row idx. */
+function partnerForm(i){
+ const P=JSON.parse(JSON.stringify(S.partners||[])),x=i>=0?P[i]:['','',''];if(!x)return;
+ fm(i>=0?'Edit Partner':'Add Partner',[{id:'n',l:'Partner Name',v:x[0]},{id:'c',l:'Category (optional)',v:x[1]||'',opt:1},{id:'u',l:'Logo URL (optional)',v:x[2]||'',opt:1},{id:'f',l:'Or upload a logo (optional)',file:'image/*',opt:1}],async v=>{
+  const row=[v.n,v.c||'',v.u||''];let idx=i;if(i>=0){P[i]=row}else{P.unshift(row);idx=0}
+  const fd=new FormData();fd.append('partners',JSON.stringify(P));fd.append('idx',String(idx));if(v.f&&v.f.files&&v.f.files[0])fd.append('logo',v.f.files[0]);
+  const r=await act('/partners',fd);if(r&&r.partners){S.partners=r.partners;renderPartners()}return r},i>=0?'Partner updated':'Partner added');
 }
 document.addEventListener('click',e=>{
  const ed=e.target.closest('[data-pted]'),dl=e.target.closest('[data-ptdel]');
  if(!ed&&!dl)return;
- const P=JSON.parse(JSON.stringify(S.partners||[]));
- if(ed){const i=+ed.dataset.pted,x=P[i];fm('পার্টনার এডিট করুন',[{id:'n',l:'নাম',v:x[0]},{id:'c',l:'ক্যাটাগরি',v:x[1]||'',opt:1},{id:'u',l:'লোগো লিংক (ঐচ্ছিক)',v:x[2]||'',opt:1},{id:'f',l:'অথবা নতুন লোগো আপলোড (ঐচ্ছিক)',file:'image/*',opt:1}],async v=>{P[i]=[v.n,v.c||'',v.u||''];const fd=new FormData();fd.append('partners',JSON.stringify(P));fd.append('idx',String(i));if(v.f&&v.f.files&&v.f.files[0])fd.append('logo',v.f.files[0]);const r=await act('/partners',fd);if(r&&r.partners){S.partners=r.partners;renderPartners()}return r},'আপডেট হয়েছে')}
- if(dl){const i=+dl.dataset.ptdel;ask('এই পার্টনারকে ডিলিট করতে চান?',{danger:1}).then(y=>{if(!y)return;P.splice(i,1);act('/partners',{partners:P}).then(r=>{if(r&&r.partners){S.partners=r.partners;renderPartners();toast('ডিলিট হয়েছে')}})})}
+ if(ed){partnerForm(+ed.dataset.pted);return}
+ const i=+dl.dataset.ptdel,P=JSON.parse(JSON.stringify(S.partners||[]));
+ ask(`Delete "${P[i]?.[0]||'this partner'}"?`,{danger:1,ok:'Yes, delete'}).then(y=>{if(!y)return;P.splice(i,1);act('/partners',{partners:P}).then(r=>{if(r&&r.partners){S.partners=r.partners;renderPartners();toast('Partner deleted')}})});
 });

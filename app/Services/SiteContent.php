@@ -87,6 +87,8 @@ class SiteContent
                 'service_tags' => ['Quality Work', 'Professional', '24/7 Support'],
                 'portfolio_title' => "Need Custom Content &\nGrowth Solutions?",
                 'portfolio_btn' => 'Get Custom Quote',
+                // Left picture, the four in the middle, right picture. An empty slot shows the site image it had before.
+                'portfolio_images' => ['', '', '', '', '', ''],
                 'stats' => [
                     ['number' => '5', 'label' => 'Core Creative Services'],
                     ['number' => '24h', 'label' => 'Average Turnaround'],
@@ -111,6 +113,30 @@ class SiteContent
                 'newsletter_placeholder' => 'Your email address',
                 'newsletter_btn' => 'Subscribe',
                 'footer_text' => 'LensLumino · We Build Brands That Stand Out · Sister Concern of Buzzblu Group · Shonir Akhra, Dhaka',
+                'footer_tagline' => 'Sister Concern of Buzzblu Group',
+                'footer_cta_label' => 'Chat on WhatsApp',
+                'footer_links_title' => 'Quick Links',
+                'footer_links' => [
+                    ['label' => 'Home', 'url' => '#home'],
+                    ['label' => 'About', 'url' => '#about'],
+                    ['label' => 'Portfolio', 'url' => '#portfolio'],
+                    ['label' => 'How We Work', 'url' => '#s-pk'],
+                    ['label' => 'Contact', 'url' => '#s-ct'],
+                ],
+                'footer_services_title' => 'Services',
+                'footer_contact_title' => 'Get in Touch',
+                'footer_whatsapp_label' => 'WhatsApp Support',
+                'footer_email' => 'hello@lenslumino.com',
+                'footer_phone' => '',
+                'footer_hours' => '24/7 Client Portal',
+                'footer_socials' => [
+                    ['label' => 'Facebook', 'icon' => 'fa-brands fa-facebook-f', 'url' => ''],
+                    ['label' => 'Instagram', 'icon' => 'fa-brands fa-instagram', 'url' => ''],
+                    ['label' => 'YouTube', 'icon' => 'fa-brands fa-youtube', 'url' => ''],
+                    ['label' => 'LinkedIn', 'icon' => 'fa-brands fa-linkedin-in', 'url' => ''],
+                ],
+                'footer_copyright' => '© {year} LensLumino. All rights reserved.',
+                'footer_login_label' => 'Login',
             ],
             'services' => config('lenslumino.services'),
         ];
@@ -173,6 +199,16 @@ class SiteContent
         return null;
     }
 
+    /**
+     * The saved Marketing Partners, or the sample brands until someone saves the list.
+     *
+     * @return list<array{0: string, 1: string, 2: string}>
+     */
+    public static function partners(): array
+    {
+        return Setting::read('partners') ?? array_map(fn ($p) => [$p[0], $p[1], ''], config('lenslumino.partners'));
+    }
+
     /** The address of an uploaded case picture, or null when the path is not one that exists. */
     public static function caseImageUrl(?string $path): ?string
     {
@@ -197,6 +233,13 @@ class SiteContent
             'before_url' => self::caseImageUrl($case['before'] ?? null),
             'after_url' => self::caseImageUrl($case['after'] ?? null),
         ], $content['landing']['cases']);
+        $content['site']['site_services'] = array_map(fn (array $service) => $service + [
+            'img_url' => self::caseImageUrl($service['img'] ?? null),
+        ], $content['site']['site_services'] ?? []);
+        $content['site']['portfolio_image_urls'] = array_map(
+            fn ($path) => self::caseImageUrl($path),
+            array_pad(array_slice($content['site']['portfolio_images'] ?? [], 0, 6), 6, ''),
+        );
 
         return $content + [
             'images' => [

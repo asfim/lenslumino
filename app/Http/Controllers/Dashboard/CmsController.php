@@ -55,7 +55,7 @@ class CmsController extends DashboardController
                 'newsletter_placeholder' => $this->str($p, 'placeholder', 80),
                 'newsletter_btn' => $this->str($p, 'btn', 60),
             ]),
-            'footer' => $content['site'] = array_replace($content['site'], ['footer_text' => $this->str($p, 'text', 300)]),
+            'footer' => $content['site'] = array_replace($content['site'], $this->footerPayload($p, $content['site'])),
             'site_hero' => $content['site'] = array_replace($content['site'], [
                 'hero_eyebrow' => $this->str($p, 'eyebrow', 80),
                 'hero_line1' => $this->str($p, 'line1', 80),
@@ -73,7 +73,7 @@ class CmsController extends DashboardController
             ]),
             'site_services' => $content['site'] = array_replace($content['site'], [
                 'services_title' => $this->str($p, 'title', 160),
-                'site_services' => $this->rows($p['items'] ?? [], ['tab' => 80, 'h1' => 80, 'h2' => 80, 'desc' => 600]),
+                'site_services' => $this->siteServices($p['items'] ?? []),
                 'service_tags' => array_values(array_filter(array_map(
                     fn ($tag) => mb_substr(trim((string) $tag), 0, 40),
                     array_slice(is_array($p['tags'] ?? null) ? $p['tags'] : [], 0, 3),
@@ -82,6 +82,10 @@ class CmsController extends DashboardController
             'site_portfolio' => $content['site'] = array_replace($content['site'], [
                 'portfolio_title' => $this->str($p, 'title', 200),
                 'portfolio_btn' => $this->str($p, 'btn', 60),
+                'portfolio_images' => array_map(
+                    fn ($path) => SiteContent::caseImageUrl(is_string($path) ? $path : null) ? $path : '',
+                    array_pad(array_slice(array_values(is_array($p['images'] ?? null) ? $p['images'] : []), 0, 6), 6, ''),
+                ),
             ]),
             'site_stats' => $content['site'] = array_replace($content['site'], [
                 'stats' => array_slice($this->rows($p['items'] ?? [], ['number' => 20, 'label' => 80]), 0, 4),
@@ -125,8 +129,8 @@ class CmsController extends DashboardController
         };
 
         Setting::write(SiteContent::SETTING_KEY, $content);
-        if ($data['section'] === 'cases') {
-            $this->removeUnusedCaseImages($content['landing']['cases']);
+        if (in_array($data['section'], ['cases', 'site_services', 'site_portfolio'], true)) {
+            $this->removeUnusedListImages($content);
         }
         $this->log('ওয়েবসাইট কনটেন্ট আপডেট: '.$data['section']);
 
@@ -214,6 +218,69 @@ class CmsController extends DashboardController
         return mb_substr(trim((string) ($source[$key] ?? '')), 0, $max);
     }
 
+    private function safeUrl(string $url): string
+    {
+        $url = trim($url);
+        if ($url === '') {
+            return '';
+        }
+        if (str_starts_with($url, '#') || str_starts_with($url, '/')) {
+            return $url;
+        }
+        if (preg_match('#^(https?|mailto|tel):#i', $url)) {
+            return $url;
+        }
+
+        return '';
+    }
+
+    private function footerPayload(array $p, array $current): array
+    {
+        $out = ['footer_text' => $this->str($p, 'text', 300)];
+        $textFields = [
+            'tagline' => ['footer_tagline', 120],
+            'cta_label' => ['footer_cta_label', 60],
+            'links_title' => ['footer_links_title', 60],
+            'services_title' => ['footer_services_title', 60],
+            'contact_title' => ['footer_contact_title', 60],
+            'whatsapp_label' => ['footer_whatsapp_label', 80],
+            'email' => ['footer_email', 120],
+            'phone' => ['footer_phone', 40],
+            'hours' => ['footer_hours', 80],
+            'copyright' => ['footer_copyright', 160],
+            'login_label' => ['footer_login_label', 40],
+        ];
+        foreach ($textFields as $in => [$outKey, $max]) {
+            if (array_key_exists($in, $p)) {
+                $out[$outKey] = $this->str($p, $in, $max);
+            }
+        }
+        if (array_key_exists('links', $p)) {
+            $links = [];
+            foreach ($this->rows($p['links'], ['label' => 60, 'url' => 240]) as $row) {
+                $url = $this->safeUrl($row['url']);
+                if ($row['label'] !== '' && $url !== '') {
+                    $links[] = ['label' => $row['label'], 'url' => $url];
+                }
+            }
+            $out['footer_links'] = array_slice($links, 0, 12);
+        }
+        if (array_key_exists('socials', $p)) {
+            $socials = [];
+            foreach ($this->rows($p['socials'], ['label' => 40, 'icon' => 60, 'url' => 240]) as $row) {
+                $icon = preg_replace('/[^a-zA-Z0-9\-\s]/', '', $row['icon']);
+                $socials[] = [
+                    'label' => $row['label'],
+                    'icon' => $icon ?: 'fa-solid fa-link',
+                    'url' => $this->safeUrl($row['url']),
+                ];
+            }
+            $out['footer_socials'] = array_slice($socials, 0, 8);
+        }
+
+        return $out;
+    }
+
     private function rows(mixed $items, array $fields): array
     {
         if (! is_array($items)) {
@@ -256,10 +323,30 @@ class CmsController extends DashboardController
         }, $this->rows($items, ['title' => 160, 'work' => 240, 'result' => 240, 'before' => 80, 'after' => 80]));
     }
 
-    /** @param  list<array{before: string, after: string}>  $cases */
-    private function removeUnusedCaseImages(array $cases): void
+    /** A service keeps an uploaded picture only when it is one of ours; anything else falls back to the site images. */
+    private function siteServices(mixed $items): array
     {
-        $used = array_filter(array_merge(array_column($cases, 'before'), array_column($cases, 'after')));
+        return array_map(function (array $row): array {
+            $row['img'] = SiteContent::caseImageUrl($row['img']) ? $row['img'] : '';
+
+            return $row;
+        }, $this->rows($items, ['tab' => 80, 'h1' => 80, 'h2' => 80, 'desc' => 600, 'img' => 80]));
+    }
+
+    /**
+     * Deletes uploaded pictures that no case study and no service uses any more.
+     *
+     * @param  array{landing: array, site: array}  $content
+     */
+    private function removeUnusedListImages(array $content): void
+    {
+        $cases = $content['landing']['cases'] ?? [];
+        $used = array_filter(array_merge(
+            array_column($cases, 'before'),
+            array_column($cases, 'after'),
+            array_column($content['site']['site_services'] ?? [], 'img'),
+            $content['site']['portfolio_images'] ?? [],
+        ));
         foreach (glob(public_path(SiteContent::CASE_IMAGE_DIR.'/*')) ?: [] as $file) {
             if (! in_array(SiteContent::CASE_IMAGE_DIR.'/'.basename($file), $used, true)) {
                 @unlink($file);

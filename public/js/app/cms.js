@@ -17,6 +17,37 @@ function cmsRowFields(fields,it={}){
    <input type="hidden" data-k="${f.k}" value="${esc(url?it[f.k]:'')}">
    <div class="btns"><label class="btn sm" style="cursor:pointer">${url?'ছবি বদলান':'ছবি দিন'}<input type="file" accept="image/jpeg,image/png,image/webp" data-casepic hidden></label>${url?'<button type="button" class="btn ghost sm rbac-del" data-casepicdel>সরান</button>':''}</div></div>`}).join('')}</div>`:'');
 }
+/* Main site service card: picture on the left, words on the right, a live preview of the heading on top.
+   Shares the list plumbing (data-cmsrow, data-k) with the other list editors. */
+function cmsSvcCard(it={},n=1){
+ const url=it.img_url,desc=it.desc||'';
+ return `<div class="cms-row cms-svc" data-cmsrow>
+  <div class="cms-svc-head">
+   <span class="cms-svc-no">${String(n).padStart(2,'0')}</span>
+   <div class="cms-svc-preview"><small data-pv="tab">${esc(it.tab||'New Service')}</small><b><span data-pv="h1">${esc(it.h1||'Heading')}</span> <em data-pv="h2">${esc(it.h2||'')}</em></b></div>
+   <button type="button" class="cms-svc-del" data-cmsdel title="Delete service" aria-label="Delete service">✕</button>
+  </div>
+  <div class="cms-svc-body">
+   <div class="cms-svc-pic" data-pic>
+    <div class="cms-svc-img${url?' has-img':''}">
+     ${url?`<img src="${esc(url)}" alt="${esc(it.tab||'')}">`:'<div class="cms-svc-empty"><i>🖼</i><span>ছবি নেই</span><small>সাইটের ডিফল্ট ছবি দেখাবে</small></div>'}
+     <label class="cms-svc-up">${url?'ছবি বদলান':'ছবি দিন'}<input type="file" accept="image/jpeg,image/png,image/webp" data-casepic hidden></label>
+     ${url?'<button type="button" class="cms-svc-rm" data-casepicdel title="Remove picture" aria-label="Remove picture">✕</button>':''}
+    </div>
+    <input type="hidden" data-k="img" value="${esc(url?it.img:'')}">
+    <p class="cms-svc-hint">JPG, PNG বা WEBP · সর্বোচ্চ 6MB · দিলেই সেভ হয়</p>
+   </div>
+   <div class="cms-svc-fields">
+    <label class="cms-svc-f"><span>Tab Name</span><input class="inp" data-k="tab" maxlength="80" value="${esc(it.tab||'')}" placeholder="e.g. Content Marketing"></label>
+    <div class="cms-svc-2">
+     <label class="cms-svc-f"><span>Heading · white part</span><input class="inp" data-k="h1" maxlength="80" value="${esc(it.h1||'')}" placeholder="Content"></label>
+     <label class="cms-svc-f"><span>Heading · blue part</span><input class="inp cms-svc-blue" data-k="h2" maxlength="80" value="${esc(it.h2||'')}" placeholder="Marketing"></label>
+    </div>
+    <label class="cms-svc-f"><span>Description <i class="cms-svc-count">${desc.length}/600</i></span><textarea class="inp" rows="4" maxlength="600" data-k="desc" placeholder="এই সার্ভিসে কী কী থাকে, ২-৩ লাইনে লিখুন">${esc(desc)}</textarea></label>
+   </div>
+  </div>
+ </div>`;
+}
 function cmsListEditor(idPrefix,items,fields,addLabel){
  const rows=items.map((it)=>`<div class="cms-row" data-cmsrow>
   <div class="cms-rcols">${cmsRowFields(fields,it)}</div>
@@ -76,16 +107,25 @@ function renderCms(){
    +`<div style="margin:20px 0">${cmsImageBox('about','About Image (ডান দিকের ছবি)',IM.about)}</div>`
    +`<button type="button" class="btn" data-cmssave="site_about">Save About</button>`;
  }else if(cmsTab==='ssvc'){
-  const tags=SI.service_tags||[];
-  body=cmsField('cm-sst','Section Heading',SI.services_title)
-   +cmsListEditor('cl-ssvc',SI.site_services,[{k:'tab',l:'Tab Name'},{k:'h1',l:'Heading (white)'},{k:'h2',l:'Heading (blue)'},{k:'desc',l:'Description',t:1}],'+ Add Service')
-   +`<div class="cms-grid2" style="margin-top:12px">${[0,1,2].map(i=>cmsField('cm-stg'+i,'Tag '+(i+1),tags[i])).join('')}</div>`
-   +`<div style="margin-top:12px"><button type="button" class="btn" data-cmssave="site_services">Save Services</button></div>`;
+  const tags=SI.service_tags||[],list=SI.site_services||[];
+  body=`<div class="cms-svc-top">
+   <div class="cms-svc-topcard">${cmsField('cm-sst','Section Heading',SI.services_title)}</div>
+   <div class="cms-svc-topcard"><div class="q"><label>Tags <span class="small">· প্রতিটা সার্ভিসের নিচে দেখায়</span></label><div class="cms-svc-tags">${[0,1,2].map(i=>`<input class="inp cms-svc-chip" id="cm-stg${i}" maxlength="40" value="${esc(tags[i]||'')}" placeholder="Tag ${i+1}">`).join('')}</div></div></div>
+  </div>`
+   +`<div class="cms-svc-bar"><b>Services (${list.length})</b><span class="small">ছবি না দিলে Hero → Site Images থেকে ছবি দেখায়</span></div>`
+   +`<div class="cms-list cms-svc-list" id="cl-ssvc">${list.map((it,i)=>cmsSvcCard(it,i+1)).join('')}</div>`
+   +`<div class="cms-svc-actions"><button type="button" class="btn ghost" data-svcadd>+ Add Service</button><button type="button" class="btn" data-cmssave="site_services">Save Services</button></div>`;
  }else if(cmsTab==='sport'){
-  body=`<p class="small">পোর্টফোলিওর ছবিগুলো আসে Hero → Site Images থেকে।</p>`
-   +`<div class="q"><label for="cm-pft">Box Headline (নতুন লাইনে ভাঙতে Enter দিন)</label><textarea class="inp" id="cm-pft" rows="2">${esc(SI.portfolio_title||'')}</textarea></div>`
+  const urls=SI.portfolio_image_urls||[],paths=SI.portfolio_images||[],names=['Left (বড়)','Middle 1','Middle 2','Middle 3','Middle 4','Right (বড়)'];
+  body=`<div class="q"><label for="cm-pft">Box Headline (নতুন লাইনে ভাঙতে Enter দিন)</label><textarea class="inp" id="cm-pft" rows="2">${esc(SI.portfolio_title||'')}</textarea></div>`
    +cmsField('cm-pfb','Button',SI.portfolio_btn)
-   +`<button type="button" class="btn" data-cmssave="site_portfolio">Save Portfolio</button>`;
+   +`<div class="cms-svc-bar" style="margin-top:18px"><b>Portfolio Images (৬টা)</b><span class="small">ছবি দিলেই সেভ হয়। খালি ঘরে আগের ডিফল্ট ছবি দেখায়।</span></div>`
+   +`<div class="cms-pf-grid" id="pf-imgs">${names.map((n,i)=>{const url=urls[i];return `<div class="cms-pf-slot cms-svc-pic" data-pic>
+     <div class="cms-svc-img${url?' has-img':''}">${url?`<img src="${esc(url)}" alt="${n}">`:'<div class="cms-svc-empty"><i>🖼</i><span>ডিফল্ট ছবি</span></div>'}
+      <label class="cms-svc-up">${url?'ছবি বদলান':'ছবি দিন'}<input type="file" accept="image/jpeg,image/png,image/webp" data-casepic hidden></label>
+      ${url?'<button type="button" class="cms-svc-rm" data-casepicdel title="Remove picture" aria-label="Remove picture">✕</button>':''}</div>
+     <input type="hidden" data-k="img" value="${esc(url?(paths[i]||''):'')}"><b class="cms-pf-name">${i+1}. ${n}</b></div>`}).join('')}</div>`
+   +`<div class="cms-svc-actions"><span></span><button type="button" class="btn" data-cmssave="site_portfolio">Save Portfolio</button></div>`;
  }else if(cmsTab==='sstats'){
   body=`<p class="small">সর্বোচ্চ ৪টা। ব্যাকগ্রাউন্ডের ছবি Hero → Site Images-এর Image 4।</p>`
    +cmsListEditor('cl-sstats',SI.stats,[{k:'number',l:'Number (e.g. 24h)'},{k:'label',l:'Label'}],'+ Add Stat')
@@ -117,7 +157,23 @@ function renderCms(){
    +`<div class="rbac-top" style="margin-top:24px"><div><h4 style="margin:0">Subscribers (${subs.length})</h4><div class="small">মেইন সাইটের Contact অংশের ফর্ম থেকে আসা ইমেইল</div></div>${subs.length?'<button type="button" class="btn ghost sm" data-nlcsv>Download CSV</button>':''}</div>`
    +(subs.length?`<div class="tw"><table class="stack"><thead><tr><th>#</th><th>Email</th><th>Subscribed</th><th></th></tr></thead><tbody>${subs.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.email)}</td><td>${x.at?new Date(x.at).toLocaleDateString('en-GB'):''}</td><td><button type="button" class="ib mdel" data-nldel="${x.id}" title="Remove">✕<span>Remove</span></button></td></tr>`).join('')}</tbody></table></div>`:'<p class="small">এখনো কেউ সাবস্ক্রাইব করেননি।</p>');
  }else if(cmsTab==='foot'){
-  body=`<p class="small">ফুটার দুই পেজেই একই।</p>`+cmsField('cm-fot','Footer Text',SI.footer_text,true)+`<button type="button" class="btn" data-cmssave="footer">Save Footer</button>`;
+  body=`<p class="small">Everything in the main site footer is controlled here. The Services column syncs automatically from Main Site → Services, and Office comes from Main Site → Contact.</p>`
+   +`<h4 style="margin:14px 0 8px">Brand Column</h4>`
+   +`<div class="cms-grid2">${cmsField('cm-fotag','Tagline (below logo)',SI.footer_tagline)+cmsField('cm-focta','WhatsApp Button Label',SI.footer_cta_label)}</div>`
+   +cmsField('cm-fot','Footer Description / Text',SI.footer_text,true)
+   +`<h4 style="margin:18px 0 8px">Column Headings</h4>`
+   +`<div class="cms-grid2">${cmsField('cm-folt','Quick Links Heading',SI.footer_links_title)+cmsField('cm-fost','Services Heading',SI.footer_services_title)}</div>`
+   +cmsField('cm-foct','Contact Heading',SI.footer_contact_title)
+   +`<h4 style="margin:18px 0 8px">Quick Links</h4>`
+   +cmsListEditor('cl-flinks',SI.footer_links||[],[{k:'label',l:'Label'},{k:'url',l:'URL (e.g. #about or https://...)'}],'+ Add Link')
+   +`<h4 style="margin:18px 0 8px">Get in Touch Details</h4>`
+   +`<div class="cms-grid2">${cmsField('cm-foem','Email',SI.footer_email)+cmsField('cm-foph','Phone',SI.footer_phone)}</div>`
+   +`<div class="cms-grid2">${cmsField('cm-fowa','WhatsApp Link Label',SI.footer_whatsapp_label)+cmsField('cm-fohr','Support Hours / Portal Note',SI.footer_hours)}</div>`
+   +`<h4 style="margin:18px 0 8px">Social Links</h4><p class="small">Leave URL blank to hide an icon. Font Awesome icon class e.g. <code>fa-brands fa-facebook-f</code>.</p>`
+   +cmsListEditor('cl-fsocials',SI.footer_socials||[],[{k:'label',l:'Platform'},{k:'icon',l:'Icon Class'},{k:'url',l:'URL'}],'+ Add Social Link')
+   +`<h4 style="margin:18px 0 8px">Bottom Bar</h4>`
+   +`<div class="cms-grid2">${cmsField('cm-focp','Copyright Text ({year} = current year)',SI.footer_copyright)+cmsField('cm-folo','Login Link Label',SI.footer_login_label)}</div>`
+   +`<div style="margin-top:12px"><button type="button" class="btn" data-cmssave="footer">Save Footer</button></div>`;
  }else if(cmsTab==='svc'){
   body=`<p class="small">এই সার্ভিস লিস্ট শুধু ল্যান্ডিং পেজে দেখায়। মেইন সাইটের সার্ভিস এডিট হয় Main Site → Services থেকে।</p>`
    +cmsField('cm-svl','Section Heading',L.services_title)
@@ -157,14 +213,25 @@ function renderCms(){
 }
 /* A before/after picture is saved together with all case studies as they stand in the editor. */
 const saveCases=()=>act('/cms',{section:'cases',payload:{title:($('#cm-ct')?.value||'').trim(),items:cmsCollect('cl-cases')}});
+const siteServicesPayload=()=>{const v=id=>($('#'+id)?.value||'').trim();return {title:v('cm-sst'),items:cmsCollect('cl-ssvc'),tags:[v('cm-stg0'),v('cm-stg1'),v('cm-stg2')]}};
+const saveSiteServices=()=>act('/cms',{section:'site_services',payload:siteServicesPayload()});
+/* A list picture is saved together with its whole list, as it stands in the editor. */
+const portfolioPayload=()=>({title:($('#cm-pft')?.value||'').trim(),btn:($('#cm-pfb')?.value||'').trim(),images:$$('#pf-imgs [data-k="img"]').map(x=>x.value)});
+const saveListOf=el=>el.closest('#cl-ssvc')?saveSiteServices().then(j=>{if(j)renderCms();return j})
+ :el.closest('#pf-imgs')?act('/cms',{section:'site_portfolio',payload:portfolioPayload()}).then(j=>{if(j)renderCms();return j}):saveCases();
 $('#cms-panel')?.addEventListener('change',async e=>{
  const pic=e.target.closest('[data-casepic]');
  if(pic){if(!pic.files[0])return;const box=pic.closest('[data-pic]'),lb=pic.parentElement;lb.style.opacity=.5;lb.style.pointerEvents='none';
-  try{const j=await post(URLS.dash+'/cms/case-image',formOf({image:await photo(pic.files[0])}));box.querySelector('[data-k]').value=j.path;if(await saveCases())toast('ছবি সেভ হয়েছে, ল্যান্ডিং পেজে দেখা যাচ্ছে')}
+  try{const j=await post(URLS.dash+'/cms/case-image',formOf({image:await photo(pic.files[0])}));box.querySelector('[data-k]').value=j.path;if(await saveListOf(box))toast('ছবি সেভ হয়েছে, ল্যান্ডিং পেজে দেখা যাচ্ছে')}
   catch(x){toast(x.message);lb.style.opacity='';lb.style.pointerEvents=''}return}
  const inp=e.target.closest('[data-cmsimg]');if(!inp||!inp.files[0])return;
  const f=await photo(inp.files[0]),j=await act('/cms/hero-image',formOf({target:inp.dataset.cmsimg,image:f}));
  if(j){renderCms();toast('Hero image uploaded')}
+});
+$('#cms-panel')?.addEventListener('input',e=>{
+ const row=e.target.closest('.cms-svc');if(!row)return;const k=e.target.dataset.k;
+ if(k==='tab'||k==='h1'||k==='h2'){const pv=row.querySelector(`[data-pv="${k}"]`);if(pv)pv.textContent=e.target.value||(k==='tab'?'New Service':k==='h1'?'Heading':'')}
+ if(k==='desc'){const c=row.querySelector('.cms-svc-count');if(c)c.textContent=e.target.value.length+'/600'}
 });
 $('#cms-panel')?.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -173,13 +240,14 @@ $('#cms-panel')?.addEventListener('click',async e=>{
  if(d.nlcsv!=null){const rows=[['Email','Subscribed'],...(S.subscribers||[]).map(x=>[x.email,x.at?new Date(x.at).toISOString().slice(0,10):''])];
   const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n'),a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='newsletter-subscribers.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);return}
- if(d.cmsdel!=null){b.closest('[data-cmsrow]')?.remove();return}
+ if(d.cmsdel!=null){b.closest('[data-cmsrow]')?.remove();$$('#cl-ssvc .cms-svc-no').forEach((x,i)=>x.textContent=String(i+1).padStart(2,'0'));return}
+ if(d.svcadd!=null){const list=$('#cl-ssvc');if(list){list.insertAdjacentHTML('beforeend',cmsSvcCard({},list.children.length+1));list.lastElementChild.querySelector('[data-k="tab"]')?.focus()}return}
  if(d.cmsadd){
   const list=$('#'+d.cmsadd),fields=JSON.parse(d.fields||'[]');if(!list)return;
   list.insertAdjacentHTML('beforeend',`<div class="cms-row" data-cmsrow><div class="cms-rcols">${cmsRowFields(fields)}</div><button type="button" class="ib mdel" data-cmsdel title="Delete">✕<span>Delete</span></button></div>`);
   return;
  }
- if(d.casepicdel!=null){ask('এই ছবিটা সরাবেন?',{danger:1,ok:'হ্যাঁ, সরান'}).then(y=>{if(!y)return;b.closest('[data-pic]').querySelector('[data-k]').value='';busy(b,async()=>{if(await saveCases())toast('ছবি সরানো হয়েছে')})});return}
+ if(d.casepicdel!=null){ask('এই ছবিটা সরাবেন?',{danger:1,ok:'হ্যাঁ, সরান'}).then(y=>{if(!y)return;b.closest('[data-pic]').querySelector('[data-k]').value='';busy(b,async()=>{if(await saveListOf(b))toast('ছবি সরানো হয়েছে')})});return}
  if(d.cmsimgdel)ask('Remove this hero image?',{danger:1,ok:'হ্যাঁ, সরান'}).then(y=>y&&busy(b,async()=>{if(await act('/cms/hero-image/remove',{target:d.cmsimgdel})){renderCms();toast('Hero image removed')}}));
  if(d.cmssave){
   const sec=d.cmssave,v=id=>($('#'+id)?.value||'').trim();
@@ -187,8 +255,8 @@ $('#cms-panel')?.addEventListener('click',async e=>{
    landing_hero:()=>({hero_tag:v('cm-htag'),hero_title:v('cm-htitle'),hero_sub:v('cm-hsub'),hero_btn:v('cm-hbtn'),hero_caption:v('cm-hcap'),hero_points:[v('cm-hp0'),v('cm-hp1'),v('cm-hp2')]}),
    site_hero:()=>({eyebrow:v('cm-sey'),line1:v('cm-sl1'),line2:v('cm-sl2'),subtitle:v('cm-ssub'),cta1:v('cm-sc1'),cta2:v('cm-sc2')}),
    site_about:()=>({eyebrow:v('cm-aey'),title:v('cm-ati'),highlight:v('cm-ahl'),text:v('cm-atx'),btn:v('cm-abt')}),
-   site_services:()=>({title:v('cm-sst'),items:cmsCollect('cl-ssvc'),tags:[v('cm-stg0'),v('cm-stg1'),v('cm-stg2')]}),
-   site_portfolio:()=>({title:v('cm-pft'),btn:v('cm-pfb')}),
+   site_services:siteServicesPayload,
+   site_portfolio:portfolioPayload,
    site_stats:()=>({items:cmsCollect('cl-sstats')}),
    problems:()=>({title:v('cm-pt'),sub:v('cm-ps'),items:cmsCollect('cl-prob')}),
    why:()=>({title:v('cm-wt'),items:cmsCollect('cl-why')}),
@@ -198,7 +266,22 @@ $('#cms-panel')?.addEventListener('click',async e=>{
    site_partners:()=>({title:v('cm-ptt')}),
    contact:()=>({title:v('cm-cot'),text:v('cm-cox'),btn:v('cm-cob'),office:v('cm-coo')}),
    newsletter:()=>({title:v('cm-nlt'),text:v('cm-nlx'),placeholder:v('cm-nlp'),btn:v('cm-nlb')}),
-   footer:()=>({text:v('cm-fot')}),
+   footer:()=>({
+    text:v('cm-fot'),
+    tagline:v('cm-fotag'),
+    cta_label:v('cm-focta'),
+    links_title:v('cm-folt'),
+    services_title:v('cm-fost'),
+    contact_title:v('cm-foct'),
+    whatsapp_label:v('cm-fowa'),
+    email:v('cm-foem'),
+    phone:v('cm-foph'),
+    hours:v('cm-fohr'),
+    copyright:v('cm-focp'),
+    login_label:v('cm-folo'),
+    links:cmsCollect('cl-flinks'),
+    socials:cmsCollect('cl-fsocials'),
+   }),
    cases:()=>({title:v('cm-ct'),items:cmsCollect('cl-cases')}),
    reviews:()=>({title:v('cm-rt'),items:cmsCollect('cl-rev')}),
    faq:()=>({title:v('cm-ft'),items:cmsCollect('cl-faq')}),

@@ -120,7 +120,7 @@ class StateBuilder
             'services' => Setting::read('services'),
             'cms' => $user->hasMenu('sales', 'admin') ? SiteContent::forDashboard() : null,
             'work' => $user->hasMenu('sales', 'admin') ? Setting::read('work_samples') : null,
-            'partners' => $user->hasMenu('sales', 'admin') ? Setting::read('partners') : null,
+            'partners' => $user->hasMenu('sales', 'admin') ? SiteContent::partners() : null,
             'subscribers' => $user->hasMenu('sales', 'admin')
                 ? NewsletterSubscriber::latest('id')->get()->map(fn (NewsletterSubscriber $s) => ['id' => $s->id, 'email' => $s->email, 'at' => self::ms($s->created_at)])
                 : [],

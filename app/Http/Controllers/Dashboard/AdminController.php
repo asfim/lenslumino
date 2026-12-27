@@ -226,7 +226,7 @@ class AdminController extends DashboardController
         }
         $request->merge(['partners' => $partners]);
         $data = $request->validate([
-            'partners' => 'required|array|max:40',
+            'partners' => 'present|array|max:40',
             'partners.*.0' => 'required|string|max:120',
             'partners.*.1' => 'nullable|string|max:120',
             'partners.*.2' => 'nullable|string|max:500',
@@ -241,7 +241,7 @@ class AdminController extends DashboardController
             }
         }
         Setting::write('partners', $list);
-        $this->log('মার্কেটিং পার্টনার তালিকা আপডেট হয়েছে');
+        $this->log('Marketing partners list updated');
 
         return response()->json(['ok' => true, 'partners' => $list]);
     }
